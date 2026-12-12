@@ -184,7 +184,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 /* ======== Настройки подключения ======== */
 const SUPABASE_URL='https://wbqcnkhpvzltiockdckp.supabase.co';
 const SUPABASE_KEY='sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip';
-const EMAIL_DOMAIN='hunshade.app';
+const EMAIL_BOX='hunter.shade.2026@gmail.com'; // ник → hunter.shade.2026+ник@gmail.com
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -201,7 +201,7 @@ function human(c){const a=String(c).trim().split(/\s+/),w=a[0];
  if(w==='/f_addmoney')return`${(+a[2]||0).toLocaleString('ru')} в бюджет «${NM(a[1])}»`;
  if(w==='/changename')return`Ник ${a[2]} ${a[3]} → ${a[1]}`;return''}
 const ROLE={owner:'Владелец',senior:'Старший',admin:'Админ'},STAT={pending:'На рассмотрении',approved:'Активен',rejected:'Отклонён',blocked:'Заблокирован'};
-const nickEmail=n=>`${low(n).trim()}@${EMAIL_DOMAIN}`;
+const nickEmail=n=>{const[u,d]=EMAIL_BOX.split('@');return`${u}+${low(n).trim()}@${d}`};
 const fmtT=ts=>{const d=new Date(ts),t=new Date();return(d.toDateString()===t.toDateString()?'Сегодня ':d.toLocaleDateString('ru',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})};
 const ago=ts=>{if(!ts)return'никогда';const s=(Date.now()-new Date(ts))/1000;return s<90?'только что':s<3600?Math.round(s/60)+' мин назад':s<86400?Math.round(s/3600)+' ч назад':Math.round(s/86400)+' дн назад'};
 const online=p=>p.last_seen&&Date.now()-new Date(p.last_seen)<5*60000;
