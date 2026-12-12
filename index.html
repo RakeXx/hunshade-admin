@@ -208,6 +208,7 @@ const online=p=>p.last_seen&&Date.now()-new Date(p.last_seen)<5*60000;
 function errText(e){const m=String(e&&(e.message||e.msg||e.error_description)||e||'');
  if(/relation .* does not exist|PGRST205|Could not find the table/i.test(m))return'Таблицы не найдены — выполните SQL из шага 3 инструкции';
  if(/Invalid login credentials/i.test(m))return'Неверный ник или пароль';
+ if(/Email not confirmed/i.test(m))return'Аккаунт не подтверждён. Владелец: отключите Confirm email в Supabase (шаг 2 инструкции)';
  if(/already registered|already been registered|profiles_nick_lower|duplicate key/i.test(m))return'Этот ник уже занят';
  if(/Database error saving new user/i.test(m))return'Ник занят или содержит недопустимые символы';
  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'Нет связи с сервером. Проверьте интернет';
@@ -308,9 +309,9 @@ async function enter(){let me;try{me=await api.me()}catch(e){amsg(errText(e));re
  if(!['owner','senior'].includes(me.role))return gate('Панель для владельца и старших','Ваш аккаунт активен — выдавайте через приложение HunShade. Общий журнал есть прямо в нём.');
  ME=me;$('#auth').classList.add('hide');$('#app').classList.add('on');
  $('#meav').textContent=(me.nick[0]||'?').toUpperCase();$('#men').textContent=me.nick;$('#mer').textContent=ROLE[me.role]+(me.role==='senior'?' · '+srvName(me.server_id):'');
- $$('.nb.own').forEach(b=>b.classList.toggle('hide',!isOwner()));
+ $$('.nb.own').forEach(b=>b.classList.toggle('hide',!isOwner()));$('.nb[data-v=req]').classList.toggle('hide',!isOwner());
  if(api.demo){const d=document.createElement('div');d.className='demo-bar';d.textContent='Демо: тестовые данные, изменения не сохраняются';document.body.append(d)}
- await refresh();go(S.profiles.some(p=>p.status==='pending')?'req':'log');
+ await refresh();go(isOwner()&&S.profiles.some(p=>p.status==='pending')?'req':'log');
  api.subscribe(onLive,s=>{$('#ldot').className='dot '+s;$('#ltxt').textContent=s==='ok'?'Живое обновление':s==='er'?'Нет живого обновления':'Подключение…'})}
 async function refresh(){const[srv,pr,kits,cfg]=await Promise.all([run(()=>api.servers()),run(()=>api.profiles()),run(()=>api.kits()),isOwner()?run(()=>api.config()):null]);
  S.servers=srv||S.servers;S.profiles=pr||S.profiles;S.kits=kits||S.kits;S.cfg=cfg||S.cfg;badge()}
@@ -343,7 +344,7 @@ async function delAcc(id){const p=S.profiles.find(x=>x.id===id);if(!(await ask(`
 /* ======== Админы ======== */
 let af={q:'',srv:'',st:''};
 function vAdm(){const wk=Date.now()-7*864e5;
- $('#view').innerHTML=`<div class="hd"><div><h1>Админы</h1><p>Роли, блокировки, лимиты кредитов и принудительный выход. Изменения сразу доходят до приложения.</p></div></div>
+ $('#view').innerHTML=`<div class="hd"><div><h1>Админы</h1><p>${isOwner()?'Роли, блокировки, лимиты кредитов и принудительный выход. Изменения сразу доходят до приложения.':'Состав админов вашего сервера. Управляет ими владелец.'}</p></div></div>
  <section class="card"><div class="flt"><input type="search" id="aq" placeholder="Поиск по нику" value="${esc(af.q)}">${isOwner()?`<select id="asrv">${srvOpts(af.srv)}</select>`:''}<select id="ast"><option value="">Все статусы</option>${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${af.st===k?'selected':''}>${v}</option>`).join('')}</select></div>
  <div class="scroll"><table><thead><tr><th>Ник</th>${isOwner()?'<th>Сервер</th>':''}<th>Роль</th><th>Статус</th><th>В сети</th><th>Версия</th><th title="Лимит кредитов за 24 часа">Лимит/сутки</th><th>Выдач за 7 дн</th><th></th></tr></thead><tbody id="at"></tbody></table></div></section>`;
  api.issues({from:new Date(wk).toISOString(),limit:5000}).then(L=>{const c={};(L||[]).forEach(i=>{if(i.status==='ok')c[i.user_id]=(c[i.user_id]||0)+1});draw(c)}).catch(()=>draw({}));
@@ -353,8 +354,8 @@ function vAdm(){const wk=Date.now()-7*864e5;
    <td>${isOwner()&&!self?`<select class="mini" data-role="${p.id}">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${p.role===k?'selected':''}>${v}</option>`).join('')}</select>`:`<span class="bd ${p.role}">${ROLE[p.role]}</span>`}</td>
    <td><span class="bd ${p.status}">${STAT[p.status]}</span></td><td class="n">${online(p)?'<span style="color:var(--ok)">сейчас</span>':ago(p.last_seen)}</td>
    <td class="n" ${S.cfg&&p.app_version&&cmpV(p.app_version,S.cfg.min_version)<0?'style="color:var(--er)" title="Ниже минимальной"':''}>${esc(p.app_version||'—')}</td>
-   <td>${own||self&&!isOwner()?'<span class="n">—</span>':`<input class="mini" type="number" min="0" step="1000" placeholder="без лимита" data-lim="${p.id}" value="${p.credit_limit_day??''}">`}</td><td>${cnt[p.id]||0}</td>
-   <td><div class="acts">${self||own&&!isOwner()?'':`${p.status==='blocked'?`<button class="btn sm okb" data-unb="${p.id}">Разблокировать</button>`:`<button class="btn sm dng" data-blk="${p.id}">Заблокировать</button>`}<button class="btn sm gh" data-lo="${p.id}" title="Закрыть сессию в приложении">Выйти</button>${isOwner()?`<button class="btn sm gh" data-del="${p.id}">Удалить</button>`:''}`}</div></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Никого не найдено</td></tr>';
+   <td>${own||!isOwner()?(p.credit_limit_day!=null?`<span class="n">${p.credit_limit_day.toLocaleString('ru')}</span>`:'<span class="n">—</span>'):`<input class="mini" type="number" min="0" step="1000" placeholder="без лимита" data-lim="${p.id}" value="${p.credit_limit_day??''}">`}</td><td>${cnt[p.id]||0}</td>
+   <td><div class="acts">${self||!isOwner()?'':`${p.status==='blocked'?`<button class="btn sm okb" data-unb="${p.id}">Разблокировать</button>`:`<button class="btn sm dng" data-blk="${p.id}">Заблокировать</button>`}<button class="btn sm gh" data-lo="${p.id}" title="Закрыть сессию в приложении">Выйти</button>${isOwner()?`<button class="btn sm gh" data-del="${p.id}">Удалить</button>`:''}`}</div></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Никого не найдено</td></tr>';
   const upd=async(id,patch,msg)=>{if(await run(()=>api.updProfile(id,patch),msg)){await refresh();vAdm()}};
   $$('[data-role]').forEach(s=>s.onchange=()=>upd(s.dataset.role,{role:s.value},'Роль изменена'));
   $$('[data-srv]').forEach(s=>s.onchange=()=>upd(s.dataset.srv,{server_id:+s.value},'Сервер изменён'));
@@ -393,7 +394,7 @@ async function loadLog(){if(view!=='log'||!$('#lt'))return;const L=await run(()=
  $('#lt').innerHTML=L.length?L.map(i=>`<tr class="${newIds.has(i.id)?'new':''} ${i.voided?'void':''}"><td class="n">${fmtT(i.created_at)}</td><td>${esc(nick(i.user_id))}${isOwner()&&S.servers.length>1?`<br><small style="color:var(--mu)">${esc(srvName(i.server_id))}</small>`:''}</td>
   <td class="c">${esc(i.cmd)}<small>${esc(i.status==='err'?'Ответ сервера: '+(i.error||''):human(i.cmd))}${i.voided?' · помечена ошибочной'+(i.void_note?': '+esc(i.void_note):''):''}</small></td>
   <td>${i.player_id?`<button class="lnk" data-pl="${esc(i.player_id)}">${esc(i.player_id)}</button>`:'—'}</td><td><span class="bd ${i.status}">${i.status==='ok'?'Выдано':'Ошибка'}</span></td>
-  <td style="text-align:right"><button class="btn sm gh" data-void="${i.id}">${i.voided?'Снять пометку':'Ошибочная'}</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Записей нет</td></tr>';
+  <td style="text-align:right">${isOwner()?`<button class="btn sm gh" data-void="${i.id}">${i.voided?'Снять пометку':'Ошибочная'}</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Записей нет</td></tr>';
  newIds.clear();
  $$('[data-pl]').forEach(b=>b.onclick=()=>{lf.player=b.dataset.pl;$('#lpl').value=lf.player;lf.per='all';$('#lp').value='all';loadLog();toast('Вся история игрока '+lf.player)});
  $$('[data-void]').forEach(b=>b.onclick=async()=>{const i=LOG.find(x=>x.id===+b.dataset.void);if(i.voided){if(await run(()=>api.voidIssue(i.id,false,null),'Пометка снята'))loadLog();return}
