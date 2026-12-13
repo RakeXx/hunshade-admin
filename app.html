@@ -17,6 +17,81 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* лёгкие анимации: появление, отклик на действия */
+.vin .card,.vin .tcard,.vin .trow,.vin .req{animation:cardin .38s cubic-bezier(.2,.7,.2,1) both}
+.vin .card:nth-of-type(2){animation-delay:.04s}.vin .card:nth-of-type(3){animation-delay:.08s}.vin .card:nth-of-type(4){animation-delay:.12s}
+@keyframes cardin{from{opacity:0;transform:translateY(8px)}}
+.btn{transition:background .15s,border-color .15s,color .15s,transform .12s,box-shadow .2s}.btn:active{transform:scale(.97)}
+.btn.pri:hover{box-shadow:0 6px 20px rgba(95,227,192,.22)}
+.qi.nw{animation:qin .35s cubic-bezier(.2,.7,.2,1) both}@keyframes qin{from{opacity:0;transform:translateX(14px)}}
+.qi{transition:background .15s,border-color .15s,transform .15s}.qi:hover{transform:translateX(-2px)}
+.ov.on .box{animation:boxin .22s cubic-bezier(.2,.8,.2,1)}@keyframes boxin{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.t{animation:tin .28s cubic-bezier(.2,.8,.2,1)}@keyframes tin{from{opacity:0;transform:translateX(16px)}}
+.tab{transition:background .2s,color .2s}.chip{transition:border-color .15s,background .15s,color .15s,transform .12s}.chip:active{transform:scale(.96)}
+.trow,.tcard,.kit{transition:border-color .2s,background .2s,transform .2s}.trow:hover,.kit:hover{transform:translateY(-1px)}
+.sw input::after{transition:transform .2s cubic-bezier(.3,.7,.3,1.3),background .2s}.sw input:checked::after{transform:translateX(17px)}
+.tab .tstar{font-style:normal;font-size:12px;color:var(--mu);opacity:0;display:inline-block;max-width:0;margin-left:0;overflow:hidden;vertical-align:top;transition:opacity .15s,color .15s,transform .15s,max-width .2s,margin .2s}
+.tab:hover .tstar,.tab:focus-visible .tstar{opacity:.7;max-width:16px;margin-left:6px}
+.tab.pinned .tstar{max-width:16px;margin-left:6px}.tab .tstar:hover{opacity:1;color:var(--wa,#f4c065);transform:scale(1.2)}
+.tab.pinned .tstar{opacity:1;color:var(--wa,#f4c065)}
+.seg{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--ln);background:rgba(255,255,255,.02);flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;white-space:nowrap;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px;color:var(--mu);transition:background .15s,color .15s}
+.seg button.on{background:var(--s2,#1b2030);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln2)}.seg button:focus-visible{outline:2px solid var(--ac)}
+.dadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px}
+.dlist{margin-top:10px;max-height:440px;overflow:auto;display:grid;gap:2px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto 30px;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;transition:background .15s}
+.drow:hover{background:rgba(255,255,255,.035)}.drow b{font-weight:600}.drow small{display:block;color:var(--mu);font-size:12px}
+.drow code{font:12.5px var(--mono);color:var(--mu)}.drow .bd.own{background:rgba(142,162,255,.13);color:#9fb0ff}.drow .bd.srv{background:rgba(95,227,192,.12);color:var(--ac)}.drow .bd.base{opacity:.7}
+.ib.lock{cursor:default;opacity:.45;border-color:transparent}.ib svg{width:15px;height:15px}
+.dempty{color:var(--mu);text-align:center;padding:20px;margin:0}
+.bgdemo{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.02)}.bgdemo b{font-weight:700}.bgdemo small{display:block;color:var(--mu);font-size:12.5px}.bgt{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(95,227,192,.12);color:var(--ac);flex:none}
+@media(max-width:760px){.dadd{grid-template-columns:minmax(0,1fr)}.drow{grid-template-columns:minmax(0,1fr) auto 30px}.drow code{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:16px}
+.tcard{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:16px;border:1px solid var(--ln);background:var(--s1,rgba(22,26,36,.72));transition:border-color .2s,background .2s}
+.tcard.on{border-color:rgba(95,227,192,.45);background:linear-gradient(160deg,rgba(95,227,192,.08),rgba(22,26,36,.72))}
+.tcard .th{display:flex;align-items:center;gap:10px}.tcard .th svg{color:var(--ac)}.tcard .th b{font-weight:800;font-size:15px}
+.tcard p{color:var(--mu);font-size:13.5px;line-height:1.5;flex:1;margin:0}
+.tcard .tf{display:flex;align-items:center;gap:8px;min-height:30px}
+.kbd.big{font-size:13px;padding:4px 10px;border-radius:8px}
+.tbp{display:flex;align-items:flex-start;gap:8px;padding:8px;border-radius:16px;background:#12161f;border:1px solid #303848;width:fit-content;max-width:100%;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tbl{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--ac);color:#0d1017;font-weight:800;font-size:18px;flex:none}
+.tbg{display:grid;gap:4px;min-width:0}
+.tbi{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 8px;border-radius:12px;background:#181d29;min-width:170px}
+.tbi b{display:block;font-size:13.5px;font-weight:700}.tbi small{display:block;font-size:11.5px;color:var(--mu)}
+.tbi.on .kbd{background:var(--ac);color:#0d1017;border-color:var(--ac)}.tbi.on small{color:var(--ac)}
+.tbx{color:var(--mu);padding:12px 10px;font-size:14px}
+.tlist{display:grid;gap:8px}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.02)}
+.trow b{font-weight:700}.trow small{display:block;color:var(--mu);font-size:12.5px;line-height:1.45}
+.tic{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--acd,rgba(95,227,192,.12));color:var(--ac);flex:none}
+.tact{display:flex;align-items:center;gap:6px}
+.ib{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--mu);border:1px solid var(--ln)}.ib:hover{color:var(--tx)}.ib[disabled]{opacity:.3;pointer-events:none}.ib:focus-visible{outline:2px solid var(--ac)}
+ol.steps{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;color:var(--tx);font-size:14px}
+.eqbox{width:min(620px,94vw)}
+#eqc{font:14px/1.55 var(--mono);min-height:84px;resize:vertical}
+.eqm{margin-top:10px;font-size:13px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);color:var(--mu)}
+.eqm.ok{color:#aef0c9;background:rgba(100,217,155,.08)}.eqm.wa{color:#f6d38f;background:rgba(244,192,101,.09)}.eqm.er{color:#ffb7ab;background:rgba(255,123,104,.1)}
+.chips.fav .chip u{text-decoration:none;opacity:.55;margin-left:2px;padding:0 2px}.chips.fav .chip u:hover{opacity:1;color:var(--er,#ff7b68)}
+.chip.add{border-style:dashed;color:var(--mu);font-weight:700}.chip.add:hover{color:var(--ac);border-color:var(--ac)}
+.fpop{position:fixed;z-index:30;width:360px;max-height:420px;overflow:auto;padding:14px;border-radius:16px;border:1px solid var(--ln2);background:#151a25;box-shadow:0 24px 60px rgba(0,0,0,.5);display:grid;gap:8px;animation:vin .15s ease-out}
+.fpop>b{font-weight:800}.fpop>small{color:var(--mu);font-size:12px;margin-top:2px}
+.fpop .fl{display:grid;gap:2px}
+.fpop .fl button:not(.lnk){all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px}
+.fpop .fl button:not(.lnk):hover,.fpop .fl button:not(.lnk):focus-visible{background:rgba(255,255,255,.06)}
+.fpop .fl em{flex:none;font-style:normal;color:var(--mu);font-size:12px;font-family:var(--mono);white-space:nowrap}
+.cap{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cap:last-child{border-bottom:0}
+.cap .ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0}
+.cl svg{width:16px;height:16px}.cl.ok svg{color:var(--ok,#64d99b)}.cl.no svg{color:var(--er,#ff7b68)}
+.cl code{font:12.5px var(--mono);overflow-wrap:anywhere}.cl.ok{grid-template-columns:auto auto minmax(0,1fr)}.cl small{color:var(--mu);font-size:12px}
+.cl.no .src{display:block;font-size:13px;overflow-wrap:anywhere}.cl.no small{display:block;color:#ff9d8f}
+details.man>summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;list-style:none}
+details.man>summary::-webkit-details-marker{display:none}
+details.man>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(-45deg);transition:transform .2s;margin:0 2px}
+details.man[open]>summary::before{transform:rotate(45deg)}
+</style>
 </head>
 <body>
 
@@ -98,7 +173,7 @@ body.has-ann main{padding-top:82px}.ann b{color:var(--wa);white-space:nowrap}.an
  <div class="lg"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5fe3c0"/><path d="M10 8v16M22 8v16M10 16h12" stroke="#0d1017" stroke-width="3.2" stroke-linecap="round"/></svg><b>HunShade</b><span class="demo-pill" id="demoPill">демо</span></div>
  <nav class="tnav" id="nav" aria-label="Разделы">
   <button class="nb" data-v="issue">Выдача</button>
-  <button class="nb" data-v="imp">Импорт</button>
+  <button class="nb" data-v="imp">Инструменты</button>
   <button class="nb" data-v="kits">Наборы</button>
   <button class="nb" data-v="log">Журнал<b id="nlog"></b></button>
  </nav>
@@ -269,6 +344,7 @@ textarea{min-height:150px;resize:vertical;font:13.5px/1.6 var(--mono)}
  <div class="demo" id="rdemo">Демо: <button class="btn sm" id="rfocus">Открыть «игру»</button><button class="btn sm" id="rfail">Ошибка на следующей команде</button></div>
 </div></div>
 <div class="ov ovd" id="ovd"><div class="box"><h2 class="m" id="dh"></h2><p id="dp"></p><div class="row" style="justify-content:flex-end;margin-top:16px" id="da"></div></div></div>
+<div class="ov" id="ove"><div class="box eqbox" role="dialog" aria-modal="true" aria-labelledby="eqh"><div class="row" style="margin-bottom:12px"><h2 class="m" id="eqh" style="margin:0">Изменить команду</h2><span class="bd" id="eqk"></span></div><label class="l" for="eqc" style="margin-bottom:6px">Команда <em>— Enter сохраняет, Esc закрывает</em></label><textarea id="eqc" spellcheck="false" rows="3"></textarea><div class="eqm" id="eqm"></div><div class="row" style="margin-top:18px"><button class="btn dng" id="eqd">Удалить</button><span class="sp"></span><button class="btn gh" id="eqn">Отмена</button><button class="btn pri" id="eqs">Сохранить</button></div></div></div>
 <div class="ov" id="ovc"><div class="box"><h2 class="m" id="ch"></h2><p class="m" id="cp"></p><div class="row" style="justify-content:flex-end"><button class="btn gh" id="cno">Отмена</button><button class="btn pri" id="cyes">Да</button></div></div></div>
 <div class="ov pal" id="ovp"><div class="pbox"><input id="pin" placeholder="Например: броня 104233 x2, 98812 500 кредитов, журнал…" autocomplete="off"><ul id="pl"></ul><div class="pft"><span><span class="kbd">Enter</span> в очередь</span><span><span class="kbd">Shift+Enter</span> выдать сейчас</span><span><span class="kbd">↑↓</span> выбор</span><span><span class="kbd">Esc</span> закрыть</span></div></div></div>
 <div class="ig hide" id="ig"></div>
@@ -315,7 +391,10 @@ tr:hover td{background:rgba(255,255,255,.025)}
 .game::before{content:"";position:absolute;left:8%;right:8%;bottom:30%;height:22%;background:repeating-linear-gradient(90deg,#1a2028 0 30px,#232b35 30px 60px);clip-path:polygon(0 100%,0 30%,8% 30%,8% 0,20% 0,20% 40%,34% 40%,34% 10%,48% 10%,48% 50%,62% 50%,62% 5%,76% 5%,76% 35%,90% 35%,90% 15%,100% 15%,100% 100%)}
 .game .chat{position:absolute;left:14px;top:50%;font:11.5px var(--mono);color:#e8e8e8;text-shadow:0 1px 2px #000;display:grid;gap:2px}
 .game .chat .bad{color:#ff7a6a}
-.game .ig{position:absolute}
+.game .ig{position:absolute;border-radius:16px!important;background:#10141c!important;border:1px solid #2e3648!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important;padding:12px 15px 13px!important}
+.game .ig .h{display:flex;align-items:center;gap:8px;font-weight:700!important;color:#eceff5!important}.game .ig .h b{margin-left:auto;color:var(--ac)!important;font-weight:800}
+.game .ig code{display:block;margin-top:4px;color:#969eb0!important}
+.game .ig i{display:block;height:4px!important;border-radius:4px!important;margin-top:10px;background:linear-gradient(90deg,var(--ac) var(--w),#222836 var(--w))!important}
 .game>small{position:absolute;right:10px;bottom:8px;color:rgba(255,255,255,.4);font-size:11px}
 .dc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px;border-radius:10px;background:#2b2d31;font-family:"gg sans","Segoe UI",sans-serif}
 .dc .ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#3a7bff)}
@@ -392,8 +471,8 @@ select option{background:#151a25}
 .btn:hover{background:rgba(255,255,255,.08)}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#06231c}.btn.pri:hover{background:var(--ac2);box-shadow:none}
 .btn.gh{background:none;border-color:transparent}
-.tabs{display:flex;flex-wrap:nowrap;gap:2px;padding:4px;margin-bottom:18px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.02);overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:100%}
-.tabs::-webkit-scrollbar{display:none}.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px;margin-bottom:18px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.02);width:fit-content;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;border:0;background:none;padding:7px 13px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--mu)}
 .tab:hover{color:var(--tx);background:none}
 .tab.on{background:var(--s2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln2)}
@@ -414,6 +493,9 @@ select option{background:#151a25}
 .snav button:hover{color:var(--tx);background:var(--gl)}
 .snav button.on{color:var(--tx);background:var(--s2);box-shadow:inset 2px 0 0 var(--ac)}
 .snav button:focus-visible{outline:2px solid var(--ac)}
+.snav button{white-space:nowrap}
+@media(max-width:1060px){.sgrid{grid-template-columns:170px minmax(0,1fr);gap:18px}}
+@media(max-width:760px){.sgrid{grid-template-columns:minmax(0,1fr)}.snav{position:static;display:flex;flex-wrap:wrap;gap:4px}.snav button{padding:7px 12px;border:1px solid var(--ln);border-radius:20px}.snav button.on{box-shadow:none;border-color:rgba(95,227,192,.5);background:rgba(95,227,192,.1)}}
 .sbody .card:first-child{margin-top:0}
 .annw{display:grid;gap:8px;margin:18px 40px 0;max-width:920px}.annw .ann{position:static;margin:0;max-width:none;display:flex;gap:12px;align-items:flex-start;padding:11px 12px 11px 14px;border-radius:13px;box-shadow:none;font-size:13.5px;backdrop-filter:none;animation:vin .25s ease-out}.annw .ann.info{background:rgba(95,227,192,.07);border-color:rgba(95,227,192,.3)}.annw .ann.warn{background:rgba(244,192,101,.07);border-color:rgba(244,192,101,.32)}.annw .ann.important{background:rgba(255,123,104,.08);border-color:rgba(255,123,104,.38)}.annw .ann svg{margin-top:2px;flex:none}.annw .ann.info svg{color:var(--ac)}.annw .ann.warn svg{color:var(--wa)}.annw .ann.important svg{color:var(--er)}.annw .ann span{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:1px}@media(max-width:1180px){.annw{margin:16px 28px 0}}@media(max-width:860px){.annw{margin:14px 16px 0}}
 .mcol{display:flex;flex-direction:column;min-height:0;min-width:0}.mcol>main{flex:1;min-height:0;overflow:auto}.ann{position:static;margin:18px 40px 0;left:auto;right:auto;top:auto;max-width:920px;border-radius:13px;box-shadow:none;background:rgba(244,192,101,.07)}body.has-ann main{padding-top:32px}
@@ -424,7 +506,7 @@ select option{background:#151a25}
 .gate{background:var(--bg);overflow:hidden}.gate::before,.gate::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%;pointer-events:none}.gate::before{left:-25vmax;top:-35vmax;background:radial-gradient(circle,rgba(95,227,192,.12),transparent 62%);animation:drift1 40s ease-in-out infinite alternate}.gate::after{right:-30vmax;bottom:-40vmax;background:radial-gradient(circle,rgba(116,140,255,.11),transparent 62%);animation:drift2 52s ease-in-out infinite alternate}.gbox{position:relative;z-index:1}@media (prefers-reduced-motion:reduce){.gate::before,.gate::after{animation:none}}
 .gbox{background:#141924;border-color:var(--ln2)}
 .gbr svg rect{fill:#5fe3c0}
-@media(max-width:1180px){.app{grid-template-columns:minmax(0,1fr) 320px}.top .srch{min-width:0}.top .srch span:first-of-type,.top .srch .kbd{display:none}#toast{right:340px}.ann{right:340px}main{padding:26px 28px 40px}.sgrid{grid-template-columns:minmax(0,1fr)}.snav{position:static;display:flex;overflow-x:auto}}
+@media(max-width:1180px){.app{grid-template-columns:minmax(0,1fr) 320px}.top .srch{min-width:0}.top .srch span:first-of-type,.top .srch .kbd{display:none}#toast{right:340px}.ann{right:340px}main{padding:26px 28px 40px}}
 @media(max-width:860px){body{overflow:auto}.app{grid-template-columns:1fr}.top{flex-wrap:wrap;height:auto;padding:8px 12px;gap:4px}.top .lg{margin-right:auto}.top nav.tnav{order:9;width:100%;overflow-x:auto}.top .nb::after{bottom:-4px}.win{grid-template-rows:auto 1fr}main{padding:20px 16px}#toast,.ann{right:12px;left:12px}}
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 .wctl,.rz{display:none}
@@ -460,7 +542,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const low=s=>String(s).toLowerCase().replace(/ё/g,'е');
-const ICO={grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',del:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',re:'<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18M10 12v3h4v-3"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',cmd:'<path d="M4 17l6-5-6-5M12 19h8"/>',kit:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>'};
+const ICO={lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',clip:'<rect x="7" y="4" width="10" height="4" rx="1.2"/><path d="M7 6H6a2 2 0 00-2 2v11a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-1M9 13h6M9 17h4"/>',snip:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M9 10h6M9 14h4"/>',check:'<path d="M5 12.5l4.2 4L19 7"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',del:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',re:'<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18M10 12v3h4v-3"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',cmd:'<path d="M4 17l6-5-6-5M12 19h8"/>',kit:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${ICO[n]}</svg>`;
 
 /* ================= справочники ================= */
@@ -475,10 +557,10 @@ const ALIAS=[[/тяж\S*\s+(брон|армор)/,'HighArmor'],[/средн\S*\s
 /* ================= профили и хранилище ================= */
 const DEF={chat:'t',send:'enter',panic:'esc',open:300,type:200,gap:900,start:3000,method:'paste',oneChat:false,direct:false,min:true,
  waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',guard:true,guardAct:'pause',limit:20000,confirmN:10,rate:20,
- verify:true,ocrPos:'tl',phrases:'Неверный статик\nИгрок не найден\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
- hkOn:true,hk:{run:'f8',pause:'f9',retry:'f10',ovl:'f11'},
+ verify:true,ocrPos:'tl',phrases:'не найден\nНеверный статик\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
+ hkOn:true,hk:{run:'f8',pause:'f9',retry:'f10',ovl:'f11',tools:'f7'},tools:['clip','snip'],pinTabs:[],tray:true,
  ovl:true,ovlPos:'tr',ovlSize:'m',ovlOp:90,
- dc:false,dcUrl:'',gs:false,gsUrl:'',
+
  upd:true,updUrl:'',bkAuto:true,bkKeep:10,
  sound:true,vol:50,admin:'',defR:'Выдача'};
 const blank=()=>({cfg:{...DEF,hk:{...DEF.hk}},lists:{cases:'',items:'',fracs:'',alias:''},queue:[],presets:[],kits:[],log:[],fav:{items:[],cases:[],players:[]},sample:false});
@@ -493,12 +575,19 @@ try{DB=JSON.parse(localStorage.getItem('hunshade2')||'null')}catch(e){}
 if(!DB&&window.__hsState&&window.__hsState.profiles)DB=window.__hsState;
 if(!DB){DB={v:2,active:'',profiles:[]};let old=null;try{old=JSON.parse(localStorage.getItem('hunshade')||'null')}catch(e){}
  const p={id:uid(),name:'Основной',S:old?{...blank(),...old}:seed(blank())};DB.profiles.push(p);DB.active=p.id}
-const fix=S=>{const b=blank();S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);return S};
+const fix=S=>{const b=blank();if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);return S};
 DB.profiles.forEach(p=>fix(p.S));
 let P=DB.profiles.find(p=>p.id===DB.active)||DB.profiles[0],S=P.S;
 const save=()=>{try{localStorage.setItem('hunshade2',JSON.stringify(DB))}catch(e){};BK.save&&BK.save(DB);BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk})};
-const opts=k=>[...new Set([...(BUILT[k]||[]),...(S.lists[k]||'').split('\n').map(s=>s.split('=')[0].trim()).filter(Boolean)])];
+// Общий справочник ведёт владелец на сайте: переименования, синонимы, скрытые и новые записи
+let CATC=[];try{CATC=JSON.parse(localStorage.getItem('hunshade-cat')||'[]')}catch(e){}
+const BASE_NAMES={...NAMES};
+const ownList=k=>(S.lists[k]||'').split('\n').map(l=>{const[a,...b]=l.split('=');return{code:(a||'').trim(),name:b.join('=').trim()}}).filter(x=>x.code);
+const catOf=k=>CATC.filter(r=>r.kind===k);
+const opts=k=>{const hid=new Set(catOf(k).filter(r=>r.hidden).map(r=>r.code));return[...new Set([...(BUILT[k]||[]),...catOf(k).map(r=>r.code),...ownList(k).map(x=>x.code)])].filter(x=>!hid.has(x))};
 const NM=id=>NAMES[id]||id;
+function applyCatalog(){for(const k in NAMES)delete NAMES[k];Object.assign(NAMES,BASE_NAMES);
+ CATC.forEach(r=>{if(r.name)NAMES[r.code]=r.name});['items','cases','fracs'].forEach(k=>ownList(k).forEach(x=>{if(x.name&&!NAMES[x.code])NAMES[x.code]=x.name}))}
 
 /* ================= команды ================= */
 const PID=['pid','ID игрока','pid'],R=['r','Причина','r'],N=['n','Количество','n','1'],F=['f','Фракция','fracs'];
@@ -509,7 +598,7 @@ const T=[
  {id:'fadd',n:'Склад +',d:'Положить предмет на склад фракции.',c:'/f_additem',f:[F,['id','Предмет','items'],N,R]},
  {id:'fred',n:'Склад −',d:'Изъять предмет со склада фракции.',c:'/f_reduceitem',f:[F,['id','Предмет','items'],N,R]},
  {id:'fmon',n:'Деньги фракции',d:'Пополнение бюджета фракции.',c:'/f_addmoney',f:[F,['n','Сумма','n'],R]},
- {id:'name',n:'Смена ника',d:'Смена имени и фамилии одного игрока.',c:'/changename',f:[['pid','ID игрока','pid1'],['a','Имя','word'],['b','Фамилия','word']]},
+ {id:'name',n:'Смена ника',d:'Новые имя и фамилия одной строкой, латиницей.',c:'/changename',f:[['pid','ID игрока','pid1'],['nm','Имя и фамилия','name2']]},
  {id:'sex',n:'Смена пола',d:'Команда /wizardreset с причиной.',c:'/wizardreset',f:[PID,['r','Причина','r','Смена пола']]},
  {id:'amn',n:'Амнистия',d:'Снятие наказания по номеру амнистии.',f:[['k','Наказание','pun'],PID,['num','Номер амнистии','n']]},
  {id:'list',n:'Списком',d:'Готовые команды, по одной в строке.'}];
@@ -526,12 +615,15 @@ function human(c){const a=c.trim().split(/\s+/),w=a[0];
  if(w==='/f_reduceitem')return`${NM(a[2])} × ${a[3]} со склада «${NM(a[1])}»`;
  if(w==='/f_addmoney')return`${(+a[2]||0).toLocaleString('ru')} в бюджет «${NM(a[1])}»`;
  if(w==='/changename')return`Ник ${a[2]} ${a[3]} → ${a[1]}`;
+ if(w==='/f_reducesupply')return`${NM(a[2])} −${(+a[3]||0).toLocaleString('ru')} у «${NM(a[1])}»`;
+ if(w==='/f_addrobbery')return`Ограбление ${a[2]} +${(+a[3]||0).toLocaleString('ru')} для «${NM(a[1])}»`;
  if(/^\/un/.test(w))return`Снятие: ${(PUN.find(p=>'/'+p[0]===w)||[,''])[1]} → ${a[1]}`;return''}
 
 /* ================= распознавание текста (импорт и палитра) ================= */
 function resolveItem(l){l=low(l).trim();if(!l)return'';
  const ex=opts('items').find(x=>low(x)===l);if(ex)return ex;
  for(const line of (S.lists.alias||'').split('\n')){const[a,b]=line.split('=').map(s=>s&&s.trim());if(a&&b&&l.includes(low(a)))return b}
+ for(const r of catOf('items'))if(!r.hidden&&r.aliases&&r.aliases.split(',').some(w=>(w=low(w).trim()).length>1&&l.includes(w)))return r.code
  for(const[re,id]of ALIAS)if(re.test(l))return id;
  let best='',bl=0;opts('items').forEach(id=>{[low(NM(id)),low(id),low(id).replace(/^weapon_/,'')].forEach(n=>{if(n.length>2&&l.includes(n)&&n.length>bl){best=id;bl=n.length}})});return best}
 function resolveCase(l){l=low(l);const ex=opts('cases').find(x=>low(x)===l.trim());if(ex)return ex;
@@ -544,8 +636,47 @@ function parsePart(p,pid,r){const l=low(p);
  const cm=l.match(/[xх×*]\s*(\d+)|(\d+)\s*(?:шт|ед|x|х|×)?/),n=cm?+(cm[1]||cm[2]):1;
  if(/кейс|case/.test(l)){const id=resolveCase(l);return id?`/gcase ${pid} ${id} ${n} ${r}`:null}
  const id=resolveItem(l.replace(/[xх×*]?\s*\d+\s*(шт|ед)?/g,' '));return id?`/giveitem ${pid} ${id} ${n} ${r}`:null}
+/* ================= строгая проверка команд =================
+ В очередь из импорта, буфера и области экрана попадают только команды HunShade
+ с правильными значениями: числа — числа, предметы/кейсы/фракции — из справочников. */
+// pid — ID игрока; case/item/frac — из справочника или похоже на ID; ref — ID склада/ограбления; n — до 1000 игроку, до 100 000 на склад; qty — до 1 000 000
+const CMDS={gcase:['pid','case','n','r'],f_reducesupply:['frac','ref','qty','r'],f_addrobbery:['frac','ref','qty','r'],addcredits:['pid','cr','r'],giveitem:['pid','item','n','r'],f_additem:['frac','item','n','r'],f_reduceitem:['frac','item','n','r'],f_addmoney:['frac','money','r'],changename:['pid','word','word'],wizardreset:['pid','r'],unban:['pid','r'],unmute:['pid','r'],unwarn:['pid','r'],unpacifist:['pid','r']};
+const CMD_NAMES=Object.keys(CMDS).sort((a,b)=>b.length-a.length).join('|');
+// Частые ошибки распознавания: «/» читается как | l I \ ; цифры — как буквы
+const fixSlash=t=>String(t).replace(new RegExp('(^|[\\s:>\\]»"\'(])(?:[\\/|\\\\lI1]\\s?|\\/\\s)('+CMD_NAMES+')(?=\\s|$)','gi'),(m,pre,n)=>pre+'/'+n.toLowerCase());
+const fixNum=t=>/^[\dOoОоlI|BЗз]+$/.test(t)?t.replace(/[OoОо]/g,'0').replace(/[lI|]/g,'1').replace(/B/g,'8').replace(/[Зз]/g,'3'):t;
+function pickRef(tok,i,list){ // справочное значение; допускает «silver case» вместо silver_case
+ const L=list.map(x=>[low(x),x]);for(let k=Math.min(3,tok.length-i);k>=1;k--){const cand=low(tok.slice(i,i+k).join('_')).replace(/_+/g,'_');const hit=L.find(([l])=>l===cand);if(hit)return[hit[1],k]}return[null,1]}
+function validateCmd(raw){const tok=fixSlash(String(raw).trim()).replace(/\s+/g,' ').split(' ');const name=(tok[0]||'').replace(/^\//,'').toLowerCase(),spec=CMDS[name];
+ if(!tok[0]||!tok[0].startsWith('/')||!spec)return{ok:false,why:`HunShade не знает команду ${tok[0]||''}`.trim()};
+ const out=['/'+name];let i=1;
+ for(const f of spec){if(f==='r'){const r=tok.slice(i).join(' ').replace(/^(?:[|¦\\/—–-]+|[Il](?=\s+[А-Яа-яЁё]))\s*/,'').trim();if(!r)return{ok:false,why:'нет причины'};if(r.length>80)return{ok:false,why:'слишком длинная причина'};out.push(r);i=tok.length;break}
+  const t=tok[i];if(t==null)return{ok:false,why:'не хватает значений'};
+  if(f==='pid'){const v=fixNum(t);if(!/^\d{1,7}$/.test(v))return{ok:false,why:`ID игрока «${t}» — не число`};out.push(v);i++;continue}
+  if(f==='ref'){if(!/^[A-Za-z][A-Za-z0-9_]{1,40}$/.test(t))return{ok:false,why:`«${t}» — не похоже на ID`};out.push(t);i++;continue}
+  if(f==='n'||f==='cr'||f==='money'||f==='qty'){const v=fixNum(t);if(!/^\d+$/.test(v)||+v<=0)return{ok:false,why:`«${t}» — не положительное число`};
+   const maxN=f==='qty'?1e6:name.startsWith('f_')?1e5:1000;if((f==='n'||f==='qty')&&+v>maxN)return{ok:false,why:`количество ${(+v).toLocaleString('ru')} больше ${maxN.toLocaleString('ru')}`};if(f==='cr'&&+v>S.cfg.limit)return{ok:false,why:`${(+v).toLocaleString('ru')} кредитов — больше лимита ${S.cfg.limit.toLocaleString('ru')}`};out.push(String(+v));i++;continue}
+  if(f==='word'){if(!/^[A-Za-z]{2,24}$/.test(t))return{ok:false,why:`«${t}» — имя и фамилия латиницей`};out.push(t);i++;continue}
+  const list=opts(f==='case'?'cases':f==='item'?'items':'fracs'),[hit,k]=pickRef(tok,i,list);
+  if(hit){out.push(hit);i+=k;continue}
+  const okId=f==='frac'?/^[a-z][a-z0-9_]{1,30}$/.test(t):/^[A-Za-z][A-Za-z0-9_]{1,40}$/.test(t);
+  if(!okId||(f!=='frac'&&/^\d/.test(tok[i+1]||'')===false))return{ok:false,why:`${f==='case'?'кейс':f==='item'?'предмет':'фракция'} «${t}» — не похоже на ID`};out.push(t);i++}
+ if(i<tok.length)return{ok:false,why:'лишние слова в конце'};
+ return{ok:true,c:out.join(' ')}}
+// Разбор произвольного текста: чат, Discord, таблица, распознанная область экрана
+function captureParse(text,defR){const ok=[],bad=[];let skipped=0;
+ String(text).split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,300).forEach(line=>{
+  const f=fixSlash(line),m=f.match(new RegExp('\\/('+CMD_NAMES+')(?=\\s|$).*','i'));
+  if(m){m[0].split(/(?=\s\/[a-z_]{2,})/i).map(x=>x.trim()).filter(Boolean).forEach(part=>{const v=validateCmd(part);v.ok?ok.push(v.c):bad.push({line:part,why:v.why})});return}
+  if(/^\s*\/[a-z_]+/i.test(f)&&!new RegExp('^\\s*\\/('+CMD_NAMES+')','i').test(f)){bad.push({line,why:`HunShade не знает команду ${f.trim().split(/\s/)[0]}`});return}
+  if(/^\s*\/\S/.test(f)){bad.push({line,why:'HunShade не знает эту команду'});return}
+  if(!/\d{3,}/.test(f.replace(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}/g,' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g,' '))){skipped++;return} // даты и время из Telegram/Discord — не ID // без ID игрока — это не заявка (ники, время, обычный текст)
+  const p=parseLine(f,defR);if(!p||!p.cmds.length&&!p.bad.length){skipped++;return}
+  if(p.bad.length)return bad.push({line,why:p.cmds.length?'часть заявки не распознана: '+p.bad.filter(b=>b!=='нет ID игрока').map(b=>'«'+b+'»').join(', '):p.bad[0]==='нет ID игрока'?'нет ID игрока':'не понял: '+p.bad.map(b=>'«'+b+'»').join(', ')});
+  const vs=p.cmds.map(validateCmd),badv=vs.find(v=>!v.ok);if(badv)return bad.push({line,why:badv.why});vs.forEach(v=>ok.push(v.c))});
+ return{ok,bad,skipped}}
 function parseLine(raw,defR){let s=raw.replace(/\t/g,' ').trim();if(!s)return null;
- if(s.startsWith('/'))return{src:raw,cmds:[s],bad:[]};
+ if(s.startsWith('/')||/^[|\\lI1]\s?[a-z_]{4,}\s/.test(s)){const v=validateCmd(s);return v.ok?{src:raw,cmds:[v.c],bad:[]}:{src:raw,cmds:[],bad:[v.why]}}
  let r=defR;const rm=s.match(/\(([^)]+)\)|причина\s*:?\s*(.+)$/i);if(rm){r=(rm[1]||rm[2]).trim();s=s.replace(rm[0],' ')}
  let pid='';const pm=s.match(/(?:id|айди|статик|static|#)\s*:?\s*(\d{3,7})/i)||s.match(/(?:^|\s)(\d{4,7})(?=\s|:|—|–|-|,|$)/);
  if(pm){pid=pm[1];s=s.replace(pm[0],' ')}
@@ -576,7 +707,6 @@ const MOCK={mock:true,focus:false,failNext:null,_ab:false,_pz:false,
     await sl(cfg.gap)}
    on({ev:'done',sent,failed})})()},
  cancel(){this._ab=true},pause(v){this._pz=v},
- sync:async(e,cfg)=>{await sl(500);const okD=!cfg.dc||/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(cfg.dcUrl),okG=!cfg.gs||/^https:\/\/script\.google\.com\//.test(cfg.gsUrl);if(!okD||!okG)throw new Error('bad url')},
  checkUpdate:async()=>{await sl(900);return{latest:'0.2.0',current:'0.2.0'}}};
 const BK=window.hunshade||MOCK;
 if(BK.native)document.documentElement.classList.add('native');
@@ -599,8 +729,9 @@ function ask(title,text,yes='Да'){return new Promise(res=>{$('#ch').textConten
 /* ================= очередь ================= */
 const est=n=>{const c=S.cfg;if(!n)return'—';let s=(c.start+n*(c.type+c.gap+(c.verify?c.vDelay:0))+(c.oneChat?c.open:n*c.open))/1000;if(c.rate>0&&n>c.rate)s=Math.max(s,Math.floor((n-1)/c.rate)*60+(n%c.rate||c.rate)*1.5);s=Math.ceil(s);return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'};
 let dragId=null;
-function rq(){const L=$('#ql'),errs=S.queue.filter(q=>q.err);
- L.innerHTML=S.queue.length?S.queue.map(q=>`<li class="qi ${q.err?'err':''}" draggable="true" data-id="${q.id}"><span class="h" title="Перетащите">${ic('grip')}</span><span class="qx"><i>${KIND(q.c)}</i>${esc(q.c)}<em>${q.err?'Ошибка: '+esc(q.err)+(q.tries>1?` · попыток ${q.tries}`:'')+' — исправьте и повторите':esc(human(q.c))}</em></span><span class="a"><button title="Изменить" data-a="edit">${ic('edit')}</button><button title="Дублировать" data-a="dup">${ic('dup')}</button><button class="d" title="Убрать" data-a="del">${ic('del')}</button></span></li>`).join('')
+let RQ_SEEN=null;
+function rq(){const L=$('#ql'),errs=S.queue.filter(q=>q.err),seen=RQ_SEEN;RQ_SEEN=new Set(S.queue.map(q=>q.id));
+ L.innerHTML=S.queue.length?S.queue.map(q=>`<li class="qi ${q.err?'err':''} ${seen&&!seen.has(q.id)?'nw':''}" draggable="true" data-id="${q.id}"><span class="h" title="Перетащите">${ic('grip')}</span><span class="qx"><i>${KIND(q.c)}</i>${esc(q.c)}<em>${q.err?'Ошибка: '+esc(q.err)+(q.tries>1?` · попыток ${q.tries}`:'')+' — исправьте и повторите':esc(human(q.c))}</em></span><span class="a"><button title="Изменить" data-a="edit">${ic('edit')}</button><button title="Дублировать" data-a="dup">${ic('dup')}</button><button class="d" title="Убрать" data-a="del">${ic('del')}</button></span></li>`).join('')
   :`<li class="qe">${ic('box')}<br>Очередь пуста.<br>Соберите команду слева или нажмите <span class="kbd">Ctrl K</span>.</li>`;
  $('#qc').textContent=S.queue.length;$('#qt').textContent=est(S.queue.length);
  $('#qcr').textContent=S.queue.reduce((a,q)=>a+credOf(q.c),0).toLocaleString('ru');
@@ -610,9 +741,18 @@ function rq(){const L=$('#ql'),errs=S.queue.filter(q=>q.err);
 $('#ql').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const li=b.closest('.qi'),i=S.queue.findIndex(q=>q.id===li.dataset.id),q=S.queue[i];
  if(b.dataset.a==='del'){S.queue.splice(i,1);save();rq();toast('Команда убрана','',()=>{S.queue.splice(i,0,q);save();rq()})}
  if(b.dataset.a==='dup'){S.queue.splice(i+1,0,{id:uid(),c:q.c});save();rq()}
- if(b.dataset.a==='edit'){const t=li.querySelector('.qx');t.innerHTML=`<input value="${esc(q.c)}">`;const inp=t.firstChild;inp.focus();inp.select();let done=false;
-  const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v.startsWith('/')){if(v!==q.c){q.c=v;q.err=null}}else if(ok)toast('Команда должна начинаться с «/»','er');save();rq()};
-  inp.onkeydown=e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape'){e.stopPropagation();fin(false)}};inp.onblur=()=>fin(true)}});
+ if(b.dataset.a==='edit')editQ(q.id)});
+$('#ql').addEventListener('dblclick',e=>{const li=e.target.closest('.qi');if(li&&!e.target.closest('button'))editQ(li.dataset.id)});
+function editQ(id){const q=S.queue.find(x=>x.id===id);if(!q)return;const ov=$('#ove'),ta=$('#eqc'),msg=$('#eqm'),prev=document.activeElement;let force=false;
+ ta.value=q.c;$('#eqk').textContent=KIND(q.c);ov.classList.add('on');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+ const check=()=>{force=false;$('#eqs').textContent='Сохранить';const v=ta.value.replace(/\s+/g,' ').trim(),r=validateCmd(v);$('#eqk').textContent=KIND(v);
+  msg.className='eqm '+(r.ok?'ok':v.startsWith('/')?'wa':'er');msg.textContent=r.ok?(human(r.c)||'Команда в порядке'):v.startsWith('/')?'Не прошла проверку: '+r.why:'Команда должна начинаться с «/»';return r};
+ const close=()=>{ov.classList.remove('on');document.removeEventListener('keydown',kd,true);prev&&prev.focus&&prev.focus()};
+ const saveQ=()=>{const v=ta.value.replace(/\s+/g,' ').trim(),r=check();if(!v.startsWith('/'))return ta.focus();
+  if(!r.ok&&!force){force=true;$('#eqs').textContent='Сохранить всё равно';return}const nv=r.ok?r.c:v;if(nv!==q.c){q.c=nv;q.err=null}save();rq();close();toast('Команда сохранена','ok')};
+ const delQ=()=>{const i=S.queue.indexOf(q);S.queue.splice(i,1);save();rq();close();toast('Команда убрана','',()=>{S.queue.splice(i,0,q);save();rq()})};
+ const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&(e.ctrlKey||!e.shiftKey)&&document.activeElement===ta){e.preventDefault();saveQ()}};
+ document.addEventListener('keydown',kd,true);ta.oninput=check;$('#eqs').onclick=saveQ;$('#eqd').onclick=delQ;$('#eqn').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};check()}
 $('#ql').addEventListener('dragstart',e=>{const li=e.target.closest('.qi');if(!li)return;dragId=li.dataset.id;li.classList.add('dg');e.dataTransfer.effectAllowed='move'});
 $('#ql').addEventListener('dragend',()=>{dragId=null;$$('.qi').forEach(x=>x.classList.remove('dg','ov'))});
 $('#ql').addEventListener('dragover',e=>{const li=e.target.closest('.qi');if(!li||!dragId)return;e.preventDefault();$$('.qi.ov').forEach(x=>x.classList.remove('ov'));li.classList.add('ov')});
@@ -644,7 +784,7 @@ function ig(st){const el=$('#ig');if(!RUN||!S.cfg.ovl){el.classList.add('hide');
  el.className=`ig ig-${c.ovlPos} ${c.ovlSize==='s'?'s':c.ovlSize==='l'?'l':''} ${st==='wa'?'wa':''}`;el.style.opacity=c.ovlOp/100;
  const done=R.ok+R.er;el.innerHTML=`<div class="h"><span class="dot ${st==='wa'?'':'ok'}"></span>HunShade<b>${done}/${R.list.length}</b></div><code>${esc(R.cur>=0?R.list[R.cur]:R.list[0])}</code><small>${esc($('#rh').textContent)}${R.er?` · ошибок ${R.er}`:''}</small><i style="--w:${done/R.list.length*100}%"></i>`}
 let lastS=0;
-function logE(c,st,why){const e={id:uid(),ts:Date.now(),c,st,why,a:S.cfg.admin||'',sync:null,cloud:null};S.log.unshift(e);if(S.log.length>3000)S.log.length=3000;syncE(e);pushE(e);return e}
+function logE(c,st,why){const e={id:uid(),ts:Date.now(),c,st,why,a:S.cfg.admin||'',sync:null,cloud:null};S.log.unshift(e);if(S.log.length>3000)S.log.length=3000;pushE(e);return e}
 function ev(e){if(!RUN)return;if(e.ev==='warn'){toast(e.msg,'er');return}const R=RUN,box=$('#rbox'),ring=$('#rring'),set=(h,s,cls='')=>{$('#rh').textContent=h;$('#rs').textContent=s;box.className='box rn '+cls};
  if(e.ev==='await'){set('Откройте игру',`Переключитесь в «${S.cfg.win}». Ввод начнётся через ${S.cfg.start/1000} с после этого.`,'wa');$('#rbig').textContent='—';if(BK.mock)$('#rfocus').textContent='Открыть «игру»'}
  if(e.ev==='tick'){const s=Math.ceil(e.left/1000);$('#rbig').textContent=s;ring.style.setProperty('--p',100-e.left/e.total*100);set('Игра найдена',`Открываем чат через ${(e.left/1000).toFixed(1)} с — не переключайтесь`);if(s!==lastS){lastS=s;snd('tick')}if(BK.mock)$('#rfocus').textContent='Свернуть «игру»'}
@@ -669,47 +809,77 @@ $('#rfail').onclick=()=>{BK.failNext=(S.cfg.phrases.split('\n')[0]||'Ошибк�
 $('#qrun').onclick=()=>start(S.queue.map(q=>({c:q.c,qid:q.id})));
 
 /* ================= синхронизация журнала ================= */
-function syncE(e){const c=S.cfg;if(!((c.dc&&c.dcUrl)||(c.gs&&c.gsUrl))){e.sync=null;return}e.sync='wait';
- BK.sync({ts:e.ts,cmd:e.c,type:KIND(e.c),pid:pidOf(e.c),status:e.st,why:e.why||'',admin:e.a,profile:P.name},{...c}).then(()=>e.sync='ok').catch(()=>e.sync='fail').finally(()=>{save();if(view==='log')drawLog&&drawLog();status()})}
 
 /* ================= навигация ================= */
-let view='issue',tab='case',kitSel=null,lf={q:'',k:''},stab='input',drawLog=null;
+let DK='items';let view='issue',tab='case',tabInit=false,kitSel=null,lf={q:'',k:''},stab='input',drawLog=null;
 const nlog=()=>$('#nlog').textContent=S.log.length||'';
 function go(v,sub){view=v;if(sub)stab=sub;$$('.top .nb').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();$('#view').scrollTop=0}
 $$('.top .nb').forEach(b=>b.onclick=()=>{snd('click');go(b.dataset.v)});
 function render(){({issue:vIssue,imp:vImp,kits:vKits,log:vLog,set:vSet})[view]();const v=$('#view');annPlace();v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}
 function annPlace(){const an=$('#ann'),m=$('.mcol');if(an&&m&&an.parentNode!==m)m.prepend(an)}
 
+/* ================= Справочник в настройках ================= */
+function dictUI(){$$('[data-dkv]').forEach(b=>b.onclick=()=>{DK=b.dataset.dkv;vSet()});
+ const draw=()=>{const q=low($('#dsq').value.trim());let rows;
+  if(DK==='alias'){rows=(S.lists.alias||'').split('\n').map(l=>l.split('=').map(x=>(x||'').trim())).filter(([a,b])=>a&&b).map(([w,id],i)=>({w,id,i}));
+   rows=rows.filter(r=>!q||low(r.w+' '+r.id+' '+NM(r.id)).includes(q));
+   $('#dsl').innerHTML=rows.length?rows.map(r=>`<div class="drow"><span><b>${esc(r.w)}</b><small>${esc(NM(r.id))}</small></span><code>${esc(r.id)}</code><span class="bd own">Своё</span><button class="ib" data-dal="${r.i}" title="Удалить" aria-label="Удалить">${ic('del')}</button></div>`).join(''):'<p class="dempty">Синонимов пока нет. Добавьте слово и ID предмета выше.</p>';
+   $$('[data-dal]').forEach(b=>b.onclick=()=>{const L=(S.lists.alias||'').split('\n').map(l=>l.split('=').map(x=>(x||'').trim())).filter(([a,b])=>a&&b);L.splice(+b.dataset.dal,1);S.lists.alias=L.map(([a,b])=>`${a} = ${b}`).join('\n');save();lists();draw()});return}
+  const own=new Set(ownList(DK).map(x=>x.code)),cat=Object.fromEntries(catOf(DK).map(r=>[r.code,r])),hid=new Set(catOf(DK).filter(r=>r.hidden).map(r=>r.code));
+  rows=[...new Set([...(BUILT[DK]||[]),...Object.keys(cat),...own])].filter(id=>!hid.has(id)).map(id=>({id,name:NM(id),src:own.has(id)&&!(BUILT[DK]||[]).includes(id)&&!cat[id]?'own':cat[id]?'srv':'base',al:cat[id]&&cat[id].aliases}));
+  rows=rows.filter(r=>!q||low(r.id+' '+r.name+' '+(r.al||'')).includes(q)).sort((a,b)=>(a.src==='own'?0:1)-(b.src==='own'?0:1)||a.name.localeCompare(b.name,'ru'));
+  $('#dsl').innerHTML=rows.slice(0,200).map(r=>`<div class="drow"><span><b>${esc(r.name)}</b>${r.al?`<small>${esc(r.al)}</small>`:''}</span><code>${esc(r.id)}</code><span class="bd ${r.src}">${r.src==='own'?'Своё':r.src==='srv'?'От владельца':'Встроенное'}</span>${r.src==='own'?`<button class="ib" data-dre="${esc(r.id)}" title="Удалить" aria-label="Удалить">${ic('del')}</button>`:`<span class="ib lock" title="Меняет владелец на сайте">${ic('lock')}</span>`}</div>`).join('')+(rows.length>200?`<p class="dempty">Показаны первые 200 — уточните поиск</p>`:'')||'<p class="dempty">Ничего не нашлось</p>';
+  $$('[data-dre]').forEach(b=>b.onclick=()=>{const id=b.dataset.dre;S.lists[DK]=ownList(DK).filter(x=>x.code!==id).map(x=>x.name?`${x.code} = ${x.name}`:x.code).join('\n');save();lists();draw();toast('Удалено из своего справочника')})};
+ $('#dsq').oninput=draw;
+ $('#dadd').onclick=()=>{const a=$('#dn1').value.trim(),b=$('#dn2').value.trim();
+  if(DK==='alias'){if(!a||!b)return toast('Укажите слово и ID предмета','er');const id=resolveItem(b)||b;S.lists.alias=((S.lists.alias||'').trim()+`\n${low(a)} = ${id}`).trim();save();lists();toast('Синоним добавлен','ok')}
+  else{if(!/^[A-Za-z][A-Za-z0-9_]{1,40}$/.test(a))return toast('ID — латиница, цифры и _','er');if(opts(DK).includes(a))return toast('Такой ID уже есть в справочнике','er');
+   S.lists[DK]=((S.lists[DK]||'').trim()+`\n${a}${b?' = '+b:''}`).trim();save();lists();toast('Добавлено: '+(b||a),'ok')}
+  $('#dn1').value='';$('#dn2').value='';$('#dn1').focus();draw()};
+ [$('#dn1'),$('#dn2')].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('#dadd').click()});draw()}
+
 /* ================= Выдача ================= */
-function topPlayers(){const cnt={};S.log.slice(0,300).forEach(x=>{const p=pidOf(x.c);if(p)cnt[p]=(cnt[p]||0)+1});return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(p=>!S.fav.players.includes(p)).slice(0,5)}
 const fld=(t,[k,l,ty,d])=>{const id=`f-${k}`;let inp,extra='',star='';
  if(ty==='fracs')inp=`<select id="${id}">${opts('fracs').map(o=>`<option value="${esc(o)}">${esc(NM(o)!==o?`${NM(o)} · ${o}`:o)}</option>`).join('')}</select>`;
  else if(ty==='pun')inp=`<select id="${id}">${PUN.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select>`;
  else inp=`<input id="${id}" autocomplete="off" ${ty==='n'?'type="number" min="1" inputmode="numeric"':''} ${ty==='cases'||ty==='items'?`list="dl-${ty}" placeholder="${ty==='items'?'HighArmor или «тяжёлая броня»':'silver_case или «серебряный»'}"`:''} ${d?`value="${esc(d)}"`:''} ${ty==='pid'?'placeholder="104233 или 104233, 98812, 51002"':''}>`;
- if(ty==='pid'||ty==='pid1'){star=`<button class="star" data-star="players" title="Закрепить игрока">${ic('star')}Закрепить</button>`;
-  const pins=S.fav.players,tops=topPlayers();extra=`<div class="chips">${pins.length||tops.length?'<span>Игроки:</span>':''}${pins.map(p=>`<button class="chip pin x" data-pp="${esc(p)}">${esc(p)}<u data-unpin="${esc(p)}" title="Открепить">×</u></button>`).join('')}${tops.map(p=>`<button class="chip" data-pp="${esc(p)}">${esc(p)} <small>часто</small></button>`).join('')}</div>`}
- if(ty==='items'||ty==='cases'){const fk=ty;star=`<button class="star" data-star="${fk}" title="В избранное">${ic('star')}В избранное</button>`;
-  extra=`<div class="nm" id="nm-${k}"></div>${S.fav[fk].length?`<div class="chips"><span>Избранное:</span>${S.fav[fk].map(x=>`<button class="chip pin" data-fv="${esc(x)}" data-k="${k}">${esc(NM(x))}</button>`).join('')}</div>`:''}`}
+ if(ty==='name2')inp=`<input id="${id}" autocomplete="off" placeholder="Ivan Petrov" spellcheck="false">`;
+ if(ty==='items'||ty==='cases'){const fk=ty;
+  extra=`<div class="nm" id="nm-${k}"></div><div class="chips fav"><span>Избранное:</span>${S.fav[fk].map(x=>`<span class="chip pin x" data-fv="${esc(x)}" data-k="${k}" tabindex="0" title="${esc(x)}">${esc(NM(x))}<u data-unfav="${esc(x)}" data-fk="${fk}" title="Убрать из избранного">×</u></span>`).join('')}<button class="chip add" data-favadd="${fk}" data-k="${k}" title="Добавить в избранное">+${S.fav[fk].length?'':' Добавить'}</button></div>`}
  return`<div class="${ty==='r'||ty==='pid'?'full':''}"><div class="lr"><label class="l" for="${id}">${l}${ty==='pid'?' <em>— можно несколько</em>':''}</label>${star}</div>${inp}${extra}</div>`};
-function vIssue(){const t=T.find(x=>x.id===tab);const keep=t.f?vals0(t):{};
+const tabsOrdered=()=>{const P=(S.cfg.pinTabs||[]).map(id=>T.find(t=>t.id===id)).filter(Boolean);return[...P,...T.filter(t=>!P.includes(t))]};
+function vIssue(){if(!tabInit){tabInit=true;const p=(S.cfg.pinTabs||[])[0];if(p&&T.some(t=>t.id===p))tab=p}const t=T.find(x=>x.id===tab);const keep=t.f?vals0(t):{};
  $('#view').innerHTML=`<div class="hd"><div><h1>Выдача</h1><p>${t.d}</p></div></div>
- <div class="tabs">${T.map(x=>`<button class="tab ${x.id===tab?'on':''}" data-t="${x.id}">${x.n}</button>`).join('')}</div>
+ <div class="tabs">${tabsOrdered().map(x=>{const pin=(S.cfg.pinTabs||[]).includes(x.id);return`<button class="tab ${x.id===tab?'on':''} ${pin?'pinned':''}" data-t="${x.id}">${x.n}<i class="tstar" data-pin="${x.id}" role="button" tabindex="-1" title="${pin?'Открепить':'Закрепить первым'}" aria-label="${pin?'Открепить':'Закрепить'} «${x.n}»">${pin?'★':'☆'}</i></button>`}).join('')}</div>
  <section class="card">${t.id==='list'?`<label class="l" for="fast" style="margin-bottom:5px">Команды</label><textarea id="fast" placeholder="/gcase 123456 silver_case 1 Ивент&#10;/addcredits 123456 500 Компенсация"></textarea>`:`<div class="grid">${t.f.map(f=>fld(t,f)).join('')}</div>`}
  <div class="pv"><code id="prev"></code><small id="pvn"></small></div>
  <div class="row" style="margin-top:14px">${t.id!=='list'?`<button class="btn gh" id="bsave">Сохранить как шаблон</button>`:''}<span class="sp"></span><button class="btn" id="badd">В очередь</button><button class="btn pri" id="bnow">Выдать сейчас</button></div>
  ${t.id!=='list'?`<div class="chips" id="chips"></div>`:''}</section>`;
  Object.entries(keep).forEach(([k,v])=>{const e=$('#f-'+k);if(e&&v)e.value=v});
- $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;snd('click');vIssue()});
+ $$('.tab').forEach(b=>b.onclick=e=>{const pin=e.target.closest('[data-pin]');if(pin){e.stopPropagation();const L=S.cfg.pinTabs=(S.cfg.pinTabs||[]).slice(),i=L.indexOf(pin.dataset.pin);i>-1?L.splice(i,1):L.push(pin.dataset.pin);save();snd('click');toast(i>-1?'Раздел откреплён':'Раздел закреплён первым','ok');vIssue();return}tab=b.dataset.t;snd('click');vIssue()});
  $$('#view input,#view select,#view textarea').forEach(i=>i.oninput=upd);
  $$('#view input[list]').forEach(i=>i.onchange=()=>{const v=i.value.trim();if(!v)return;const r=i.list.id==='dl-items'?resolveItem(v):resolveCase(v);if(r&&r!==v){i.value=r;upd()}});
- $$('[data-pp]').forEach(b=>b.onclick=e=>{if(e.target.dataset.unpin){S.fav.players=S.fav.players.filter(p=>p!==e.target.dataset.unpin);save();vIssue();return}const f=$('#f-pid');const L=t.f[0][2]==='pid1'||t.f.some(x=>x[2]==='pid1')?[b.dataset.pp]:ids(f.value+' '+b.dataset.pp);f.value=L.join(', ');upd()});
- $$('[data-fv]').forEach(b=>b.onclick=()=>{$('#f-'+b.dataset.k).value=b.dataset.fv;upd()});
- $$('[data-star]').forEach(b=>b.onclick=()=>{const k=b.dataset.star,inp=b.closest('div').parentElement.querySelector('input');let v=inp.value.trim();
-  if(k==='players'){v=ids(v)[0];if(!v||!/^\d+$/.test(v))return toast('Сначала введите ID игрока','er')}else{v=k==='items'?resolveItem(v)||v:resolveCase(v)||v;if(!v)return toast('Сначала выберите значение','er')}
-  const L=S.fav[k],i=L.indexOf(v);i>-1?L.splice(i,1):L.push(v);save();vIssue();toast(i>-1?'Убрано из избранного':'Добавлено в избранное: '+NM(v),'ok')});
+ $$('[data-fv]').forEach(b=>b.onclick=e=>{if(e.target.dataset.unfav){const fk=e.target.dataset.fk,v=e.target.dataset.unfav,i=S.fav[fk].indexOf(v);S.fav[fk].splice(i,1);save();vIssue();toast('Убрано из избранного: '+NM(v),'',()=>{S.fav[fk].splice(i,0,v);save();vIssue()});return}$('#f-'+b.dataset.k).value=b.dataset.fv;upd()});
+ $$('[data-favadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();favPicker(b,b.dataset.favadd,b.dataset.k)});
  $('#badd').onclick=add;$('#bnow').onclick=()=>{const r=make(true);if(r.err)return toast(r.err,'er');start(r.list)};
  if($('#bsave'))$('#bsave').onclick=()=>{const r=make(true);if(r.err)return toast(r.err,'er');S.presets.push({id:uid(),t:tab,name:human(r.list[0])||r.list[0].split(' ').slice(0,3).join(' '),v:vals(t)});save();chips();toast('Шаблон сохранён','ok')};
  chips();upd()}
+function favStats(fk){const cnt={},add=c=>{const a=String(c||'').trim().split(/\s+/),w=a[0];
+  if(fk==='cases'&&w==='/gcase'&&a[2])cnt[a[2]]=(cnt[a[2]]||0)+1;
+  if(fk==='items'&&['/giveitem','/f_additem','/f_reduceitem'].includes(w)&&a[2])cnt[a[2]]=(cnt[a[2]]||0)+1};
+ S.log.slice(0,1500).forEach(x=>add(x.c));(typeof CJ!=='undefined'?CJ:[]).slice(0,1500).forEach(x=>add(x.cmd));
+ return Object.entries(cnt).filter(([id])=>!S.fav[fk].includes(id)).sort((a,b)=>b[1]-a[1]).slice(0,8)}
+function favPicker(anchor,fk,k){$$('.fpop').forEach(x=>x.remove());const pop=document.createElement('div');pop.className='fpop';pop.setAttribute('role','dialog');
+ const top=favStats(fk),all=opts(fk);
+ pop.innerHTML=`<b>Добавить в избранное</b>${top.length?`<small>Чаще всего выдаёте</small><div class="fl">${top.map(([id,n])=>`<button data-pick="${esc(id)}">${esc(NM(id))}<em>${esc(id)} · ${n} раз</em></button>`).join('')}</div>`:'<small>Статистики пока нет — найдите в справочнике</small>'}
+  <input id="fq" placeholder="${fk==='items'?'Найти предмет: броня, HighArmor…':'Найти кейс: серебряный, silver…'}" autocomplete="off"><div class="fl" id="fres"></div>`;
+ document.body.append(pop);const r=anchor.getBoundingClientRect();pop.style.left=Math.min(r.left,innerWidth-pop.offsetWidth-12)+'px';pop.style.top=(r.bottom+6+pop.offsetHeight>innerHeight?Math.max(8,r.top-pop.offsetHeight-6):r.bottom+6)+'px';
+ const find=()=>{const q=low($('#fq').value.trim());const L=q?all.filter(id=>!S.fav[fk].includes(id)&&(low(id).includes(q)||low(NM(id)).includes(q))).slice(0,30):[];
+  $('#fres').innerHTML=q?(L.map(id=>`<button data-pick="${esc(id)}">${esc(NM(id))}<em>${esc(id)}</em></button>`).join('')||`<p class="hint" style="margin:4px 2px">Ничего не нашлось${/^[A-Za-z][A-Za-z0-9_]+$/.test($('#fq').value.trim())?` — <button class="lnk" data-pick="${esc($('#fq').value.trim())}">добавить «${esc($('#fq').value.trim())}» как есть</button>`:''}</p>`):'';bind()};
+ const close=()=>{pop.remove();document.removeEventListener('mousedown',out,true);document.removeEventListener('keydown',kd,true)};
+ const out=e=>{if(!pop.contains(e.target))close()},kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+ const bind=()=>pop.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const v=b.dataset.pick;if(!S.fav[fk].includes(v))S.fav[fk].push(v);save();close();vIssue();const f=$('#f-'+k);if(f){f.value=v;upd()}toast('В избранном: '+NM(v),'ok')});
+ bind();$('#fq').oninput=find;$('#fq').focus();setTimeout(()=>{document.addEventListener('mousedown',out,true);document.addEventListener('keydown',kd,true)})}
 function vals0(t){const o={};t.f.forEach(([k])=>{const e=$('#f-'+k);if(e)o[k]=e.value});return o}
 const vals=t=>Object.fromEntries(t.f.map(([k])=>[k,($('#f-'+k).value||'').trim()]));
 function make(strict){const t=T.find(x=>x.id===tab);
@@ -717,7 +887,8 @@ function make(strict){const t=T.find(x=>x.id===tab);
   return!L.length?{err:'Список пуст'}:bad?{err:'Строка без «/»: '+bad}:overLimit(L)?{err:`Лимит ${S.cfg.limit} кредитов: ${overLimit(L)}`}:{list:L}}
  const v=vals(t);const bad=[];
  t.f.forEach(([k,,ty])=>{let x=v[k];if(ty==='items'){x=resolveItem(x)||x;v[k]=x}if(ty==='cases'){x=resolveCase(x)||x;v[k]=x}
-  const ok=ty==='pid'?ids(x).length&&ids(x).every(p=>/^\d+$/.test(p)):ty==='pid1'?/^\d+$/.test(x):ty==='n'?/^\d+$/.test(x)&&+x>0:['word','cases','items'].includes(ty)?/^\S+$/.test(x):!!x;
+  if(ty==='name2'){x=x.replace(/[_\s]+/g,' ').trim();v[k]=x}
+  const ok=ty==='name2'?/^[A-Za-z]{2,24} [A-Za-z]{2,24}$/.test(x):ty==='pid'?ids(x).length&&ids(x).every(p=>/^\d+$/.test(p)):ty==='pid1'?/^\d+$/.test(x):ty==='n'?/^\d+$/.test(x)&&+x>0:['word','cases','items'].includes(ty)?/^\S+$/.test(x):!!x;
   $('#f-'+k).classList.toggle('bad',!ok&&(!!$('#f-'+k).value||strict));if(!ok)bad.push(k)});
  t.f.forEach(([k,,ty])=>{if(ty==='items'||ty==='cases'){const e=$('#nm-'+k);if(e)e.textContent=v[k]&&NAMES[v[k]]?NAMES[v[k]]:v[k]&&!opts(ty).includes(v[k])?'Нет в справочнике — проверьте ID':''}});
  if(bad.length)return{err:'Проверьте выделенные поля'};
@@ -735,28 +906,83 @@ function chips(){const c=$('#chips');if(!c)return;const L=S.presets.filter(p=>p.
   if(e.target.dataset.x!==undefined){S.presets.splice(i,1);save();chips();return toast('Шаблон удалён','',()=>{S.presets.splice(i,0,p);save();chips()})}
   Object.entries(p.v).forEach(([k,x])=>{const el=$('#f-'+k);if(el)el.value=x});upd()})}
 
-/* ================= Импорт заявок ================= */
-let IMP={text:null,r:'',rows:[]};
-const IMP_SAMPLE='104233 — 500 кредитов (компенсация)\n98812: тяжёлая броня 2 шт, серебряный кейс\nстатик 51002 большая аптечка x5, пистолет\n77120 золотой кейс\n61200 размут амнистия №14\n55555 летающая тарелка';
-function vImp(){if(IMP.text===null)IMP.text=S.sample?IMP_SAMPLE:'';
- $('#view').innerHTML=`<div class="hd"><div><h1>Импорт заявок</h1><p>Вставьте заявки из Discord, таблицы или блокнота — по одной на строку. HunShade найдёт ID игрока, предметы, кейсы, кредиты и амнистии.</p></div></div>
- <section class="card"><div class="grid"><div class="full"><label class="l" for="it" style="margin-bottom:5px">Заявки <em>— из Google Таблиц и Excel можно вставлять прямо столбцами</em></label><textarea id="it" style="min-height:160px" placeholder="104233 — 500 кредитов (компенсация)&#10;98812: тяжёлая броня 2 шт, серебряный кейс">${esc(IMP.text)}</textarea>${S.sample&&IMP.text===IMP_SAMPLE?'<p class="sample">Пример заявок для демонстрации.</p>':''}</div>
- <div><label class="l" for="ir" style="margin-bottom:5px">Причина по умолчанию <em>— если в заявке нет (…) или «причина:»</em></label><input id="ir" value="${esc(IMP.r||S.cfg.defR)}"></div>
- <div style="align-self:end" class="row"><button class="btn" id="ifile">Загрузить CSV или TXT</button><button class="btn gh" id="iclr">Очистить</button></div></div></section>
- <section class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0" id="isum"></h3><span class="sp"></span><button class="btn" id="iadd">В очередь</button><button class="btn pri" id="inow">Выдать сейчас</button></div><div id="irows"></div></section>`;
- const parse=()=>{IMP.text=$('#it').value;IMP.r=$('#ir').value;IMP.rows=IMP.text.split('\n').map(l=>parseLine(l,IMP.r.trim())).filter(Boolean).map(x=>({...x,on:x.cmds.length>0&&!x.bad.length}));draw()};
- const sel=()=>IMP.rows.filter(r=>r.on).flatMap(r=>r.cmds);
- const draw=()=>{const R=IMP.rows,ok=R.filter(r=>r.cmds.length&&!r.bad.length).length;
-  $('#isum').textContent=R.length?`Распознано ${ok} из ${R.length} · выбрано команд: ${sel().length}`:'Здесь появятся команды';
-  $('#irows').innerHTML=R.map((r,i)=>`<div class="imr"><input type="checkbox" data-on="${i}" ${r.on?'checked':''} ${r.cmds.length?'':'disabled'} aria-label="Выбрать строку"><div><div class="src">${esc(r.src)}</div><div class="cm">${r.cmds.map((c,j)=>`<input data-c="${i}.${j}" value="${esc(c)}"><small>${esc(human(c))}</small>`).join('')}${r.bad.length?`<div class="ub">Не понял: ${r.bad.map(b=>'«'+esc(b)+'»').join(', ')} — исправьте строку или команду вручную</div>`:''}</div></div><span class="bd ${r.bad.length?(r.cmds.length?'demo':'err'):''}">${r.bad.length?(r.cmds.length?'Частично':'Не распознано'):'Готово'}</span></div>`).join('');
-  $$('[data-on]').forEach(c=>c.onchange=()=>{R[+c.dataset.on].on=c.checked;draw()});
-  $$('[data-c]').forEach(inp=>inp.onchange=()=>{const[i,j]=inp.dataset.c.split('.').map(Number);R[i].cmds[j]=inp.value.trim();draw()});
-  $('#iadd').disabled=$('#inow').disabled=!sel().length};
- let tm;$('#it').oninput=()=>{clearTimeout(tm);tm=setTimeout(parse,250)};$('#ir').oninput=()=>{clearTimeout(tm);tm=setTimeout(parse,250)};
- $('#iclr').onclick=()=>{$('#it').value='';parse();$('#it').focus()};
- $('#ifile').onclick=()=>pickFile('.csv,.txt,.tsv',(t,n)=>{$('#it').value=t.replace(/^﻿/,'').split(/\r?\n/).map(l=>l.replace(/[;\t]/g,' ')).join('\n');parse();toast('Загружено: '+n,'ok')});
- $('#iadd').onclick=()=>{const L=sel(),b=overLimit(L);if(b)return toast(`Лимит ${S.cfg.limit} кредитов: ${b}`,'er');enqueue(L,'· из заявок');IMP.rows.forEach(r=>{if(r.on)r.on=false});draw()};
- $('#inow').onclick=()=>start(sel());parse()}
+/* ================= Инструменты ================= */
+const TOOLS={clip:false},CAP=[];
+const SRCN={clip:'Буфер обмена',snip:'Область экрана',paste:'Вставка'};
+const NATIVE=!!BK.native,toolKey=()=>(S.cfg.hk.tools||'').toUpperCase();
+function note(t,sub,k){if(BK.note&&!document.hasFocus())BK.note(t,sub,k);else toast(sub?`${t} · ${sub}`:t,k==='er'?'er':k==='ok'?'ok':'')}
+// Всё, что пришло из буфера или области экрана: проверить, добавить годное, показать итог
+function addCaptured(src,text){
+ if(!ME&&CL&&!CL.demo){note('Войдите в HunShade','Без входа команды не добавляются','er');return}
+ const r=captureParse(text,S.cfg.defR),have=new Set(S.queue.map(q=>q.c)),add=[];let dup=0;
+ r.ok.forEach(c=>{if(have.has(c))dup++;else{have.add(c);add.push(c)}});
+ if(!add.length&&!r.bad.length&&!dup){if(src==='snip')note('Команд не найдено','В выделенной области нет заявок или команд HunShade','warn');return}
+ const items=add.map(c=>({id:uid(),c}));S.queue.push(...items);save();rq();
+ CAP.unshift({id:uid(),t:Date.now(),src,added:items.map(q=>({qid:q.id,c:q.c})),bad:r.bad,dup,skipped:r.skipped});if(CAP.length>40)CAP.length=40;
+ const extra=[r.bad.length?`не принято строк: ${r.bad.length}`:'',dup?`уже в очереди: ${dup}`:''].filter(Boolean).join(', ');
+ if(add.length)note(`+${add.length} в очередь`,`${SRCN[src]}${extra?' · '+extra:' · всё распознано'}`,r.bad.length?'warn':'ok');
+ else if(r.bad.length)note('Команды не добавлены',`${SRCN[src]}: ${r.bad[0].why}`,'er');
+ else note('Уже в очереди',`${SRCN[src]}: такие команды уже добавлены`,'warn');
+ if(add.length)snd('ok');if(view==='imp')drawCap()}
+addEventListener('hs-capture',e=>{const d=e.detail;if(d.fail)return note('Не удалось распознать текст',d.fail,'er');addCaptured(d.src,d.text||'')});
+addEventListener('hs-tools',e=>{TOOLS.clip=!!e.detail.clip;syncToolsNative();if(view==='imp')vImp()});
+// Реестр инструментов. Новый инструмент — новая запись: он сам появится в разделе и на панели в игре.
+// native — выполняет приложение (буфер, выделение); иначе run() вызывается по событию hs-tool.
+const TOOL_REG=[
+ {id:'clip',name:'Буфер обмена',icon:'clip',native:true,sub:()=>TOOLS.clip?'Включён':'Выключен',desc:'Копируйте заявки и команды из Discord, Telegram или таблицы (Ctrl+C) — HunShade проверит их и добавит в очередь.',page:tClip},
+ {id:'snip',name:'Выделить область',icon:'snip',native:true,sub:()=>'Обведите текст с заявками',desc:'Как «Ножницы»: обведите на экране текст с заявками — HunShade распознает его и добавит команды.',page:tSnip}];
+const toolsOnPanel=()=>(S.cfg.tools||[]).map(id=>TOOL_REG.find(t=>t.id===id)).filter(Boolean);
+function syncToolsNative(){BK.tools&&BK.tools('items:'+JSON.stringify(toolsOnPanel().map(t=>({id:t.id,title:t.name,sub:t.sub()}))))}
+addEventListener('hs-tool',e=>{const t=TOOL_REG.find(x=>x.id===e.detail.id);if(t&&t.run)t.run()});
+function runTool(t){if(t.native){if(!NATIVE)return toast('Работает в приложении HunShade для Windows','er');BK.tools(t.id==='clip'?(TOOLS.clip?'clip:off':'clip:on'):t.id)}else t.run&&t.run()}
+let itab='home';
+function vImp(){if(itab!=='home'&&itab!=='hist'&&!TOOL_REG.some(t=>t.id===itab))itab='home';
+ const nav=[['home','Обзор'],...TOOL_REG.map(t=>[t.id,t.name]),['hist','История']];
+ $('#view').innerHTML=`<div class="hd"><div><h1>Инструменты</h1><p>Помощники для работы прямо из игры. Всё, что они находят, проверяется: в очередь попадают только команды HunShade с правильными значениями.</p></div></div>
+ <div class="sgrid"><div class="snav">${nav.map(([k,l])=>`<button class="${k===itab?'on':''}" data-it="${k}">${l}${k==='clip'&&TOOLS.clip?' <span class="dot ok" style="margin-left:6px"></span>':''}${k==='hist'&&CAP.length?` <span class="bd" style="margin-left:6px">${CAP.length}</span>`:''}</button>`).join('')}</div><div class="sbody" id="ibody"></div></div>`;
+ $$('[data-it]').forEach(b=>b.onclick=()=>{itab=b.dataset.it;vImp()});
+ ({home:tHome,hist:tHist}[itab]||TOOL_REG.find(t=>t.id===itab).page)()}
+function panelPreview(){const L=toolsOnPanel();return`<div class="tbp"><span class="tbl">H</span><div class="tbg" style="grid-template-columns:repeat(${Math.min(Math.max(L.length,1),3)},minmax(0,1fr))">${L.map((t,i)=>`<div class="tbi ${t.id==='clip'&&TOOLS.clip?'on':''}"><span class="kbd">${i+1}</span><span><b>${esc(t.name)}</b><small>${esc(t.sub())}</small></span></div>`).join('')||'<div class="tbi"><span><small>Нет инструментов на панели</small></span></div>'}</div><span class="tbx">✕</span></div>`}
+function tHome(){const hk=S.cfg.hkOn&&S.cfg.hk.tools,on=S.cfg.tools||[];
+ $('#ibody').innerHTML=`<section class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Панель в игре</h3><span class="sp"></span>${hk?`<span class="kbd big">${esc(toolKey())}</span>`:''}<button class="btn sm gh" id="tkey">${hk?'Сменить клавишу':'Назначить клавишу'}</button>${NATIVE?'<button class="btn sm" id="topen">Открыть</button>':''}</div>
+  <p class="hint" style="margin:0 0 14px">${hk?`Нажмите ${esc(toolKey())} в игре — сверху появится панель. Инструмент выбирается мышью или цифрой, Esc закрывает.`:S.cfg.hkOn?'Назначьте клавишу, чтобы открывать панель из игры.':'Горячие клавиши выключены — включите их в настройках.'}</p>
+  ${panelPreview()}</section>
+ <section class="card"><h3>Инструменты на панели</h3><p class="hint" style="margin:-6px 0 10px">Порядок задаёт цифру на панели. Новые инструменты будут появляться в этом списке.</p>
+  <div class="tlist">${TOOL_REG.map(t=>{const i=on.indexOf(t.id);return`<div class="trow"><span class="tic">${ic(t.icon)}</span><div><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></div>
+   <div class="tact">${i>-1?`<button class="ib" data-up="${t.id}" ${i===0?'disabled':''} title="Выше" aria-label="Выше">↑</button><button class="ib" data-dn="${t.id}" ${i===on.length-1?'disabled':''} title="Ниже" aria-label="Ниже">↓</button>`:''}<label class="sw" style="padding:0" title="Показывать на панели"><input type="checkbox" data-onp="${t.id}" ${i>-1?'checked':''} aria-label="${esc(t.name)} на панели"></label><button class="btn sm gh" data-go="${t.id}">Открыть</button></div></div>`}).join('')}</div></section>
+ <section class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Последнее добавленное</h3><span class="sp"></span>${CAP.length?'<button class="btn sm gh" id="thist">Вся история</button>':''}</div><div id="icap"></div></section>`;
+ drawCap(3);
+ $('#tkey').onclick=()=>{stab='keys';go('set')};if($('#topen'))$('#topen').onclick=()=>BK.tools('toggle');if($('#thist'))$('#thist').onclick=()=>{itab='hist';vImp()};
+ const setOn=L=>{S.cfg.tools=L;save();syncToolsNative();tHome()};
+ $$('[data-onp]').forEach(c=>c.onchange=()=>{const L=on.filter(x=>x!==c.dataset.onp);if(c.checked)L.push(c.dataset.onp);setOn(L)});
+ $$('[data-up]').forEach(b=>b.onclick=()=>{const L=[...on],i=L.indexOf(b.dataset.up);[L[i-1],L[i]]=[L[i],L[i-1]];setOn(L)});
+ $$('[data-dn]').forEach(b=>b.onclick=()=>{const L=[...on],i=L.indexOf(b.dataset.dn);[L[i+1],L[i]]=[L[i],L[i+1]];setOn(L)});
+ $$('[data-go]').forEach(b=>b.onclick=()=>{itab=b.dataset.go;vImp()})}
+function toolHead(t,ctrl){return`<section class="card ${t.id==='clip'&&TOOLS.clip?'tcard on':''}"><div class="row" style="margin-bottom:8px"><span class="tic">${ic(t.icon)}</span><h3 style="margin:0">${esc(t.name)}</h3><span class="sp"></span>${ctrl}</div><p class="hint" style="margin:0">${esc(t.desc)}</p>${NATIVE?'':'<p class="hint" style="margin:10px 0 0;color:var(--wa)">Работает в приложении HunShade для Windows.</p>'}</section>`}
+const capOf=src=>CAP.filter(c=>c.src===src).reduce((a,c)=>a+c.added.length,0);
+function tClip(){const t=TOOL_REG[0];
+ $('#ibody').innerHTML=toolHead(t,`<label class="sw" style="padding:0"><span style="font-weight:700;font-size:13.5px">${TOOLS.clip?'Включён':'Выключен'}</span><input type="checkbox" id="tclip" ${TOOLS.clip?'checked':''} ${NATIVE?'':'disabled'} aria-label="Следить за буфером обмена"></label>`)+
+ `<section class="card"><h3>Как пользоваться</h3><ol class="steps"><li>Включите буфер — здесь или на панели в игре (${esc(toolKey()||'клавиша панели')}, затем 1).</li><li>Выделите сообщения с заявками в Discord, Telegram или таблице и нажмите Ctrl+C.</li><li>Сверху появится уведомление: сколько команд добавлено и что не прошло проверку.</li></ol>
+ <p class="hint">Ники, время и обычный текст пропускаются. Пока идёт выдача, буфер не отслеживается — HunShade сам вставляет команды в чат. Копирование внутри HunShade тоже не считается.</p>
+ <p class="hint" style="margin-bottom:0">За этот сеанс из буфера добавлено команд: <b>${capOf('clip')}</b></p></section>`;
+ if($('#tclip'))$('#tclip').onchange=e=>BK.tools(e.target.checked?'clip:on':'clip:off')}
+function tSnip(){const t=TOOL_REG[1];
+ $('#ibody').innerHTML=toolHead(t,`<button class="btn pri" id="tsnip" ${NATIVE?'':'disabled'}>Выделить область</button>`)+
+ `<section class="card"><h3>Как пользоваться</h3><ol class="steps"><li>Нажмите «Выделить область» или ${esc(toolKey()||'клавишу панели')} в игре, затем 2.</li><li>Экран замрёт — зажмите левую кнопку мыши и обведите текст с заявками.</li><li>HunShade распознает текст и добавит команды. Отмена — Esc или правая кнопка.</li></ol>
+ <p class="hint">Для игры нужен режим «Оконный без рамки»: в полноэкранном режиме Windows не даёт показать выделение поверх игры. Чем крупнее текст на экране, тем точнее распознавание.</p>
+ <p class="hint" style="margin-bottom:0">За этот сеанс из областей добавлено команд: <b>${capOf('snip')}</b></p></section>`;
+ if($('#tsnip'))$('#tsnip').onclick=()=>BK.tools('snip')}
+function tHist(){$('#ibody').innerHTML=`<section class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">История</h3><span class="hint" style="margin:0" id="icapn"></span><span class="sp"></span>${CAP.length?'<button class="btn sm gh" id="icapc">Очистить</button>':''}</div><div id="icap"></div></section>`;
+ drawCap();if($('#icapc'))$('#icapc').onclick=()=>{CAP.length=0;vImp()}}
+function drawCap(limit){const w=$('#icap');if(!w)return;if($('#icapn'))$('#icapn').textContent=CAP.length?`${CAP.reduce((a,c)=>a+c.added.length,0)} команд за сеанс`:'';
+ const L=limit?CAP.slice(0,limit):CAP;
+ w.innerHTML=L.length?L.map(c=>{const live=c.added.filter(a=>S.queue.some(q=>q.id===a.qid));
+  return`<div class="cap"><div class="ch"><span class="bd ${c.bad.length?(c.added.length?'demo':'err'):''}">${SRCN[c.src]}</span><span class="hint" style="margin:0">${new Date(c.t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="sp"></span>${live.length?`<button class="btn sm gh" data-undo="${c.id}">Убрать из очереди (${live.length})</button>`:''}</div>
+  ${c.added.map(a=>`<div class="cl ok">${ic('check')}<code>${esc(a.c)}</code><small>${esc(human(a.c))}${S.queue.some(q=>q.id===a.qid)?'':' — уже не в очереди'}</small></div>`).join('')}
+  ${c.bad.map(b=>`<div class="cl no">${ic('x')}<span><span class="src">${esc(b.line)}</span><small>${esc(b.why)}</small></span><span></span></div>`).join('')}
+  ${c.dup||c.skipped?`<div class="hint" style="margin:6px 0 0">${[c.dup?`уже были в очереди: ${c.dup}`:'',c.skipped?`пропущено строк без заявок: ${c.skipped}`:''].filter(Boolean).join(' · ')}</div>`:''}</div>`}).join('')
+  :`<div class="qe" style="padding:22px 10px">${ic('box')}<br>Здесь появится всё, что HunShade добавит из буфера обмена и выделенных областей.</div>`;
+ $$('[data-undo]').forEach(b=>b.onclick=()=>{const c=CAP.find(x=>x.id===b.dataset.undo),ids=new Set(c.added.map(a=>a.qid)),old=S.queue.slice();S.queue=S.queue.filter(q=>!ids.has(q.id));save();rq();drawCap(limit);toast('Команды убраны из очереди','',()=>{S.queue=old;save();rq();drawCap(limit)})})}
 
 /* ================= Наборы ================= */
 function kitCmds(k,Pp,r){const L=k.lines.split('\n').map(s=>s.trim()).filter(Boolean),out=[];
@@ -778,7 +1004,7 @@ function vKits(){const AK=allKits();if(!AK.find(k=>k.id===kitSel))kitSel=AK[0]?.
   <div class="row" style="margin-top:12px"><button class="btn sm" id="kex1">Экспорт набора</button><button class="btn sm gh" id="kdup">${k.shared?'Сделать копию':'Дублировать'}</button><span class="sp"></span>${k.shared?'':'<button class="btn dng sm" id="kdel">Удалить</button>'}</div></section>
  <section class="card"><h3>Пакетная выдача</h3><div class="grid">
   <div class="full"><label class="l" for="kp" style="margin-bottom:5px">ID игроков <em>— через пробел, запятую или с новой строки</em></label><textarea id="kp" style="min-height:80px" placeholder="104233, 98812, 51002"></textarea>
-  ${S.fav.players.length?`<div class="chips"><span>Закреплённые:</span>${S.fav.players.map(p=>`<button class="chip pin" data-kpp="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}</div>
+  </div>
   <div class="full"><label class="l" for="kr" style="margin-bottom:5px">Причина <em>— подставится в {r}</em></label><input id="kr" placeholder="Компенсация"></div></div>
   <div class="row" style="margin-top:16px;align-items:flex-end"><div><div class="big" id="kcount">0</div><small class="hint" id="kform"></small></div><span class="sp"></span><button class="btn" id="kadd">В очередь</button><button class="btn pri" id="know">Выдать сейчас</button></div>
   <ul class="kp" id="kprev"></ul></section></div>`:''}</div>`;
@@ -795,7 +1021,6 @@ function vKits(){const AK=allKits();if(!AK.find(k=>k.id===kitSel))kitSel=AK[0]?.
  $('#kn').oninput=e=>{k.name=e.target.value;save();$('.kit.on b').textContent=k.name};
  $('#kc').oninput=e=>{k.lines=e.target.value;save();$('.kit.on small').textContent=k.lines.split('\n').filter(s=>s.trim()).length+' команд';prev()};
  $$('.vars button').forEach(b=>b.onclick=()=>{const ta=$('#kc'),p=ta.selectionStart;ta.setRangeText(b.dataset.v,p,ta.selectionEnd,'end');ta.focus();ta.dispatchEvent(new Event('input'))});
- $$('[data-kpp]').forEach(b=>b.onclick=()=>{$('#kp').value=ids($('#kp').value+' '+b.dataset.kpp).join(', ');prev()});
  if($('#kdel'))$('#kdel').onclick=()=>{const i=S.kits.indexOf(k);S.kits.splice(i,1);save();vKits();toast('Набор удалён','',()=>{S.kits.splice(i,0,k);kitSel=k.id;save();vKits()})};
  $('#kdup').onclick=()=>{const n={id:uid(),name:k.name+' (копия)',lines:k.lines};S.kits.push(n);kitSel=n.id;save();vKits()};
  $('#kex1').onclick=()=>saveFile(`hunshade-${k.name.replace(/[^\wа-яё -]/gi,'').trim().replace(/\s+/g,'-')||'nabor'}.json`,kitFile([k]));
@@ -829,15 +1054,8 @@ function vLog(){const R=logRows().filter(x=>!x.voided),today=new Date().toDateSt
 
 /* ================= Настройки ================= */
 const combo=e=>{const k=e.key.toLowerCase();if(['control','shift','alt','meta'].includes(k))return null;const n={' ':'space',escape:'esc',arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'}[k]||k;return[e.ctrlKey&&'ctrl',e.altKey&&'alt',e.shiftKey&&'shift',n].filter(Boolean).join('+')};
-const STABS=[['input','Ввод'],['check','Проверка и защита'],['keys','Горячие клавиши'],['ovl','Оверлей'],['sync','Discord и Таблицы'],['dict','Справочники'],['backup','Резервные копии'],['about','О программе']];
-const GS_CODE=`function doPost(e) {
-  const d = JSON.parse(e.postData.contents);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sh = ss.getSheetByName('Журнал') || ss.insertSheet('Журнал');
-  if (sh.getLastRow() === 0) sh.appendRow(['Время','Админ','Профиль','Команда','Тип','Игрок','Статус','Ошибка']);
-  sh.appendRow([new Date(d.ts), d.admin, d.profile, d.cmd, d.type, d.pid, d.status, d.why]);
-  return ContentService.createTextOutput('ok');
-}`;
+const STABS=[['input','Ввод'],['check','Проверка и защита'],['keys','Горячие клавиши'],['bg','Фон и запуск'],['ovl','Оверлей'],['dict','Справочники'],['backup','Резервные копии'],['about','О программе']];
+
 function vSet(){const c=S.cfg,num=(k,l,h,step=50)=>`<div><label class="l" for="s-${k}" style="margin-bottom:5px">${l}</label><input type="number" min="0" step="${step}" id="s-${k}" data-k="${k}" value="${c[k]}">${h?`<p class="hint">${h}</p>`:''}</div>`,
  sw=(k,l,h)=>`<label class="sw"><input type="checkbox" data-k="${k}" ${c[k]?'checked':''}><span>${l}${h?`<small class="hint" style="display:block;margin:0">${h}</small>`:''}</span></label>`,
  txt=(k,l,ph,h)=>`<div><label class="l" for="s-${k}" style="margin-bottom:5px">${l}</label><input id="s-${k}" data-k="${k}" value="${esc(c[k])}" placeholder="${esc(ph||'')}">${h?`<p class="hint">${h}</p>`:''}</div>`,
@@ -860,7 +1078,7 @@ function vSet(){const c=S.cfg,num=(k,l,h,step=50)=>`<div><label class="l" for="s
   ${num('rate','Антифлуд: не больше команд в минуту','0 — без ограничения. При достижении лимита — автопауза',1)}${num('limit','Лимит кредитов на одну команду','',1000)}
   ${num('confirmN','Подтверждать запуск от N команд','0 — не спрашивать',1)}</div></section>`,
  keys:()=>`<section class="card"><h3>Глобальные горячие клавиши</h3>${sw('hkOn','Включить','Работают поверх игры, даже когда HunShade свёрнут. Без них всё работает через кнопки')}
-  ${[['run','Запустить очередь','Из игры: выдача начинается сразу, без ожидания'],['pause','Пауза / продолжить',''],['retry','Повторить ошибочные','Команды, не прошедшие проверку'],['ovl','Показать / скрыть оверлей','']].map(([k,l,h])=>`<div class="hk"><div><b>${l}</b><small>${h}</small></div><input class="key" readonly data-key="hk.${k}" value="${esc(c.hk[k])}" aria-label="${l}" title="Кликните и нажмите сочетание"></div>`).join('')}
+  ${[['run','Запустить очередь','Из игры: выдача начинается сразу, без ожидания'],['pause','Пауза / продолжить',''],['retry','Повторить ошибочные','Команды, не прошедшие проверку'],['ovl','Показать / скрыть оверлей',''],['tools','Панель инструментов','Из игры: буфер обмена и выделение области']].map(([k,l,h])=>`<div class="hk"><div><b>${l}</b><small>${h}</small></div><input class="key" readonly data-key="hk.${k}" value="${esc(c.hk[k])}" aria-label="${l}" title="Кликните и нажмите сочетание"></div>`).join('')}
   <div class="hk"><div><b>Аварийная остановка</b><small>Работает всегда, даже если горячие клавиши выключены</small></div><input class="key" readonly data-key="panic" value="${esc(c.panic)}" aria-label="Аварийная остановка"></div>
   <div class="hk" style="border:0"><div><b>Быстрая команда</b><small>Внутри HunShade</small></div><input class="key" readonly value="ctrl+k" disabled></div>
   <p class="hint">Кликните поле и нажмите клавишу или сочетание: Ctrl, Alt, Shift + клавиша. В превью клавиши работают, пока страница в фокусе.</p></section>`,
@@ -869,28 +1087,19 @@ function vSet(){const c=S.cfg,num=(k,l,h,step=50)=>`<div><label class="l" for="s
   <div><label class="l" style="margin-bottom:5px">Размер</label>${seg('ovlSize',[['s','S'],['m','M'],['l','L']])}</div>
   <div class="full"><label class="l" for="s-op" style="margin-bottom:5px">Непрозрачность: ${c.ovlOp}%</label><input type="range" min="40" max="100" id="s-op" data-k="ovlOp" value="${c.ovlOp}" style="padding:0;accent-color:var(--ac)"></div>
   <div class="full"><div class="game"><div class="chat"><span>[Чат] Shade: /gcase 104233 silver_case 1 Ивент</span><span>[Сервер] Выдано: Серебряный кейс → 104233</span><span>[Чат] Shade: /giveitem 99999 HighArmor 2 Компенсация</span><span class="bad">[Сервер] Неверный статик</span></div>
-  <div class="ig ig-${c.ovlPos} ${c.ovlSize==='s'?'s':c.ovlSize==='l'?'l':''}" style="opacity:${c.ovlOp/100}"><div class="h"><span class="dot ok"></span>HunShade<b>4/12</b></div><code>/giveitem 104233 HighArmor 2 Компенсация</code><small>Вводим команды · ошибок 1</small><i style="--w:33%"></i></div><small>предпросмотр</small></div></div></div></section>`,
- sync:()=>`<section class="card"><h3>Discord-вебхук</h3><div class="grid"><div class="full">${sw('dc','Отправлять каждую выдачу в канал логов')}</div>
-  <div class="full"><label class="l" for="s-dcu" style="margin-bottom:5px">Ссылка вебхука <em>— Настройки канала → Интеграции → Вебхуки → Копировать URL</em></label><input id="s-dcu" data-k="dcUrl" value="${esc(c.dcUrl)}" placeholder="https://discord.com/api/webhooks/…"></div>
-  <div class="full"><label class="l" style="margin-bottom:6px">Так будет выглядеть сообщение</label><div class="dc"><span class="ava"></span><div><div class="who">HunShade<small>БОТ</small></div><div class="em"><b>Предмет · выдано</b><div><code>/giveitem 104233 HighArmor 2 Компенсация</code></div><div class="f"><div><small>Игрок</small>104233</div><div><small>Админ</small>${esc(c.admin||'—')}</div><div><small>Профиль</small>${esc(P.name)}</div></div></div></div></div></div></div></section>
- <section class="card"><h3>Google Таблица</h3><div class="grid"><div class="full">${sw('gs','Добавлять каждую выдачу строкой в таблицу')}</div>
-  <div class="full"><label class="l" for="s-gsu" style="margin-bottom:5px">Ссылка веб-приложения Apps Script</label><input id="s-gsu" data-k="gsUrl" value="${esc(c.gsUrl)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
-  <div class="full"><p class="hint" style="margin:0 0 8px">Откройте таблицу → Расширения → Apps Script → вставьте код → Развернуть → Веб-приложение, доступ «Все» → скопируйте ссылку сюда.</p><pre id="gscode">${esc(GS_CODE)}</pre><button class="btn sm" id="gscopy" style="margin-top:8px">Копировать код</button></div></div></section>
- <section class="card"><div class="row"><button class="btn" id="stest">Отправить тестовую запись</button><span class="hint" style="margin:0">Если отправка не удалась (нет интернета), записи помечаются и отправляются позже из журнала.${BK.mock?' В превью браузер не отправляет запросы — проверяется только формат ссылок.':''}</span></div></section>`,
- dict:()=>`<section class="card"><h3>Свои справочники</h3><p class="hint" style="margin:-6px 0 12px">Дополняют встроенные списки. Формат: <code>ID = Название</code> или просто ID.</p><div class="grid">
-  ${['cases|Кейсы','items|Предметы','fracs|Фракции'].map(x=>{const[k,l]=x.split('|');return`<div class="${k==='fracs'?'':''}"><label class="l" for="sl-${k}" style="margin-bottom:5px">${l}</label><textarea id="sl-${k}" data-l="${k}" style="min-height:110px" placeholder="${k==='items'?'GoldBar = Золотой слиток':k==='cases'?'winter_case = Зимний кейс':'ems = Скорая помощь'}">${esc(S.lists[k])}</textarea></div>`}).join('')}
-  <div><label class="l" for="sl-alias" style="margin-bottom:5px">Синонимы для импорта и Ctrl+K</label><textarea id="sl-alias" data-l="alias" style="min-height:110px" placeholder="хилка = MediumHealth&#10;дигл = weapon_heavypistol">${esc(S.lists.alias)}</textarea></div>
-  ${txt('defR','Причина по умолчанию','Выдача','Для Ctrl+K и импорта, когда причина не указана')}</div></section>
- <section class="card"><h3>Встроенные названия</h3><p class="hint" style="margin:-6px 0 10px">${BUILT.items.length} предметов, ${BUILT.cases.length} кейса, ${BUILT.fracs.length} фракций. Поиск:</p><input id="dsq" placeholder="броня, pistol, кейс…"><ul class="kp" id="dsl" style="max-height:220px"></ul></section>`,
- prof:()=>`<section class="card"><h3>Профили на этом компьютере</h3><p class="hint" style="margin:-6px 0 12px">У каждого профиля свои настройки, наборы, шаблоны, избранное, очередь и журнал.</p>
-  ${DB.profiles.map(p=>`<div class="pr ${p.id===P.id?'on':''}"><span class="av">${esc((p.name[0]||'?').toUpperCase())}</span><div><b>${esc(p.name)}</b><br><small>${esc(p.S.cfg.admin||'ник не указан')} · наборов ${p.S.kits.length} · записей ${p.S.log.length}</small></div>${p.id===P.id?'<span class="bd">Активен</span>':`<button class="btn sm" data-psw="${p.id}">Переключиться</button>`}</div>`).join('')}
-  <div class="row" style="margin-top:8px"><button class="btn" id="pnew">Новый профиль</button><button class="btn gh" id="pdup">Копия текущего</button></div></section>
- <section class="card"><h3>Текущий профиль</h3><div class="grid"><div><label class="l" for="pname" style="margin-bottom:5px">Название профиля</label><input id="pname" value="${esc(P.name)}"></div>${txt('admin','Ваш ник для журнала и Discord','Shade')}
-  <div class="full"><button class="btn dng sm" id="pdel" ${DB.profiles.length<2?'disabled':''}>Удалить профиль</button></div></div></section>`,
+  <div class="ig ig-${c.ovlPos} ${c.ovlSize==='s'?'s':c.ovlSize==='l'?'l':''}" style="opacity:${c.ovlOp/100}"><div class="h"><span class="dot ok"></span>Вводим команды<b>4 / 12</b></div><code>/giveitem 104233 HighArmor 2 Компенсация</code><i style="--w:33%"></i></div><small>предпросмотр</small></div></div></div></section>`,
+ dict:()=>`<section class="card"><div class="row" style="margin-bottom:12px"><h3 style="margin:0">Справочник</h3><span class="sp"></span><div class="seg" data-dk>${[['items','Предметы'],['cases','Кейсы'],['fracs','Фракции'],['alias','Мои синонимы']].map(([k,l])=>`<button class="${DK===k?'on':''}" data-dkv="${k}">${l}</button>`).join('')}</div></div>
+  <p class="hint" style="margin:0 0 12px">${DK==='alias'?'Слова, по которым HunShade узнаёт предмет в заявках и в Ctrl+K: «хилка» → MediumHealth.':'Общие названия ведёт владелец на сайте — у всех админов они одинаковые. Свои записи видите только вы: добавьте предмет, которого ещё нет в общем списке.'}</p>
+  <div class="dadd">${DK==='alias'?`<input id="dn1" placeholder="Слово: хилка"><input id="dn2" placeholder="ID предмета: MediumHealth" list="dl-items">`:`<input id="dn1" placeholder="ID: ${DK==='items'?'GoldBar':DK==='cases'?'winter_case':'ems'}" spellcheck="false"><input id="dn2" placeholder="Название: ${DK==='items'?'Золотой слиток':DK==='cases'?'Зимний кейс':'Скорая помощь'}">`}<button class="btn pri" id="dadd">Добавить</button></div>
+  <input type="search" id="dsq" placeholder="Поиск по названию или ID" style="margin-top:12px"><div class="dlist" id="dsl"></div></section>
+ <section class="card"><h3>Причина по умолчанию</h3><div class="grid">${txt('defR','Причина','Выдача','Для Ctrl+K и инструментов, когда причина не указана')}</div></section>`,
  backup:()=>`<section class="card"><h3>Резервная копия</h3><p class="hint" style="margin:-6px 0 14px">В файл попадают все профили: настройки, наборы, шаблоны, избранное, очередь и журнал.</p>
   <div class="row"><button class="btn pri" id="bkSave">Сохранить копию в файл</button><button class="btn" id="bkLoad">Восстановить из файла</button></div></section>
  <section class="card"><h3>Автоматические копии</h3><div class="grid"><div class="full">${sw('bkAuto','Делать копию каждый день при первом запуске')}</div>${num('bkKeep','Хранить последних копий','',1)}
   <div><label class="l" style="margin-bottom:5px">Папка</label><input value="%APPDATA%\\HunShade\\backups" readonly></div></div><p class="hint">Автокопии делает exe. В превью доступно ручное сохранение.</p></section>`,
+ bg:()=>`<section class="card"><h3>Работа в фоне</h3><div class="grid"><div class="full">${sw('tray','Крестик прячет HunShade к часам, а не закрывает','Как Discord: окно открывается кликом по значку у часов, а F7, буфер обмена и выдача работают всё время')}</div></div>
+  <div class="bgdemo"><span class="bgt">${ic('bolt')}</span><div><b>Значок у часов</b><small>Клик — открыть окно. Правая кнопка — панель инструментов, выделение области, буфер обмена и «Выйти из HunShade».</small></div></div></section>
+ <section class="card"><h3>Запуск вместе с Windows</h3><div class="grid"><div class="full"><label class="sw"><input type="checkbox" id="sauto" ${BK.autostart?'':'disabled'}><span>Запускать HunShade при входе в Windows<small class="hint" style="display:block;margin:0">${BK.autostart?'Запускается сразу в фоне, без окна и без запроса прав администратора — через Планировщик заданий':'Работает в приложении HunShade для Windows'}</small></span></label></div></div></section>`,
  about:()=>`${ME?`<section class="card"><h3>Аккаунт</h3><div class="who"><span class="av">${esc(ME.nick[0].toUpperCase())}</span><div><b>${esc(ME.nick)}</b><br><small>${esc(ROLE_RU[ME.role]||ME.role)} · сервер «${esc(srvNm())}»${cloudOn?' · онлайн':' · офлайн'}</small></div><button class="btn sm" id="acOut">Выйти из аккаунта</button></div></section>`:''}<section class="card"><div class="ico">${$('.lg svg').outerHTML}<div><h2 style="font-size:24px">HunShade</h2><p class="hint" style="margin:2px 0 0">Версия ${APP_VERSION}</p><p class="hint" style="margin:0">prod5 (Hunter and Shade)</p></div></div></section>
  <section class="card"><h3>Обновления</h3><div class="grid"><div class="full">${sw('upd','Проверять обновления при запуске','Новая версия скачивается в фоне и ставится при следующем запуске')}</div>
   ${txt('updUrl','Источник обновлений','https://github.com/…/releases','Страница релизов GitHub или своя ссылка на файл версии')}<div style="align-self:start;padding-top:22px"><button class="btn" id="updChk">Проверить сейчас</button></div></div></section>
@@ -898,7 +1107,7 @@ function vSet(){const c=S.cfg,num=(k,l,h,step=50)=>`<div><label class="l" for="s
  $('#view').innerHTML=`<div class="hd"><div><h1>Настройки</h1><p>Все изменения сохраняются сразу.</p></div><span class="sp"></span><button class="btn gh" id="sreset">Сбросить по умолчанию</button></div>
  <div class="sgrid"><div class="snav">${STABS.map(([k,l])=>`<button class="${k===stab?'on':''}" data-st="${k}">${l}</button>`).join('')}</div><div class="sbody">${body[stab]()}</div></div>`;
  $$('[data-st]').forEach(b=>b.onclick=()=>{stab=b.dataset.st;snd('click');vSet()});
- const done=()=>{save();rq();lists();status()};
+ const done=()=>{save();rq();lists();status();BK.tray&&BK.tray(S.cfg.tray!==false)};
  const setK=i=>{S.cfg[i.dataset.k]=i.type==='checkbox'?i.checked:['number','range'].includes(i.type)?Math.max(0,+i.value||0):i.value;done()};
  $$('[data-k]').forEach(i=>{i.oninput=()=>setK(i);i.onchange=()=>{setK(i);if(i.type==='checkbox'||i.type==='range')vSet()}});
  $$('[data-l]').forEach(i=>i.oninput=()=>{S.lists[i.dataset.l]=i.value;done()});
@@ -906,13 +1115,11 @@ function vSet(){const c=S.cfg,num=(k,l,h,step=50)=>`<div><label class="l" for="s
   const mods=/\+/.test(k);if(['chat','send'].includes(p)&&mods)return toast('Здесь нужна одна клавиша без Ctrl/Alt/Shift','er');
   p.startsWith('hk.')?S.cfg.hk[p.slice(3)]=k:S.cfg[p]=k;i.value=k;done();toast(`Назначено: ${k.toUpperCase()}`,'ok')});
  $$('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.cfg[g.dataset.seg]=b.dataset.v;done();vSet()}));
- $('#sreset').onclick=async()=>{if(!(await ask('Сбросить настройки?','Клавиши, задержки, проверка, оверлей и синхронизация вернутся к значениям по умолчанию. Ник и справочники останутся.','Сбросить')))return;const old=S.cfg;S.cfg={...DEF,hk:{...DEF.hk},admin:old.admin,dcUrl:old.dcUrl,gsUrl:old.gsUrl};done();vSet();toast('Настройки сброшены','',()=>{S.cfg=old;done();vSet()})};
+ $('#sreset').onclick=async()=>{if(!(await ask('Сбросить настройки?','Клавиши, задержки, проверка и оверлей вернутся к значениям по умолчанию. Ник и справочники останутся.','Сбросить')))return;const old=S.cfg;S.cfg={...DEF,hk:{...DEF.hk},admin:old.admin};done();vSet();toast('Настройки сброшены','',()=>{S.cfg=old;done();vSet()})};
  if($('#sdet'))$('#sdet').onclick=()=>{$('#sdet').disabled=true;BK.detectWindow()};
  if($('#sreg'))$('#sreg').onclick=()=>toast('Выбор области работает в exe поверх игры');
- if($('#gscopy'))$('#gscopy').onclick=async()=>{try{await navigator.clipboard.writeText(GS_CODE);toast('Код скопирован','ok')}catch(e){toast('Буфер недоступен — выделите код вручную','er')}};
- if($('#stest'))$('#stest').onclick=()=>{if(!((c.dc&&c.dcUrl)||(c.gs&&c.gsUrl)))return toast('Включите Discord или Google Таблицу и вставьте ссылку','er');
-  BK.sync({ts:Date.now(),cmd:'/giveitem 0 Test 1 Проверка связи',type:'Тест',pid:'',status:'test',why:'',admin:c.admin,profile:P.name},{...c}).then(()=>toast('Тестовая запись отправлена','ok')).catch(()=>toast('Не удалось: проверьте ссылку','er'))};
- if($('#dsq')){const d=()=>{const q=low($('#dsq').value);const L=[...BUILT.items,...BUILT.cases,...BUILT.fracs].filter(id=>!q||low(id+' '+NM(id)).includes(q));$('#dsl').innerHTML=L.slice(0,60).map(id=>`<li>${esc(id)} — <span style="color:var(--tx)">${esc(NM(id))}</span></li>`).join('')};$('#dsq').oninput=d;d()}
+ if(stab==='dict')dictUI();
+ if(stab==='bg'&&BK.autostart&&$('#sauto')){BK.autostartGet().then(v=>{if($('#sauto'))$('#sauto').checked=!!v}).catch(()=>{});$('#sauto').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;const err=await BK.autostart(on).catch(x=>String(x));e.target.disabled=false;if(err){e.target.checked=!on;toast('Не удалось изменить автозапуск — запустите HunShade от имени администратора','er')}else toast(on?'HunShade будет запускаться вместе с Windows':'Автозапуск выключен','ok')}}
  $$('[data-psw]').forEach(b=>b.onclick=()=>switchProfile(b.dataset.psw));
  if($('#pnew'))$('#pnew').onclick=()=>newProfile(false);if($('#pdup'))$('#pdup').onclick=()=>newProfile(true);
  if($('#pname'))$('#pname').oninput=e=>{P.name=e.target.value.slice(0,40)||'Профиль';save();prof()};
@@ -927,7 +1134,7 @@ function vSet(){const c=S.cfg,num=(k,l,h,step=50)=>`<div><label class="l" for="s
 
 /* ================= профили ================= */
 function prof(){const n=ME?ME.nick:(S.cfg.admin||'Гость');$('#pfav').textContent=$('#pfav2').textContent=(n[0]||'?').toUpperCase();$('#pfn').textContent=n;$('#pfa').textContent=ME?`${ROLE_RU[ME.role]||''}, сервер «${srvNm()}»`:'Вход не выполнен'}
-function switchProfile(id){if(RUN)return toast('Дождитесь окончания выдачи','er');P=DB.profiles.find(p=>p.id===id)||DB.profiles[0];S=P.S;DB.active=P.id;save();kitSel=null;IMP.text=null;prof();lists();status();rq();nlog();render();toast('Профиль: '+P.name)}
+function switchProfile(id){if(RUN)return toast('Дождитесь окончания выдачи','er');P=DB.profiles.find(p=>p.id===id)||DB.profiles[0];S=P.S;DB.active=P.id;save();kitSel=null;prof();lists();status();rq();nlog();render();toast('Профиль: '+P.name)}
 function newProfile(copy){const S2=copy?JSON.parse(JSON.stringify(S)):blank();if(copy){S2.log=[];S2.queue=[];S2.sample=false}const p={id:uid(),name:copy?P.name+' (копия)':'Профиль '+(DB.profiles.length+1),S:fix(S2)};DB.profiles.push(p);switchProfile(p.id);go('set','prof')}
 const popClose=()=>{$('#pop').classList.add('hide');$('#pf').setAttribute('aria-expanded','false')};
 $('#pf').onclick=e=>{e.stopPropagation();const open=$('#pop').classList.contains('hide');$('#pop').classList.toggle('hide',!open);$('#pf').setAttribute('aria-expanded',String(open));if(open)status()};
@@ -937,7 +1144,7 @@ $('#popSet').onclick=()=>{popClose();go('set')};$('#popOut').onclick=()=>{popClo
 
 /* ================= палитра Ctrl+K ================= */
 let PI=0,PR=[];
-const NAV=[['Выдача','issue'],['Импорт заявок','imp'],['Наборы','kits'],['Журнал','log'],['Настройки','set'],['Горячие клавиши','set','keys'],['Проверка выдачи','set','check'],['Оверлей','set','ovl'],['Общий журнал: Discord и Google','set','sync'],['Резервные копии','set','backup']];
+const NAV=[['Выдача','issue'],['Инструменты','imp'],['Наборы','kits'],['Журнал','log'],['Настройки','set'],['Горячие клавиши','set','keys'],['Проверка выдачи','set','check'],['Оверлей','set','ovl'],['Общий журнал: Discord и Google','set','sync'],['Резервные копии','set','backup']];
 function palRes(q){const out=[],lq=low(q).trim();
  if(lq){const p=parseLine(q,S.cfg.defR);if(p&&p.cmds.length)p.cmds.forEach(c=>out.push({g:'Команда',t:`<code>${esc(c)}</code>`,s:human(c),ic:'cmd',run:now=>now?start([c]):enqueue([c])}));
   const pids=(q.match(/\d{4,7}/g)||[]);allKits().filter(k=>!lq.replace(/[\d,\s]+/g,'').trim()||low(k.name).includes(lq.replace(/[\d,\s]+/g,' ').trim())).slice(0,4).forEach(k=>{if(pids.length){const L=kitCmds(k,pids,S.cfg.defR);out.push({g:'Наборы',t:`Набор «${esc(k.name)}» → ${esc(pids.join(', '))}`,s:`${L.length} команд · причина «${S.cfg.defR}»`,ic:'kit',run:now=>now?start(L):enqueue(L,`· «${k.name}»`)})}})}
@@ -957,7 +1164,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.4.0';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
@@ -988,12 +1195,13 @@ function cloudReal(){const sb=window.supabase.createClient(CLOUD.url,CLOUD.key,{
   async push(r){ok(await sb.from('issues').upsert(r,{onConflict:'client_id',ignoreDuplicates:true}))},
   async dupes(pids,since){if(!pids.length)return[];return ok(await sb.from('issues').select('*').in('player_id',pids).eq('status','ok').eq('voided',false).gte('created_at',since))},
   async kits(){return ok(await sb.from('kits').select('*').order('name'))},
+  async catalog(){const{data,error}=await sb.from('catalog').select('kind,code,name,aliases,hidden');return error?null:data},
   async creditsLeft(){return ok(await sb.rpc('credits_left'))},
   async touch(){try{await sb.rpc('touch',{ver:APP_VERSION})}catch(e){}},
   async ping(run){const{error}=await sb.rpc('ping',{ver:APP_VERSION,run:!!run});if(error)await this.touch()},
   offline(){try{sb.rpc('went_offline').then(()=>{},()=>{})}catch(e){}},
   async anns(){const{data,error}=await sb.from('announcements').select('id,text,level,server_id,starts_at,ends_at,active').eq('active',true).order('starts_at',{ascending:false}).limit(50);if(error)return null;return data},
-  subscribe(h){sb.channel('hs-app').on('postgres_changes',{event:'INSERT',schema:'public',table:'issues'},p=>h.issue(p.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'issues'},p=>h.issueUpd(p.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},p=>h.profile(p.new)).on('postgres_changes',{event:'*',schema:'public',table:'app_config'},p=>h.config(p.new)).on('postgres_changes',{event:'*',schema:'public',table:'kits'},()=>h.kits()).on('postgres_changes',{event:'*',schema:'public',table:'announcements'},()=>h.anns()).subscribe(st=>h.state(st))}}}
+  subscribe(h){sb.channel('hs-app').on('postgres_changes',{event:'INSERT',schema:'public',table:'issues'},p=>h.issue(p.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'issues'},p=>h.issueUpd(p.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},p=>h.profile(p.new)).on('postgres_changes',{event:'*',schema:'public',table:'app_config'},p=>h.config(p.new)).on('postgres_changes',{event:'*',schema:'public',table:'kits'},()=>h.kits()).on('postgres_changes',{event:'*',schema:'public',table:'announcements'},()=>h.anns()).on('postgres_changes',{event:'*',schema:'public',table:'catalog'},()=>h.catalog&&h.catalog()).subscribe(st=>h.state(st))}}}
 function cloudDemo(){const now=Date.now(),H=3600e3;let sess=null,hh=null;
  const team=[{id:'u1',nick:'Shade',role:'owner',status:'approved',server_id:1},{id:'u2',nick:'Ivan_Petrov',role:'admin',status:'approved',server_id:1},{id:'me',nick:'Hunter',role:'senior',status:'approved',server_id:1}];
  const mk=(ago,u,cmd)=>({id:Math.floor(Math.random()*1e9),client_id:uid(),created_at:new Date(now-ago).toISOString(),user_id:u,server_id:1,cmd,kind:KIND(cmd),player_id:pidOf(cmd)||null,credits:credOf(cmd),status:'ok',error:null,voided:false});
@@ -1012,6 +1220,7 @@ function cloudDemo(){const now=Date.now(),H=3600e3;let sess=null,hh=null;
   async push(r){await sl(250);if(!rows.some(x=>x.client_id===r.client_id)){const row={...r,id:Math.floor(Math.random()*1e9),user_id:'me',voided:false};rows.unshift(row);hh&&hh.issue(row)}},
   async dupes(pids,since){return rows.filter(r=>pids.includes(r.player_id)&&r.status==='ok'&&!r.voided&&r.created_at>=since)},
   async kits(){return kits},async creditsLeft(){return null},async touch(){},async ping(){},offline(){},
+  async catalog(){return[{kind:'items',code:'weapon_combatmg',name:'Боевой пулемёт',aliases:'пулемёт, мг',hidden:false},{kind:'items',code:'HighArmor',name:'Тяжёлый бронежилет',aliases:'броник',hidden:false}]},
   async anns(){return[{id:1,text:'В субботу ивент: выдаём золотые кейсы по списку из Discord.',level:'warn',server_id:null,starts_at:new Date(now-H).toISOString(),ends_at:new Date(now+48*H).toISOString(),active:true}]},
   subscribe(h){hh=h;setTimeout(()=>h.state('SUBSCRIBED'),300)}}}
 let CL=null,ME=null,CJ=[],CK=[],TEAM={},SRV=[],CCFG=null,ANNS=null,cloudOn=false,signAt=0,RT='',subbed=false,pollT=null;
@@ -1052,9 +1261,10 @@ async function afterLogin(s){signAt=Date.parse(s.user.last_sign_in_at||'')||Date
  ME=me;enter(false)}
 function enter(offline){clearTimeout(pollT);$('#gate').classList.add('hide');cloudOn=!offline;
  S.cfg.admin=ME.nick;save();prof();ann();status();rq();
- if(!offline){CL.ping(!!RUN);loadAnns();loadCloud();if(!subbed){subbed=true;startPulse();CL.subscribe({anns:loadAnns,issue:onIssue,issueUpd:r=>{const i=CJ.findIndex(x=>x.id===r.id);if(i>-1){CJ[i]=r;if(view==='log')drawLog&&drawLog()}},profile:onProfile,config:onConfig,kits:()=>CL.kits().then(k=>{CK=k;if(view==='kits')vKits()}).catch(()=>{}),state:st=>{RT=st==='SUBSCRIBED'?'ok':st;status()}});setInterval(()=>{if(cloudOn)flushOut()},180000)}flushOut()}
+ if(!offline){CL.ping(!!RUN);loadAnns();loadCloud();if(!subbed){subbed=true;startPulse();CL.subscribe({anns:loadAnns,catalog:loadCatalog,issue:onIssue,issueUpd:r=>{const i=CJ.findIndex(x=>x.id===r.id);if(i>-1){CJ[i]=r;if(view==='log')drawLog&&drawLog()}},profile:onProfile,config:onConfig,kits:()=>CL.kits().then(k=>{CK=k;if(view==='kits')vKits()}).catch(()=>{}),state:st=>{RT=st==='SUBSCRIBED'?'ok':st;status()}});setInterval(()=>{if(cloudOn)flushOut()},180000)}flushOut()}
  toast(offline?'Нет связи с сервером: работаем офлайн, журнал отправится позже':`Вы вошли как ${ME.nick}`,offline?'er':'ok');render()}
-async function loadCloud(){try{const[t,r,k]=await Promise.all([CL.team(),CL.recent(),CL.kits()]);TEAM=Object.fromEntries(t.map(x=>[x.id,x.nick]));CJ=r;CK=k;S.log.forEach(e=>{if(CJ.some(x=>x.client_id===e.id))e.cloud='ok'});save();nlog();status();if(['log','kits'].includes(view))render()}catch(e){toast('Общий журнал не загрузился: '+cerr(e),'er')}}
+async function loadCatalog(){if(!CL||!CL.catalog)return;const r=await CL.catalog().catch(()=>null);if(!r)return;CATC=r;try{localStorage.setItem('hunshade-cat',JSON.stringify(r))}catch(e){}lists();if(view==='set'&&stab==='dict')vSet()}
+async function loadCloud(){loadCatalog();try{const[t,r,k]=await Promise.all([CL.team(),CL.recent(),CL.kits()]);TEAM=Object.fromEntries(t.map(x=>[x.id,x.nick]));CJ=r;CK=k;S.log.forEach(e=>{if(CJ.some(x=>x.client_id===e.id))e.cloud='ok'});save();nlog();status();if(['log','kits'].includes(view))render()}catch(e){toast('Общий журнал не загрузился: '+cerr(e),'er')}}
 function onIssue(r){if(CJ.some(x=>x.id===r.id))return;CJ.unshift(r);if(CJ.length>2000)CJ.length=2000;const e=S.log.find(x=>x.id===r.client_id);if(e)e.cloud='ok';
  if(!TEAM[r.user_id])CL.team().then(t=>{TEAM=Object.fromEntries(t.map(x=>[x.id,x.nick]));if(view==='log')drawLog&&drawLog()}).catch(()=>{});nlog();if(view==='log')drawLog&&drawLog()}
 function onProfile(p){TEAM[p.id]=p.nick;if(!ME||p.id!==ME.id)return;ME={...ME,...p};cacheMe(ME);
@@ -1099,7 +1309,7 @@ async function dupCheck(items,hot){const pids=[...new Set(items.map(x=>pidOf(x.c
 
 /* ================= общее ================= */
 function lists(){['cases','items'].forEach(k=>$('#dl-'+k).innerHTML=opts(k).map(x=>`<option value="${esc(x)}" label="${esc(NM(x))}">`).join(''));
- (S.lists.items+'\n'+S.lists.cases+'\n'+S.lists.fracs).split('\n').forEach(l=>{const[a,b]=l.split('=').map(s=>s&&s.trim());if(a&&b)NAMES[a]=b})}
+ applyCatalog()}
 function status(){const c=S.cfg;
  $('#dgd').className='dot '+(c.guard||c.waitGame?'ok':'no');$('#tgd').textContent=c.guard||c.waitGame?`Игра: «${c.win}»`:'Защита фокуса выкл.';
  $('#dhk').className='dot '+(c.hkOn?'ok':'no');$('#thk').textContent=c.hkOn?`Клавиши: ${c.hk.run.toUpperCase()} запуск`:'Горячие клавиши выкл.';
@@ -1140,7 +1350,7 @@ if(BK.win){
   if(!e.target.closest('.top,.gate'))return;e.preventDefault();
   const now=Date.now();if(now-lastDown<350){lastDown=0;BK.win('max');return}lastDown=now;BK.win('drag')});
 }
-BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk});
+BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk});syncToolsNative();BK.tray&&BK.tray(S.cfg.tray!==false);
 addEventListener('hs-hotkey',e=>{const n=e.detail,c=S.cfg;if(!c.hkOn||!ME&&CL&&!CL.demo)return;
  if(n==='run'&&!RUN){if(!S.queue.length)return toast('Очередь пуста','er');start(S.queue.map(q=>({c:q.c,qid:q.id})),{hotkey:true})}
  else if(n==='pause'&&RUN)togglePause();else if(n==='retry'&&!RUN)retryFailed(true);
