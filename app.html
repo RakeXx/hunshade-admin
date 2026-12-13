@@ -271,12 +271,12 @@ html[data-motion=off] #mini *{animation:none!important;transition-duration:.01s!
 html[data-islfx=off] .isl-wave{display:none}
 /* настоящий аудиовизуализатор: пока приходит звук, имитация выключается */
 .isl-viz{position:absolute;left:var(--r);right:var(--r);bottom:2px;height:11px;width:calc(100% - 2*var(--r));opacity:0;pointer-events:none;z-index:2;transition:opacity .3s}
-#mini.viz .isl-wave{display:none}
-#mini.viz.playing.st-pill .isl-viz{opacity:1}
+html.hsviz #mini .isl-wave{display:none}
+html.hsviz #mini.playing.st-pill .isl-viz{opacity:1}
 html[data-islfx=off] .isl-viz{display:none}
-#mini.viz .iwave.eq i{animation:none;height:var(--vh,3px);transition:height .06s linear}
+html.hsviz #mini .iwave.eq i{animation:none;height:var(--vh,3px);transition:height .06s linear}
 .imviz{position:absolute;left:0;bottom:0;width:100%;height:40px;opacity:0;pointer-events:none;z-index:-1;transition:opacity .4s}
-#mini.viz .imviz{opacity:.55}
+html.hsviz #mini .imviz{opacity:.55}
 @media (prefers-reduced-motion:reduce){#mini *{animation:none!important}}
 #snowx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 .hol-card{background-image:radial-gradient(400px 120px at 100% 0,rgba(124,200,255,.10),transparent 70%)}
@@ -1289,20 +1289,21 @@ document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.cl
 const MINI={on:false,st:'off',tab:'home',lastClip:'',q:'',addL:false,pw:0};
 const ISL=()=>{const d=S.isl||(S.isl={});if(!Array.isArray(d.hist))d.hist=[];if(!Array.isArray(d.links))d.links=[];if(!Array.isArray(d.rems))d.rems=[];if(typeof d.note!=='string')d.note='';return d};
 const MED={d:null,at:0,cover:'',vol:null,volAt:0};
+const VIZ={on:false,live:false,t:0,b:[],s:new Array(24).fill(0),raf:0,col:'',colAt:0};
 const CARDS=[];let CARD=null,cardT=0;
 const miniTabs=()=>{const on=S.cfg.tools||[];return[{id:'home',name:'Главная',icon:'home',mini:iHome},{id:'hist',name:'Буфер',icon:'clip',mini:iHist},
  ...(on.includes('amn')?[{id:'amn',name:'Амнистии',icon:'gavel',mini:mAmn}]:[]),{id:'queue',name:'Очередь',icon:'box',mini:mQueue},{id:'note',name:'Заметки',icon:'note',mini:iNote},{id:'text',name:'Текст',icon:'text',mini:iText}]};
 const winOnly=()=>toast('Работает в приложении HunShade для Windows','er');
 addEventListener('hs-island',e=>{if('cur' in e.detail){document.documentElement.classList.toggle('nocur',!e.detail.cur);return}const st=e.detail.st,was=MINI.st;MINI.st=st;MINI.on=st!=='off';window.__islOn=MINI.on;const h=document.documentElement;
  h.classList.toggle('mini',MINI.on);h.classList.toggle('isl-open',st==='open');h.classList.toggle('isl-card',st==='card');
- if(!MINI.on){CARD=null;clearTimeout(cardT);$('#mini').className='';MINI.pw=0;lastDims=null;render();return}
+ if(!MINI.on){CARD=null;clearTimeout(cardT);$('#mini').className='';MINI.pw=0;lastDims=null;vizSync();render();return}
  if(!miniTabs().some(t=>t.id===MINI.tab))MINI.tab='home';
  if(st==='open'){BK.kit&&BK.kit('media:poll');volGet()}
  if(st==='pill'&&CARD){CARD=null;clearTimeout(cardT)}
  if(st==='pill'&&CARDS.length){cardNext();return}
  if(st==='pill'&&RUN){runKey='';cardShow(runCard());return}
  if(was==='off')islBirth();
- renderMini();miniClipCheck()});
+ renderMini();miniClipCheck();vizSync()});
 const clock=()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 const hhmm=t=>new Date(t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -1435,12 +1436,14 @@ setInterval(()=>{if(MINI.st==='open'&&MED.d&&MED.d.playing&&MED.d.end>0&&$('#imb
    Приложение слушает то, что играет в динамиках, и ~30 раз в секунду присылает 24 полосы спектра (0–100).
    Ими двигаются полоски справа в плашке, полоса снизу плашки и фон карточки трека. Нет звука из приложения
    (браузерная версия, нет устройства) — остаётся прежняя анимация. */
-const VIZ={on:false,live:false,t:0,b:[],s:new Array(24).fill(0),raf:0,col:'',colAt:0};
 const vizWant=()=>!!(BK.viz&&MINI.on&&MED.d&&MED.d.playing&&(MINI.st==='pill'||MINI.st==='open'&&MINI.tab==='home'));
 function vizSync(){const w=vizWant();if(w!==VIZ.on){VIZ.on=w;try{BK.viz(w)}catch(e){}if(!w)vizLive(false)}}
-function vizLive(on){if(VIZ.live===on)return;VIZ.live=on;const m=$('#mini');if(m)m.classList.toggle('viz',on);if(!on)VIZ.s.fill(0);if(on&&!VIZ.raf)VIZ.raf=requestAnimationFrame(vizDraw)}
+// класс висит на <html>: островок при каждой смене вида переписывает className у #mini, и класс на нём терялся
+function vizLive(on){document.documentElement.classList.toggle('hsviz',on);if(VIZ.live===on)return;VIZ.live=on;if(!on)VIZ.s.fill(0);if(on&&!VIZ.raf)VIZ.raf=requestAnimationFrame(vizDraw)}
 function vizIn(d){if(d.fail){vizLive(false);return}if(!VIZ.on||!Array.isArray(d.b))return;VIZ.b=d.b;VIZ.t=Date.now();vizLive(true)}
 setInterval(()=>{vizSync();if(VIZ.live&&Date.now()-VIZ.t>3000)vizLive(false)},600);
+// после перезагрузки страницы приложение могло остаться с включённым захватом — выключаем, vizSync включит, когда нужно
+if(BK.viz)try{BK.viz(false)}catch(e){}
 // полосы рисуются на холсте: mirror — от центра к краям (низы в середине), иначе слева направо
 function vizCanvas(c,mirror,gap){const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const dpr=devicePixelRatio||1;
  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
@@ -1490,14 +1493,14 @@ function iHome(){const b=$('#mbody'),Q=S.queue,cr=Q.reduce((a,q)=>a+credOf(q.c),
 const linkHost=t=>{try{return new URL(t).host}catch(e){return''}};
 /* логотип сайта: приложение само находит значок (страница сайта → <link rel=icon> → /favicon.ico) и сохраняет его в ярлык */
 const LKICO=new Set();
-function linkIconFetch(l){if(!l||l.icon||!/^https?:/i.test(l.target)||!BK.siteIcon||LKICO.has(l.id))return;LKICO.add(l.id);try{BK.siteIcon(l.id,l.target)}catch(e){}}
+function linkIconFetch(l){if(!l||l.icon||!/^https?:/i.test(l.target)||!BK.siteIcon||LKICO.has(l.id))return;LKICO.add(l.id);try{BK.siteIcon(l.id,l.target,l.name)}catch(e){}}
 function linkIconIn(d){const l=ISL().links.find(x=>x.id===d.id);if(!l||!d.icon)return;l.icon=d.icon;save();drawLinks()}
 const pubHost=h=>/\./.test(h)&&!/^[\d.:\[\]]+$/.test(h)&&!/\.(local|lan|internal|home|corp|localhost|test)(:\d+)?$/i.test(h);
 function linkImgErr(img){const h=img.dataset.h;if(h&&!img.dataset.g&&!NATIVE&&pubHost(h)){img.dataset.g=1;img.src='https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(h.replace(/:\d+$/,''));return}
  img.replaceWith(Object.assign(document.createElement('i'),{textContent:img.dataset.l||'?'}))}
 function drawLinks(){const box=$('#ilinks');if(!box)return;const L=ISL().links;L.forEach(linkIconFetch);
  if(MINI.addL){box.innerHTML=`<div class="iladd"><input id="iln" placeholder="Название" maxlength="30" aria-label="Название ярлыка"><input id="ilt" placeholder="Сайт, программа или папка: https://forum…, C:\\…" aria-label="Куда ведёт ярлык">${NATIVE?'<button class="btn sm" id="ilpick">Выбрать программу…</button>':''}<button class="btn sm pri" id="ilok">Добавить</button><button class="ib" id="ilx" aria-label="Отмена">${ic('x')}</button></div>`;
-  const ok=async()=>{let t=$('#ilt').value.trim(),n=$('#iln').value.trim();if(!t)return $('#ilt').focus();if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(t))t='https://'+t;
+  const ok=async()=>{let t=$('#ilt').value.trim(),n=$('#iln').value.trim();if(!t)return $('#ilt').focus();if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(t))t='https://'+t;else if(/^([\w-]+(\.[\w-]+)*|\[[\d:a-f]+\]):\d{2,5}(\/|$)/i.test(t))t='http://'+t;
    if(!n)n=linkHost(t).replace(/^www\./,'')||t.split(/[\\/]/).pop().replace(/\.(exe|lnk|url)$/i,'')||'Ярлык';
    let icon='';if(!/^https?:/i.test(t)&&BK.icon){try{icon=await BK.icon(t)}catch(e){}}
    const l={id:uid(),name:n.slice(0,30),target:t,icon};ISL().links.push(l);save();MINI.addL=false;BK.win('island:blur');linkIconFetch(l);drawLinks()};
@@ -2121,7 +2124,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.13.5';
+const APP_VERSION='1.13.6';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
