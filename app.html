@@ -136,6 +136,23 @@ html[data-radius=round] .btn,html[data-radius=round] input,html[data-radius=roun
 input[type=range]{accent-color:var(--ac)}
 .updbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.02)}.updbox b{font-weight:700}.updbox small{display:block;color:var(--mu);font-size:12.5px}
 .updn{margin:10px 0 0;padding:12px;border-radius:11px;background:rgba(0,0,0,.25);font:12.5px/1.5 Manrope,sans-serif;white-space:pre-wrap;color:var(--mu);max-height:180px;overflow:auto}
+.amc .amh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 26px}
+.amn{display:flex;align-items:baseline;font:800 30px/1.1 Manrope,sans-serif;color:var(--ac)}.amn input,.amid{border:0;background:transparent;padding:0;font:inherit;color:inherit;width:5.2ch}
+.amid{font:800 24px/1.2 var(--mono);color:var(--tx);width:8.5ch;border-bottom:1px dashed var(--ln2)}.amn input{border-bottom:1px dashed color-mix(in srgb,var(--ac) 40%,transparent)}
+.amn input:focus,.amid:focus{outline:0;box-shadow:none;border-bottom-color:var(--ac)}
+.amf b{display:block;font-size:17px;font-weight:700}
+.amw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:9px 12px;border-radius:11px;background:rgba(244,192,101,.08);border:1px solid rgba(244,192,101,.28);font-size:13px}.amw svg{color:var(--wa);width:16px;height:16px}
+.amh>div>.hint{display:block;margin-bottom:2px!important}
+.alink{all:unset;cursor:pointer;color:var(--ac2);border-bottom:1px dashed color-mix(in srgb,var(--ac) 45%,transparent);overflow-wrap:anywhere}.alink:focus-visible{outline:2px solid var(--ac)}
+.amd{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:14px 0 0;font-size:13.5px}.amd dt{color:var(--mu)}.amd dd{margin:0;overflow-wrap:anywhere}
+.amt{display:flex;flex-wrap:wrap;gap:8px}
+.amb{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;border:1px solid var(--ln2);font-weight:700;font-size:13.5px;transition:background .15s,border-color .15s,transform .12s}.amb:active{transform:scale(.97)}
+.amb.ok{border-color:rgba(100,217,155,.4);background:rgba(100,217,155,.08)}.amb.ok:hover{background:rgba(100,217,155,.16)}
+.amb.no{border-color:rgba(255,123,104,.4);background:rgba(255,123,104,.08)}.amb.no:hover{background:rgba(255,123,104,.16)}
+.amb.wa{border-color:rgba(244,192,101,.4);background:rgba(244,192,101,.08)}.amb.wa:hover{background:rgba(244,192,101,.16)}.amb:focus-visible{outline:2px solid var(--ac)}
+.amp{margin-top:12px}.amp summary{cursor:pointer;color:var(--mu);font-size:13px}
+.bbp{margin-top:10px;padding:16px;border-radius:12px;background:#1c2030;font-size:15px;line-height:1.55}
+.amhl{display:grid;gap:4px}.amhl>div{display:grid;grid-template-columns:70px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:6px 8px;border-radius:9px;font-size:13px}.amhl>div:hover{background:rgba(255,255,255,.03)}.amhl span:not(.bd){color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amhl small{color:var(--mu)}
 .updb{display:flex;align-items:center;gap:10px;margin:14px 40px 0;max-width:920px;padding:9px 10px 9px 14px;border-radius:13px;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);font-size:13.5px;animation:vin .3s ease-out}.updb svg{color:var(--ac)}.updb span{flex:1}
 @media(max-width:1180px){.updb{margin:14px 28px 0}}
 .upbar{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}.upbar i{display:block;height:100%;width:0;border-radius:8px;background:var(--ac);transition:width .2s}
@@ -606,7 +623,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const low=s=>String(s).toLowerCase().replace(/ё/g,'е');
-const ICO={lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',clip:'<rect x="7" y="4" width="10" height="4" rx="1.2"/><path d="M7 6H6a2 2 0 00-2 2v11a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-1M9 13h6M9 17h4"/>',snip:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M9 10h6M9 14h4"/>',check:'<path d="M5 12.5l4.2 4L19 7"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',del:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',re:'<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18M10 12v3h4v-3"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',cmd:'<path d="M4 17l6-5-6-5M12 19h8"/>',kit:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>'};
+const ICO={gavel:'<path d="M14 5l5 5M11.5 7.5l5 5M8 11l5 5M3 21l7-7M13.5 4.5l6 6-3 3-6-6z"/><path d="M10.5 8.5l-3 3 6 6 3-3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',clip:'<rect x="7" y="4" width="10" height="4" rx="1.2"/><path d="M7 6H6a2 2 0 00-2 2v11a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-1M9 13h6M9 17h4"/>',snip:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M9 10h6M9 14h4"/>',check:'<path d="M5 12.5l4.2 4L19 7"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',del:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',re:'<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18M10 12v3h4v-3"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',cmd:'<path d="M4 17l6-5-6-5M12 19h8"/>',kit:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${ICO[n]}</svg>`;
 
 /* ================= справочники ================= */
@@ -623,7 +640,7 @@ const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motio
 const DEF={chat:'t',send:'enter',panic:'esc',open:300,type:200,gap:900,start:3000,method:'paste',oneChat:false,direct:false,min:true,
  waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',guard:true,guardAct:'pause',limit:20000,confirmN:10,rate:20,
  verify:true,ocrPos:'tl',phrases:'не найден\nНеверный статик\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
- hkOn:true,hk:{run:'f8',pause:'f9',retry:'f10',ovl:'f11',tools:'f7'},tools:['clip','snip'],pinTabs:[],tray:true,qMini:false,look:null,
+ hkOn:true,hk:{run:'f8',pause:'f9',retry:'f10',ovl:'f11',tools:'f7'},tools:['clip','snip','amn'],pinTabs:[],tray:true,qMini:false,look:null,
  ovl:true,ovlPos:'tr',ovlSize:'m',ovlOp:90,
 
  upd:true,updUrl:'',bkAuto:true,bkKeep:10,
@@ -640,7 +657,7 @@ try{DB=JSON.parse(localStorage.getItem('hunshade2')||'null')}catch(e){}
 if(!DB&&window.__hsState&&window.__hsState.profiles)DB=window.__hsState;
 if(!DB){DB={v:2,active:'',profiles:[]};let old=null;try{old=JSON.parse(localStorage.getItem('hunshade')||'null')}catch(e){}
  const p={id:uid(),name:'Основной',S:old?{...blank(),...old}:seed(blank())};DB.profiles.push(p);DB.active=p.id}
-const fix=S=>{const b=blank();if(S.cfg)S.cfg.look={...LOOK_DEF,...(S.cfg.look||{})};if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);return S};
+const fix=S=>{const b=blank();if(S.cfg&&Array.isArray(S.cfg.tools)&&!S.cfg.amnV){if(!S.cfg.tools.includes('amn'))S.cfg.tools.push('amn');S.cfg.amnV=1}if(S.cfg)S.cfg.look={...LOOK_DEF,...(S.cfg.look||{})};if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);return S};
 DB.profiles.forEach(p=>fix(p.S));
 let P=DB.profiles.find(p=>p.id===DB.active)||DB.profiles[0],S=P.S;
 const save=()=>{try{localStorage.setItem('hunshade2',JSON.stringify(DB))}catch(e){};BK.save&&BK.save(DB);BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk})};
@@ -885,6 +902,98 @@ function layoutQ(){const a=$('.app');if(!a)return;a.classList.toggle('noq',view=
 function render(){layoutQ();({issue:vIssue,imp:vImp,kits:vKits,log:vLog,set:vSet})[view]();const v=$('#view');annPlace();v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}
 function annPlace(){const an=$('#ann'),m=$('.mcol');if(an&&m&&an.parentNode!==m)m.prepend(an)}
 
+/* ================= Пульт амнистий ================= */
+// Пост амнистии с форума → номер, статик, ник, пункт; команда снятия наказания и ответ в BBCode
+const AMN={cur:null,pun:'unban'};
+const AMN_PUN=[['unban','Разбан'],['unmute','Размут'],['unwarn','Снять варн'],['unpacifist','Снять пацифист']];
+const AMN_TPL=[
+ ['ok1','Одобрено · первое серьёзное','ok',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]В связи с тем, что данное наказание является первым серьёзным, по вашей амнистии принято[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] положительное решение.[/SIZE][/COLOR][/B]
+
+[SIZE=18px][B]В дальнейшем прошу вас быть более бдительным и соблюдать правила проекта.[/B][/SIZE][COLOR=rgb(251, 160, 38)][SIZE=18px][B] [/B][/SIZE][/COLOR][/CENTER]`],
+ ['ok','Одобрено','ok',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]По вашей амнистии принято[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] положительное решение.[/SIZE][/COLOR][/B]
+
+[SIZE=18px][B]В дальнейшем прошу вас быть более бдительным и соблюдать правила проекта.[/B][/SIZE][COLOR=rgb(251, 160, 38)][SIZE=18px][B] [/B][/SIZE][/COLOR][/CENTER]`],
+ ['no','Отказано','no',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]Ваша амнистия получает[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] отрицательное решение.[/SIZE][/COLOR][/B][/CENTER]`],
+ ['never','Не подлежит амнистии','no',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+
+Рассмотрев представленную амнистию, выношу следующее решение:
+
+Данное наказание [COLOR=rgb(251, 160, 38)]не подлежит амнистии.[/COLOR][/SIZE][/B]
+
+[/CENTER]`],
+ ['exp','Срок наказания истёк','wa',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]Амнистия в данный момент [/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px]не может быть утверждена, [/SIZE][/COLOR][COLOR=rgb(255, 255, 255)][SIZE=18px]так как срок наказания уже истёк.[/SIZE][/COLOR][/B]
+
+[/CENTER]`]];
+const digits=v=>String(v||'').replace(/\D/g,'');
+function parseAmnesty(text){const t=String(text||'').replace(/\r/g,'');if(!/Ваш\s+(?:игровой\s+)?(?:статический\s+)?ID|ID\s+нарушител/i.test(t))return null; // только форма амнистии, а не готовая команда
+ const lines=t.split('\n').map(l=>l.replace(/ /g,' ').trim());
+ // «- Ваш ID:  729-296» в одной строке или значение на следующей строке
+ const field=re=>{for(let i=0;i<lines.length;i++){const m=lines[i].match(re);if(!m)continue;let v=lines[i].slice(m.index+m[0].length).replace(/^[\s:—–-]+/,'').trim();
+   if(!v){let j=i+1;while(j<lines.length&&!lines[j])j++;if(j<lines.length&&!/^-\s|:\s*$/.test(lines[j]))v=lines[j]}return v}return''};
+ const num=(t.match(/Амнисти[яи]\s*№\s*(\d{1,7})/i)||[])[1]||'';
+ const myId=digits(field(/^[-–•\s]*Ваш\s+(?:игровой\s+)?(?:статический\s+)?ID\b\s*:?/i)),offId=digits(field(/^[-–•\s]*ID\s+нарушител\S*\s*:?/i));
+ const pid=myId||offId;if(!pid)return null;
+ return{num,pid,offId,nick:field(/^[-–•\s]*Ваш\s+игровой\s+ник\S*\s*:?/i),reason:field(/^[-–•\s]*Причина\s+выдачи(?:\s+наказания)?\s*:?/i).replace(/^наказания:?\s*/i,''),
+  date:field(/^[-–•\s]*Дата\s+и\s+время\s+выдачи(?:\s+наказания)?\s*:?/i).replace(/^наказания:?\s*/i,''),desc:field(/^[-–•\s]*(?:Краткое\s+)?Описание\s+ситуации\s*:?/i),
+  link:(t.match(/https?:\/\/\S+/)||[''])[0],solved:/РЕШЕНО/.test(t),t:Date.now()}}
+function amnLoad(a,src){AMN.cur=a;const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);
+ const tag=`Амнистия №${a.num||'?'} · статик ${a.pid||'?'}`;
+ note(tag,prev?`Уже обработана ${new Date(prev.t).toLocaleDateString('ru')}: ${prev.res}`:'Открыта в пульте амнистий',prev?'warn':'ok');
+ if(view==='imp'&&itab==='amn')tAmn();syncToolsNative()}
+async function amnFromClip(quiet){let t='';try{t=BK.clipText?await BK.clipText():await navigator.clipboard.readText()}catch(e){}
+ const a=parseAmnesty(t);if(a){amnLoad(a,'paste');return true}if(!quiet)toast('В буфере нет поста амнистии — выделите пост на форуме и нажмите Ctrl+C','er');return false}
+const amnFill=tpl=>tpl.replaceAll('{должность}',S.cfg.amnRole||'Главный Администратор').replaceAll('{сервер}',S.cfg.amnServer||srvNm()||'');
+const amnCmd=()=>{const a=AMN.cur;return a&&a.pid&&a.num?`/${AMN.pun} ${a.pid} Амнистия №${a.num}`:''};
+function bbPreview(b){let h=esc(b);h=h.replace(/\[B\]/gi,'<b>').replace(/\[\/B\]/gi,'</b>').replace(/\[CENTER\]/gi,'<div style="text-align:center">').replace(/\[\/CENTER\]/gi,'</div>')
+ .replace(/\[COLOR=(rgb\(\s*\d+,\s*\d+,\s*\d+\s*\)|#[0-9a-f]{3,6})\]/gi,'<span style="color:$1">').replace(/\[\/COLOR\]/gi,'</span>').replace(/\[SIZE=\d+px\]/gi,'<span>').replace(/\[\/SIZE\]/gi,'</span>');return h.replace(/\n/g,'<br>')}
+function amnHist(res){const a=AMN.cur;if(!a)return;S.amnHist=(S.amnHist||[]).filter(h=>h.num!==a.num||!a.num);S.amnHist.unshift({num:a.num,pid:a.pid,nick:a.nick,res,t:Date.now()});S.amnHist.length=Math.min(S.amnHist.length,60);save()}
+async function amnCopy(id){const tp=AMN_TPL.find(x=>x[0]===id);const txt=amnFill(tp[3]);let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+ if(!ok&&BK.clipSet){ok=await BK.clipSet(txt)}amnHist(tp[1]);toast(ok?`Ответ «${tp[1]}» скопирован — вставьте его на форуме (Ctrl+V)`:'Не удалось скопировать ответ',ok?'ok':'er');tAmn()}
+function amnQueue(now){const c=amnCmd();if(!c)return toast('Укажите номер амнистии и статик','er');const v=validateCmd(c);if(!v.ok)return toast('Команда не прошла проверку: '+v.why,'er');
+ if(S.queue.some(q=>q.c===v.c))return toast('Эта команда уже в очереди','er');if(now)return start([v.c]);enqueue([v.c],'· амнистия')}
+function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h.num===a.num);
+ $('#ibody').innerHTML=`<section class="card"><div class="row" style="margin-bottom:8px"><span class="tic">${ic('gavel')}</span><h3 style="margin:0">Пульт амнистий</h3><span class="sp"></span><button class="btn ${a?'':'pri'}" id="apaste">Вставить из буфера</button></div>
+  <p class="hint" style="margin:0">Откройте амнистию на форуме, выделите пост (или всю страницу: Ctrl+A) и нажмите Ctrl+C. Если включён буфер обмена — пульт откроется сам, иначе нажмите «Вставить из буфера» или Ctrl+V здесь.</p></section>
+ ${a?`<section class="card amc"><div class="amh"><div><span class="hint" style="margin:0">Амнистия</span><div class="amn">№<input id="anum" value="${esc(a.num)}" placeholder="—" inputmode="numeric" aria-label="Номер амнистии"></div></div>
+  <div><span class="hint" style="margin:0">Статик</span><input id="apid" class="amid" value="${esc(a.pid)}" placeholder="729296" inputmode="numeric" aria-label="Статик"></div>
+  <div class="amf"><span class="hint" style="margin:0">Игрок</span><b>${esc(a.nick||'—')}</b></div>${a.solved?'<span class="bd ok">на форуме: решено</span>':''}</div>
+  ${prev?`<div class="amw">${ic('bolt')}Эта амнистия уже обработана ${new Date(prev.t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}: <b>${esc(prev.res)}</b></div>`:''}
+  ${a.offId&&a.offId!==a.pid?`<div class="amw">${ic('bolt')}В заявке разные ID: «Ваш ID» ${esc(a.pid)}, «ID нарушителя» ${esc(a.offId)}. <button class="lnk" id="aoff">Взять ID нарушителя</button></div>`:''}
+  <dl class="amd">${[['Пункт',a.reason],['Дата наказания',a.date],['Описание',a.desc]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}${a.link?`<dt>Доказательства</dt><dd><button class="alink" id="alink">${esc(a.link)}</button></dd>`:''}</dl></section>
+ <section class="card"><h3>Снять наказание</h3><div class="seg" id="apun">${AMN_PUN.map(([k,n])=>`<button class="${AMN.pun===k?'on':''}" data-p="${k}">${n}</button>`).join('')}</div>
+  <div class="pv" style="margin-top:12px"><code id="acmd">${esc(amnCmd()||'Укажите номер амнистии и статик')}</code></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="aq">В очередь</button><button class="btn" id="anow">Выдать сейчас</button><span class="sp"></span><button class="btn pri" id="aok">Одобрить и в очередь</button></div>
+  <p class="hint">«Одобрить и в очередь» добавит команду и скопирует ответ «Одобрено» — останется вставить его на форуме.</p></section>`
+ :`<section class="card"><div class="qe" style="padding:34px 10px">${ic('gavel')}<br>Здесь появится амнистия: номер, статик, пункт правил.<br>Скопируйте пост на форуме и нажмите «Вставить из буфера».</div></section>`}
+ <section class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Ответ на форум</h3><span class="sp"></span><span class="hint" style="margin:0">нажмите — текст в BBCode скопируется</span></div>
+  <div class="amt">${AMN_TPL.map(([id,n,k])=>`<button class="amb ${k}" data-tp="${id}">${n}</button>`).join('')}</div>
+  <div class="grid" style="margin-top:14px"><div><label class="l" for="arole">Должность</label><input id="arole" value="${esc(S.cfg.amnRole||'Главный Администратор')}"></div><div><label class="l" for="asrv">Сервер</label><input id="asrv" value="${esc(S.cfg.amnServer||srvNm()||'')}" placeholder="Кутузовский"></div></div>
+  <details class="amp"><summary>Как выглядит ответ</summary><div class="bbp" id="abbp">${bbPreview(amnFill(AMN_TPL[1][3]))}</div></details></section>
+ ${hist.length?`<section class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Обработанные</h3><span class="sp"></span><button class="btn sm gh" id="ahc">Очистить</button></div><div class="amhl">${hist.slice(0,15).map(h=>`<div><b>№${esc(h.num||'—')}</b><span>${esc(h.nick||'')} · ${esc(h.pid||'')}</span><span class="bd">${esc(h.res)}</span><small>${new Date(h.t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}</div></section>`:''}`;
+ $('#apaste').onclick=()=>amnFromClip(false);
+ const upd=()=>{if($('#acmd'))$('#acmd').textContent=amnCmd()||'Укажите номер амнистии и статик'};
+ if(a){$('#anum').oninput=e=>{a.num=digits(e.target.value);upd()};$('#apid').oninput=e=>{a.pid=digits(e.target.value);upd()};
+  if($('#aoff'))$('#aoff').onclick=()=>{a.pid=a.offId;tAmn()};if($('#alink'))$('#alink').onclick=()=>BK.openUrl?BK.openUrl(a.link):window.open(a.link,'_blank');
+  $$('#apun [data-p]').forEach(b=>b.onclick=()=>{AMN.pun=b.dataset.p;$$('#apun button').forEach(x=>x.classList.toggle('on',x===b));upd()});
+  $('#aq').onclick=()=>amnQueue(false);$('#anow').onclick=()=>amnQueue(true);$('#aok').onclick=async()=>{const n=S.queue.length;amnQueue(false);if(S.queue.length>n)await amnCopy('ok')}}
+ $$('[data-tp]').forEach(b=>{b.onclick=()=>amnCopy(b.dataset.tp);b.onmouseenter=()=>{$('#abbp').innerHTML=bbPreview(amnFill(AMN_TPL.find(x=>x[0]===b.dataset.tp)[3]))}});
+ $('#arole').onchange=e=>{S.cfg.amnRole=e.target.value.trim();save()};$('#asrv').onchange=e=>{S.cfg.amnServer=e.target.value.trim();save()};
+ if($('#ahc'))$('#ahc').onclick=()=>{S.amnHist=[];save();tAmn()}}
+document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.closest('input,textarea'))return;const a=parseAmnesty(e.clipboardData.getData('text'));if(a){e.preventDefault();amnLoad(a,'paste')}else toast('Это не похоже на пост амнистии','er')});
+
 /* ================= Оформление ================= */
 // Стандартный вид — «Графит», мятный акцент, плавающие пятна. Любые настройки — поверх, сброс одной кнопкой.
 const THEMES={graphite:{n:'Графит',bg:'#0d1017',s1:'22,26,36',s2:'#1b2030',s3:'#151a25',ln:'#222838',ln2:'#2e3547'},
@@ -1044,6 +1153,7 @@ const NATIVE=!!BK.native,toolKey=()=>(S.cfg.hk.tools||'').toUpperCase();
 function note(t,sub,k){if(BK.note&&!document.hasFocus())BK.note(t,sub,k);else toast(sub?`${t} · ${sub}`:t,k==='er'?'er':k==='ok'?'ok':'')}
 // Всё, что пришло из буфера или области экрана: проверить, добавить годное, показать итог
 function addCaptured(src,text){
+ const am=parseAmnesty(text);if(am){amnLoad(am,src);return}
  if(!ME&&CL&&!CL.demo){note('Войдите в HunShade','Без входа команды не добавляются','er');return}
  const r=captureParse(text,S.cfg.defR),have=new Set(S.queue.map(q=>q.c)),add=[];let dup=0;
  r.ok.forEach(c=>{if(have.has(c))dup++;else{have.add(c);add.push(c)}});
@@ -1061,6 +1171,7 @@ addEventListener('hs-tools',e=>{TOOLS.clip=!!e.detail.clip;syncToolsNative();if(
 // native — выполняет приложение (буфер, выделение); иначе run() вызывается по событию hs-tool.
 const TOOL_REG=[
  {id:'clip',name:'Буфер обмена',icon:'clip',native:true,sub:()=>TOOLS.clip?'Включён':'Выключен',desc:'Копируйте заявки и команды из Discord, Telegram или таблицы (Ctrl+C) — HunShade проверит их и добавит в очередь.',page:tClip},
+ {id:'amn',name:'Пульт амнистий',icon:'gavel',sub:()=>AMN.cur?`Амнистия №${AMN.cur.num||'—'}`:'Скопируйте пост амнистии',desc:'Скопируйте пост амнистии на форуме — HunShade достанет номер и статик, соберёт команду снятия наказания и подготовит ответ в BBCode.',page:tAmn,run:()=>{BK.win&&BK.win('show');itab='amn';go('imp');amnFromClip(true)}},
  {id:'snip',name:'Выделить область',icon:'snip',native:true,sub:()=>'Обведите текст с заявками',desc:'Как «Ножницы»: обведите на экране текст с заявками — HunShade распознает его и добавит команды.',page:tSnip}];
 const toolsOnPanel=()=>(S.cfg.tools||[]).map(id=>TOOL_REG.find(t=>t.id===id)).filter(Boolean);
 function syncToolsNative(){BK.tools&&BK.tools('items:'+JSON.stringify(toolsOnPanel().map(t=>({id:t.id,title:t.name,sub:t.sub()}))))}
@@ -1091,13 +1202,13 @@ function tHome(){const hk=S.cfg.hkOn&&S.cfg.hk.tools,on=S.cfg.tools||[];
  $$('[data-go]').forEach(b=>b.onclick=()=>{itab=b.dataset.go;vImp()})}
 function toolHead(t,ctrl){return`<section class="card ${t.id==='clip'&&TOOLS.clip?'tcard on':''}"><div class="row" style="margin-bottom:8px"><span class="tic">${ic(t.icon)}</span><h3 style="margin:0">${esc(t.name)}</h3><span class="sp"></span>${ctrl}</div><p class="hint" style="margin:0">${esc(t.desc)}</p>${NATIVE?'':'<p class="hint" style="margin:10px 0 0;color:var(--wa)">Работает в приложении HunShade для Windows.</p>'}</section>`}
 const capOf=src=>CAP.filter(c=>c.src===src).reduce((a,c)=>a+c.added.length,0);
-function tClip(){const t=TOOL_REG[0];
+function tClip(){const t=TOOL_REG.find(x=>x.id==='clip');
  $('#ibody').innerHTML=toolHead(t,`<label class="sw" style="padding:0"><span style="font-weight:700;font-size:13.5px">${TOOLS.clip?'Включён':'Выключен'}</span><input type="checkbox" id="tclip" ${TOOLS.clip?'checked':''} ${NATIVE?'':'disabled'} aria-label="Следить за буфером обмена"></label>`)+
  `<section class="card"><h3>Как пользоваться</h3><ol class="steps"><li>Включите буфер — здесь или на панели в игре (${esc(toolKey()||'клавиша панели')}, затем 1).</li><li>Выделите сообщения с заявками в Discord, Telegram или таблице и нажмите Ctrl+C.</li><li>Сверху появится уведомление: сколько команд добавлено и что не прошло проверку.</li></ol>
  <p class="hint">Ники, время и обычный текст пропускаются. Пока идёт выдача, буфер не отслеживается — HunShade сам вставляет команды в чат. Копирование внутри HunShade тоже не считается.</p>
  <p class="hint" style="margin-bottom:0">За этот сеанс из буфера добавлено команд: <b>${capOf('clip')}</b></p></section>`;
  if($('#tclip'))$('#tclip').onchange=e=>BK.tools(e.target.checked?'clip:on':'clip:off')}
-function tSnip(){const t=TOOL_REG[1];
+function tSnip(){const t=TOOL_REG.find(x=>x.id==='snip');
  $('#ibody').innerHTML=toolHead(t,`<button class="btn pri" id="tsnip" ${NATIVE?'':'disabled'}>Выделить область</button>`)+
  `<section class="card"><h3>Как пользоваться</h3><ol class="steps"><li>Нажмите «Выделить область» или ${esc(toolKey()||'клавишу панели')} в игре, затем 2.</li><li>Экран замрёт — зажмите левую кнопку мыши и обведите текст с заявками.</li><li>HunShade распознает текст и добавит команды. Отмена — Esc или правая кнопка.</li></ol>
  <p class="hint">Для игры нужен режим «Оконный без рамки»: в полноэкранном режиме Windows не даёт показать выделение поверх игры. Чем крупнее текст на экране, тем точнее распознавание.</p>
@@ -1310,7 +1421,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.6.0';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
