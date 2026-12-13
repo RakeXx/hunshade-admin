@@ -92,6 +92,11 @@ nav.tnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav.tnav::-we
 .pop .st{display:flex;gap:9px;align-items:center;padding:11px 12px;border-radius:12px;border:1px solid var(--ln);font-size:12.5px;color:var(--mu)}
 main{max-width:1240px;margin:0 auto;padding:32px 32px 64px}
 .vin{animation:vin .2s ease-out}@keyframes vin{from{opacity:0;transform:translateY(5px)}}
+.vin .card,.vin .req,.vin .stat,.vin .an{animation:cardin .38s cubic-bezier(.2,.7,.2,1) both}.vin .card:nth-of-type(2){animation-delay:.05s}.vin .card:nth-of-type(3){animation-delay:.1s}@keyframes cardin{from{opacity:0;transform:translateY(8px)}}
+.btn{transition:background .15s,border-color .15s,transform .12s,box-shadow .2s}.btn.pri:hover{box-shadow:0 6px 20px rgba(95,227,192,.2)}
+tr{transition:background .15s}.kit:hover,.req:hover{transform:translateY(-1px)}.kit,.req{transition:transform .2s,border-color .2s}
+.days i{transform-origin:bottom;animation:grow .5s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scaleY(0)}}
+.hb i{transform-origin:left;animation:growx .5s cubic-bezier(.2,.7,.2,1) both}@keyframes growx{from{transform:scaleX(0)}}
 .hd{display:flex;align-items:flex-end;gap:10px 12px;flex-wrap:wrap;margin-bottom:22px}
 .hd>div:first-child{flex:1 1 380px}.hd h1{font-size:28px;font-weight:800;line-height:1.15}.hd p{color:var(--mu);margin-top:4px;max-width:70ch}
 .card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:22px;backdrop-filter:blur(12px)}
@@ -107,6 +112,7 @@ tr.new td{animation:flash 2.4s ease-out}@keyframes flash{from{background:rgba(95
 tr.void td{opacity:.45}tr.void td.c{text-decoration:line-through}
 td.c{font:12.5px var(--mono);overflow-wrap:anywhere}td.c small{display:block;font:12px Manrope,sans-serif;color:var(--mu);text-decoration:none;margin-top:2px}
 td.n{white-space:nowrap;color:var(--mu)}
+.cin{padding:6px 9px;font-size:13.5px;border-color:transparent;background:transparent}.cin:hover{border-color:var(--ln)}.cin:focus{background:rgba(9,11,16,.6)}
 .empty{color:var(--mu);text-align:center;padding:36px 10px}
 .mini{width:112px;padding:6px 9px;font-size:13px;border-radius:9px}
 .acts{display:flex;flex-wrap:nowrap;gap:2px;justify-content:flex-end}
@@ -212,6 +218,7 @@ td.n{white-space:nowrap;color:var(--mu)}
   <button class="nb" data-v="stat">Статистика</button>
   <button class="nb" data-v="kits">Наборы</button>
   <button class="nb own" data-v="ann">Объявления</button>
+  <button class="nb own" data-v="cat">Справочник</button>
  </nav>
  <span class="sp"></span>
  <button class="onl" id="onl" title="Админы в сети"><span class="dot" id="onld"></span><span id="onlt">—</span></button>
@@ -253,8 +260,8 @@ const ONLINE_MS=150e3; // приложение отмечается раз в м
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const low=s=>String(s??'').toLowerCase().replace(/ё/g,'е');
-const NAMES={ivent_gold_case:'Золотой ивент-кейс',silver_case:'Серебряный кейс',bronze_case:'Бронзовый кейс',SmallHealth:'Малая аптечка',MediumHealth:'Средняя аптечка',HighHealth:'Большая аптечка',SmallArmor:'Лёгкая броня',MediumArmor:'Средняя броня',HighArmor:'Тяжёлая броня',Defibrillator:'Дефибриллятор',weapon_pistol:'Пистолет',weapon_combatpistol:'Боевой пистолет',weapon_heavypistol:'Тяжёлый пистолет',weapon_assaultrifle:'Автомат',weapon_carbinerifle:'Карабин',weapon_smg:'SMG',weapon_pumpshotgun:'Помповый дробовик',materials:'Материалы',police:'Полиция',army:'Армия',fsbu:'ФСБ',medics:'Медики',government:'Правительство',rusmafia:'Русская мафия',bikers:'Байкеры'};
-const NM=id=>NAMES[id]||id;
+const NAMES_OLD={ivent_gold_case:'Золотой ивент-кейс',silver_case:'Серебряный кейс',bronze_case:'Бронзовый кейс',SmallHealth:'Малая аптечка',MediumHealth:'Средняя аптечка',HighHealth:'Большая аптечка',SmallArmor:'Лёгкая броня',MediumArmor:'Средняя броня',HighArmor:'Тяжёлая броня',Defibrillator:'Дефибриллятор',weapon_pistol:'Пистолет',weapon_combatpistol:'Боевой пистолет',weapon_heavypistol:'Тяжёлый пистолет',weapon_assaultrifle:'Автомат',weapon_carbinerifle:'Карабин',weapon_smg:'SMG',weapon_pumpshotgun:'Помповый дробовик',materials:'Материалы',police:'Полиция',army:'Армия',fsbu:'ФСБ',medics:'Медики',government:'Правительство',rusmafia:'Русская мафия',bikers:'Байкеры'};
+
 const KIND=c=>{const w=(String(c).match(/^\/(\S+)/)||[])[1]||'';return w==='gcase'?'Кейс':w==='addcredits'?'Донат':w==='giveitem'?'Предмет':w.startsWith('f_')?'Фракция':w==='changename'?'Ник':w==='wizardreset'?'Пол':/^un/.test(w)?'Амнистия':'Команда'};
 const KINDS=['Кейс','Донат','Предмет','Фракция','Ник','Пол','Амнистия','Команда'];
 function human(c){const a=String(c).trim().split(/\s+/),w=a[0];
@@ -282,6 +289,15 @@ function errText(e){const m=String(e&&(e.message||e.msg||e.error_description)||e
  if(/rate limit/i.test(m))return'Слишком много попыток, подождите минуту';
  if(/ends_at|check constraint "announcements/i.test(m))return'Окончание должно быть позже начала';
  return m||'Неизвестная ошибка'}
+
+/* ======== Встроенный справочник приложения (копия из HunShade) ======== */
+const APP_NAMES={ivent_gold_case:'Золотой ивент-кейс',silver_case:'Серебряный кейс',bronze_case:'Бронзовый кейс',
+Defibrillator:'Дефибриллятор',materials:'Материалы',ingredients:'Ингредиенты',reagents:'Реагенты',SmallHealth:'Малая аптечка',MediumHealth:'Средняя аптечка',HighHealth:'Большая аптечка',SmallArmor:'Лёгкая броня',MediumArmor:'Средняя броня',HighArmor:'Тяжёлая броня',Cannabis:'Каннабис',Blueice:'Blue Ice',Braincrush:'Braincrush',Milpainkillers:'Армейские обезболивающие',SpecGear:'Спецснаряжение',
+weapon_knuckle:'Кастет',weapon_hammer:'Молоток',weapon_wrench:'Гаечный ключ',weapon_crowbar:'Монтировка',weapon_poolcue:'Бильярдный кий',weapon_knife:'Нож',weapon_dagger:'Кинжал',weapon_bat:'Бита',weapon_switchblade:'Выкидной нож',weapon_machete:'Мачете',weapon_stungun:'Электрошокер',weapon_pistol:'Пистолет',weapon_heavypistol:'Тяжёлый пистолет',weapon_flaregun:'Ракетница',weapon_compactrifle:'Компактная винтовка',weapon_revolver:'Револьвер',weapon_revolver_mk2:'Револьвер Mk II',weapon_appistol:'Бронебойный пистолет',weapon_combatpistol:'Боевой пистолет',weapon_snspistol:'Карманный пистолет',weapon_microsmg:'Микро-SMG',weapon_minismg:'Мини-SMG',weapon_smg:'SMG',weapon_smg_mk2:'SMG Mk II',weapon_machinepistol:'Пистолет-пулемёт',weapon_assaultsmg:'Штурмовой SMG',weapon_combatpdw:'Боевой PDW',weapon_gusenberg:'Томпсон',weapon_pumpshotgun:'Помповый дробовик',weapon_pumpshotgun_mk2:'Помповый дробовик Mk II',weapon_bullpupshotgun:'Дробовик-буллпап',weapon_sawnoffshotgun:'Обрез',weapon_dbshotgun:'Двуствольный обрез',weapon_heavyshotgun:'Тяжёлый дробовик',weapon_combatshotgun:'Боевой дробовик',weapon_musket:'Мушкет',weapon_assaultshotgun:'Штурмовой дробовик',weapon_autoshotgun:'Автоматический дробовик',weapon_assaultrifle:'Автомат',weapon_assaultrifle_mk2:'Автомат Mk II',weapon_militaryrifle:'Армейская винтовка',weapon_heavyrifle:'Тяжёлая винтовка',weapon_carbinerifle:'Карабин',weapon_carbinerifle_mk2:'Карабин Mk II',weapon_bullpuprifle:'Винтовка-буллпап',weapon_specialcarbine:'Особый карабин',weapon_advancedrifle:'Улучшенная винтовка',weapon_tacticalrifle:'Тактическая винтовка',weapon_mg:'Пулемёт',weapon_combatmg:'Боевой пулемёт',weapon_heavysniper:'Тяжёлая снайперская винтовка',weapon_marksmanrifle:'Марксманская винтовка',weapon_flashlight:'Фонарик',weapon_nightstick:'Дубинка',weapon_stickybomb:'Липкая бомба',gadget_parachute:'Парашют',
+fsbu:'ФСБ',police:'Полиция',army:'Армия',regular_army:'Регулярная армия',fso:'ФСО',proc:'Прокуратура',sledcom:'Следственный комитет',medics:'Медики',medics2:'Медики (2)',news:'СМИ',government:'Правительство',fsin:'ФСИН',dps:'ДПС',belozerski:'Белозерские',rusmafia:'Русская мафия',bikers:'Байкеры',soutsyndicate:'Южный синдикат'};
+const APP_BUILT={cases:['ivent_gold_case','silver_case','bronze_case'],fracs:['fsbu','police','army','regular_army','fso','proc','sledcom','medics','medics2','news','government','fsin','dps','belozerski','rusmafia','bikers','soutsyndicate'],
+ items:Object.keys(APP_NAMES).filter(k=>/^[A-Z]|^(materials|ingredients|reagents|weapon_|gadget_)/.test(k))};
+let CAT=[];const NM=id=>{const r=CAT.find(x=>x.code===id&&x.name);return r?r.name:APP_NAMES[id]||NAMES_OLD[id]||id};
 
 /* ======== Слой данных: Supabase или демо ======== */
 const DEMO=location.hash==='#demo';
@@ -317,7 +333,10 @@ function realApi(){const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_K
   async anns(){return ok(await sb.from('announcements').select('*').order('starts_at',{ascending:false}).limit(300))},
   async saveAnn(a){const{id,...p}=a;if(id){const d=ok(await sb.from('announcements').update(p).eq('id',id).select());if(!d.length)throw new Error('Нет прав');return d[0]}return ok(await sb.from('announcements').insert(p).select().single())},
   async delAnn(id){ok(await sb.from('announcements').delete().eq('id',id))},
-  subscribe(cb,st){const ch=sb.channel('hs-admin');['issues','profiles','announcements','admin_log'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},p=>cb(t,p)));ch.subscribe(s=>st(s==='SUBSCRIBED'?'ok':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'er':'wa'))}}}
+  async catalog(){return ok(await sb.from('catalog').select('*').order('code'))},
+  async saveCat(r){return ok(await sb.from('catalog').upsert({kind:r.kind,code:r.code,name:r.name||null,aliases:r.aliases||null,hidden:!!r.hidden},{onConflict:'kind,code'}).select().single())},
+  async delCat(kind,code){ok(await sb.from('catalog').delete().eq('kind',kind).eq('code',code))},
+  subscribe(cb,st){const ch=sb.channel('hs-admin');['issues','profiles','announcements','admin_log','catalog'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},p=>cb(t,p)));ch.subscribe(s=>st(s==='SUBSCRIBED'?'ok':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'er':'wa'))}}}
 
 function demoApi(){const now=Date.now(),h=3600e3,uid=()=>Math.random().toString(36).slice(2,12),iso=t=>new Date(t).toISOString();
  const servers=[{id:1,name:'Кутузовский'},{id:2,name:'Сапфир'}];
@@ -335,6 +354,7 @@ function demoApi(){const now=Date.now(),h=3600e3,uid=()=>Math.random().toString(
  let aid=4;const anns=[{id:3,text:'В субботу ивент: выдаём золотые кейсы по списку из Discord.',level:'warn',server_id:null,starts_at:iso(now-3*h),ends_at:iso(now+2*24*h),active:true,created_by:'u1',created_at:iso(now-3*h)},
   {id:2,text:'Плановые работы на сервере Сапфир в 04:00, выдачу не проводить.',level:'important',server_id:2,starts_at:iso(now+20*h),ends_at:iso(now+22*h),active:true,created_by:'u1',created_at:iso(now-h)},
   {id:1,text:'Обновите HunShade до 1.1.0.',level:'info',server_id:null,starts_at:iso(now-6*24*h),ends_at:iso(now-2*24*h),active:true,created_by:'u1',created_at:iso(now-6*24*h)}];
+ const cat=[{id:1,kind:'items',code:'weapon_combatmg',name:'Боевой пулемёт',aliases:'пулемёт, мг',hidden:false},{id:2,kind:'items',code:'HighArmor',name:'Тяжёлый бронежилет',aliases:'броник',hidden:false},{id:3,kind:'fracs',code:'fso',name:null,aliases:null,hidden:true}];
  let lid=20;const L=(t,actor,target,action,details)=>({id:lid--,created_at:iso(now-t),actor,target,target_nick:(profiles.find(p=>p.id===target)||{}).nick||null,action,details});
  const log=[L(.5*h,'u1','u3','limit',{from:null,to:20000}),L(3*h,'u1',null,'announcements_insert',{text:'В субботу ивент: выдаём золотые кейсы по списку из Discord.'}),L(5*h,'u1','u3','void',{issue:10,cmd:'/gcase 61200 silver_case 1 Ивент',note:'Дубль'}),L(26*h,'u1','u5','status',{from:'approved',to:'blocked'}),L(28*h,'u1','u4','password',null),L(2*24*h,'u1',null,'kits_update',{name:'Компенсация за рейд'}),L(4*24*h,'u1',null,'app_config_update',{latest:'1.1.0',min:'1.0.4'}),L(6*24*h,'u1','u2','role',{from:'admin',to:'senior'}),L(7*24*h,'u1','u3','status',{from:'pending',to:'approved'})];
  let logged=true;const me=()=>profiles[0],sl=t=>new Promise(r=>setTimeout(r,t));let subCb=null;
@@ -363,6 +383,9 @@ function demoApi(){const now=Date.now(),h=3600e3,uid=()=>Math.random().toString(
   async saveAnn(a){if(a.ends_at&&a.starts_at&&a.ends_at<=a.starts_at)throw new Error('ends_at');if(a.id){const x=anns.find(y=>y.id===a.id);Object.assign(x,a);act(null,'announcements_update',{text:x.text.slice(0,120),active:x.active});return x}
    const n={level:'info',server_id:null,starts_at:iso(Date.now()),ends_at:null,active:true,...a,id:aid++,created_by:'u1',created_at:iso(Date.now())};anns.unshift(n);act(null,'announcements_insert',{text:n.text.slice(0,120)});return n},
   async delAnn(id){const x=anns.find(a=>a.id===id);anns.splice(anns.indexOf(x),1);act(null,'announcements_delete',{text:x.text.slice(0,120)})},
+  async catalog(){return cat.map(r=>({...r}))},
+  async saveCat(r){let x=cat.find(c=>c.kind===r.kind&&c.code===r.code);const ins=!x;if(!x){x={id:cat.length+1,kind:r.kind,code:r.code};cat.push(x)}Object.assign(x,{name:r.name||null,aliases:r.aliases||null,hidden:!!r.hidden,updated_at:iso(Date.now())});act(null,'catalog_'+(ins?'insert':'update'),{kind:r.kind,code:r.code,name:r.name||null,hidden:!!r.hidden});return x},
+  async delCat(kind,code){const i=cat.findIndex(c=>c.kind===kind&&c.code===code);if(i>-1){act(null,'catalog_delete',{kind,code,name:cat[i].name});cat.splice(i,1)}},
   subscribe(cb,st){subCb=cb;setTimeout(()=>st('ok'),400)}}}
 let api,LOADERR='';
 if(DEMO)api=demoApi();else if(!window.supabase){LOADERR='Не удалось загрузить модуль Supabase. Проверьте интернет и обновите страницу.';api={session:async()=>null,servers:async()=>[],me:async()=>null,signOut:async()=>{}}}else api=realApi();
@@ -437,8 +460,8 @@ async function enter(){let me;try{me=await api.me()}catch(e){amsg(errText(e));re
  await refresh();go(isOwner()&&S.profiles.some(p=>p.status==='pending')?'req':'log');
  api.subscribe(onLive,s=>{$('#ldot').className=$('#ldot2').className='dot '+s;$('#ltxt').textContent=s==='ok'?'Живое обновление включено':s==='er'?'Нет живого обновления — данные обновятся при переходе':'Подключение…'});
  setInterval(()=>{onlineBar();if(view==='adm')paintOnline()},30e3)}
-async function refresh(){const[srv,pr,kits,cfg,an]=await Promise.all([run(()=>api.servers()),run(()=>api.profiles()),run(()=>api.kits()),isOwner()?run(()=>api.config()):null,isOwner()?api.anns().catch(()=>null):null]);
- S.servers=srv||S.servers;S.profiles=pr||S.profiles;S.kits=kits||S.kits;S.cfg=cfg||S.cfg;S.anns=an||S.anns;badge();onlineBar()}
+async function refresh(){const[srv,pr,kits,cfg,an,ct]=await Promise.all([run(()=>api.servers()),run(()=>api.profiles()),run(()=>api.kits()),isOwner()?run(()=>api.config()):null,isOwner()?api.anns().catch(()=>null):null,api.catalog?api.catalog().catch(()=>null):null]);
+ S.servers=srv||S.servers;S.profiles=pr||S.profiles;S.kits=kits||S.kits;S.cfg=cfg||S.cfg;S.anns=an||S.anns;CAT=ct||CAT;badge();onlineBar()}
 function badge(){$('#nreq').textContent=S.profiles.filter(p=>p.status==='pending').length||''}
 const team=()=>S.profiles.filter(p=>p.status==='approved'&&(isOwner()||p.server_id===ME.server_id));
 function onlineBar(){const on=team().filter(online),busy=on.filter(p=>p.busy);
@@ -457,12 +480,13 @@ function onLive(table,p){
   badge();onlineBar();clearTimeout(tProf);tProf=setTimeout(()=>{if(view==='req')render();if(view==='adm'&&!document.activeElement.closest('#at'))render()},400)}
  if(table==='issues'&&p.eventType==='INSERT'){newIds.add(p.new.id);if(view==='log')loadLog()}
  if(table==='announcements'&&isOwner()){api.anns().then(r=>{S.anns=r;if(view==='ann'&&!document.activeElement.closest('#annForm'))render()}).catch(()=>{})}
- if(table==='admin_log'&&view==='sys'&&sysTab==='act')loadAct()}
+ if(table==='admin_log'&&view==='sys'&&sysTab==='act')loadAct()
+ if(table==='catalog')api.catalog().then(r=>{CAT=r;if(view==='cat'&&!document.activeElement.closest('#ctab'))drawCat()}).catch(()=>{})}
 
 /* ======== Навигация ======== */
 $$('.nb').forEach(b=>b.onclick=()=>go(b.dataset.v));
 function go(v){if(v!=='adm')af.on=false;view=v;$$('.nb').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();window.scrollTo(0,0)}
-function render(){$('#view').classList.remove('vin');void $('#view').offsetWidth;$('#view').classList.add('vin');({req:vReq,adm:vAdm,log:vLog,stat:vStat,kits:vKits,ann:vAnn,sys:vSys})[view]()}
+function render(){$('#view').classList.remove('vin');void $('#view').offsetWidth;$('#view').classList.add('vin');({req:vReq,adm:vAdm,log:vLog,stat:vStat,kits:vKits,ann:vAnn,cat:vCat,sys:vSys})[view]()}
 const srvOpts=(sel,all='Все серверы')=>`<option value="">${all}</option>`+S.servers.map(s=>`<option value="${s.id}" ${+sel===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
 
 /* ======== Заявки ======== */
@@ -653,6 +677,46 @@ function annCard(a){const[st,sl]=annState(a),n=Date.now();
  return`<div class="an ${st==='off'||st==='end'?'off':''}"><div class="meta"><span class="bd ${st}">${sl}</span><span class="bd ${a.level}">${LEVEL[a.level]||a.level}</span><span>${a.server_id?esc(srvName(a.server_id)):'Все серверы'}</span><span>${st==='plan'?'с '+fmtT(a.starts_at):'с '+fmtT(a.starts_at)}${a.ends_at?' до '+fmtT(a.ends_at):', без срока'}</span></div>
  <p>${esc(a.text)}</p><div class="row" style="gap:4px">${st==='live'||st==='plan'?`<button class="btn sm gh" data-aed="${a.id}">Изменить</button><button class="btn sm gh" data-aend="${a.id}">${st==='plan'?'Отменить':'Остановить'}</button>`:`<button class="btn sm gh" data-acp="${a.id}">Опубликовать снова</button>`}${st!=='end'?`<button class="btn sm gh" data-aon="${a.id}">${a.active?'Выключить':'Включить'}</button>`:''}<span class="sp"></span><button class="btn sm gh" data-adel="${a.id}">Удалить</button></div></div>`}
 
+/* ======== Справочник ======== */
+let cf={kind:'items',q:'',show:''};
+const KINDN={items:'Предметы',cases:'Кейсы',fracs:'Фракции'};
+function catRows(){const k=cf.kind,base=APP_BUILT[k]||[],ov=Object.fromEntries(CAT.filter(r=>r.kind===k).map(r=>[r.code,r]));
+ return[...new Set([...base,...Object.keys(ov)])].map(code=>{const r=ov[code],b=base.includes(code);
+  return{code,builtin:b,row:r,name:r&&r.name||APP_NAMES[code]||'',baseName:APP_NAMES[code]||'',aliases:r&&r.aliases||'',hidden:!!(r&&r.hidden),state:!b?'added':r&&r.hidden?'hidden':r?'changed':'base'}})}
+function vCat(){
+ $('#view').innerHTML=`<div class="hd"><div><h1>Справочник</h1><p>Общие названия предметов, кейсов и фракций для всех админов. Изменения сразу появляются в HunShade. Встроенные записи можно переименовать, дополнить синонимами для распознавания заявок или скрыть.</p></div></div>
+ <section class="card"><h3>Добавить запись</h3><div class="flt" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.5fr) auto;margin:0">
+  <input id="cnc" placeholder="ID: GoldBar" spellcheck="false" aria-label="ID"><input id="cnn" placeholder="Название: Золотой слиток" aria-label="Название"><input id="cna" placeholder="Синонимы через запятую: слиток, золото" aria-label="Синонимы"><button class="btn pri" id="cadd">Добавить</button></div>
+  <p class="hint">Добавляется в раздел «${KINDN[cf.kind]}». ID — как в игре: латиница, цифры и «_».</p></section>
+ <section class="card"><div class="row" style="margin-bottom:14px"><div class="pills">${Object.entries(KINDN).map(([k,l])=>`<button class="pill ${cf.kind===k?'on':''}" data-ck="${k}">${l}</button>`).join('')}</div><span class="sp"></span>
+  <select id="cshow" style="width:auto" aria-label="Показать"><option value="">Все записи</option><option value="changed" ${cf.show==='changed'?'selected':''}>Изменённые</option><option value="added" ${cf.show==='added'?'selected':''}>Добавленные</option><option value="hidden" ${cf.show==='hidden'?'selected':''}>Скрытые</option></select>
+  <input type="search" id="cq" placeholder="Поиск по названию, ID, синонимам" value="${esc(cf.q)}" style="width:280px"></div>
+  <div class="scroll"><table><thead><tr><th style="width:28%">Название</th><th>ID</th><th style="width:30%">Синонимы</th><th>Состояние</th><th></th></tr></thead><tbody id="ctab"></tbody></table></div><p class="hint" id="cmore"></p></section>`;
+ $$('[data-ck]').forEach(b=>b.onclick=()=>{cf.kind=b.dataset.ck;vCat()});
+ $('#cq').oninput=e=>{cf.q=e.target.value;drawCat()};$('#cshow').onchange=e=>{cf.show=e.target.value;drawCat()};
+ $('#cadd').onclick=async()=>{const code=$('#cnc').value.trim(),name=$('#cnn').value.trim(),al=$('#cna').value.trim();
+  if(!/^[A-Za-z][A-Za-z0-9_]{1,40}$/.test(code))return toast('ID — латиница, цифры и «_», от 2 символов','er');if(!name)return toast('Укажите название','er');
+  if(catRows().some(r=>r.code.toLowerCase()===code.toLowerCase()))return toast('Такой ID уже есть — найдите его в списке и измените','er');
+  if(await run(()=>api.saveCat({kind:cf.kind,code,name,aliases:al}),'Добавлено в справочник')){CAT=await api.catalog();$('#cnc').value=$('#cnn').value=$('#cna').value='';drawCat()}};
+ drawCat()}
+function drawCat(){if(!$('#ctab'))return;const q=low(cf.q.trim());
+ const L=catRows().filter(r=>(!cf.show||r.state===cf.show)&&(!q||low(r.code+' '+r.name+' '+r.aliases).includes(q))).sort((a,b)=>(a.state==='base')-(b.state==='base')||a.name.localeCompare(b.name,'ru'));
+ const ST={base:['','Встроенная'],changed:['info','Изменена'],added:['live','Добавлена'],hidden:['err','Скрыта']};
+ $('#ctab').innerHTML=L.slice(0,150).map(r=>`<tr class="${r.hidden?'void':''}"><td><input class="cin" data-cn="${esc(r.code)}" value="${esc(r.name)}" placeholder="${esc(r.baseName||'Название')}" aria-label="Название ${esc(r.code)}"></td>
+  <td class="c" style="font-size:12.5px">${esc(r.code)}</td><td><input class="cin" data-ca="${esc(r.code)}" value="${esc(r.aliases)}" placeholder="слова через запятую" aria-label="Синонимы ${esc(r.code)}"></td>
+  <td><span class="bd ${ST[r.state][0]}">${ST[r.state][1]}</span></td>
+  <td><div class="acts">${r.builtin?`${r.state==='changed'||r.state==='hidden'?`<button class="btn sm gh" data-creset="${esc(r.code)}" title="Вернуть встроенное название">Сбросить</button>`:''}<button class="btn sm gh" data-chide="${esc(r.code)}">${r.hidden?'Показать':'Скрыть'}</button>`:`<button class="btn sm gh" data-cdel="${esc(r.code)}">Удалить</button>`}</div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Ничего не нашлось</td></tr>';
+ $('#cmore').textContent=L.length>150?`Показаны первые 150 из ${L.length} — уточните поиск`:`Записей: ${L.length}`;
+ const rowOf=code=>catRows().find(r=>r.code===code);
+ const save=async(code,patch,msg)=>{const r=rowOf(code);const rec={kind:cf.kind,code,name:r.row?r.row.name:null,aliases:r.row?r.row.aliases:null,hidden:r.hidden,...patch};
+  if(r.builtin&&!rec.hidden&&(!rec.name||rec.name===r.baseName)&&!rec.aliases){if(r.row&&await run(()=>api.delCat(cf.kind,code),msg)!==undefined){CAT=await api.catalog();drawCat()}return}
+  if(await run(()=>api.saveCat(rec),msg)){CAT=await api.catalog();drawCat()}};
+ $$('[data-cn]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),r=rowOf(i.dataset.cn);if(!v&&!r.builtin){i.value=r.name;return toast('У добавленной записи должно быть название','er')}save(i.dataset.cn,{name:v&&v!==r.baseName?v:null},'Название сохранено')});
+ $$('[data-ca]').forEach(i=>i.onchange=()=>save(i.dataset.ca,{aliases:i.value.split(',').map(x=>x.trim()).filter(Boolean).join(', ')||null},'Синонимы сохранены'));
+ $$('[data-chide]').forEach(b=>b.onclick=()=>{const r=rowOf(b.dataset.chide);save(r.code,{hidden:!r.hidden},r.hidden?'Запись снова видна':'Запись скрыта у всех админов')});
+ $$('[data-creset]').forEach(b=>b.onclick=async()=>{if(await run(()=>api.delCat(cf.kind,b.dataset.creset),'Возвращено встроенное')!==undefined){CAT=await api.catalog();drawCat()}});
+ $$('[data-cdel]').forEach(b=>b.onclick=async()=>{const r=rowOf(b.dataset.cdel);if(!(await ask(`Удалить «${r.name||r.code}»?`,'Запись пропадёт из справочника у всех админов. Команды с этим ID по-прежнему можно выдавать.','Удалить')))return;if(await run(()=>api.delCat(cf.kind,r.code),'Удалено')!==undefined){CAT=await api.catalog();drawCat()}})}
+
 /* ======== Управление: приложение, серверы, журнал действий ======== */
 function vSys(){
  $('#view').innerHTML=`<div class="hd"><div><h1>Управление</h1><p>Версии приложения, серверы и журнал всех действий в панели.</p></div></div>
@@ -675,7 +739,7 @@ function sSrv(){
  <div class="row" style="margin-top:14px"><input id="sn" placeholder="Название нового сервера" style="flex:1 1 220px" aria-label="Название нового сервера"><button class="btn pri" id="sadd">Добавить</button></div></section>`;
  $('#sadd').onclick=async()=>{const n=$('#sn').value.trim();if(!n)return;if(await run(()=>api.addServer(n),'Сервер добавлен')!==undefined){await refresh();sSrv()}};
  $$('[data-ren]').forEach(b=>b.onclick=async()=>{const s=S.servers.find(x=>x.id===+b.dataset.ren);const n=await ask('Переименовать сервер','','Сохранить',{label:'Название',value:s.name});if(!n||!n.trim())return;if(await run(()=>api.renameServer(s.id,n.trim()),'Переименован')!==undefined){await refresh();sSrv()}})}
-const ACTG={access:['Доступ',['status','delete','password','logout']],team:['Роли и лимиты',['role','server_move','limit','note']],issues:['Выдачи',['void','unvoid']],kits:['Наборы',['kits_insert','kits_update','kits_delete']],ann:['Объявления',['announcements_insert','announcements_update','announcements_delete']],cfg:['Настройки и серверы',['app_config_update','servers_insert','servers_update','servers_delete']]};
+const ACTG={access:['Доступ',['status','delete','password','logout']],team:['Роли и лимиты',['role','server_move','limit','note']],issues:['Выдачи',['void','unvoid']],kits:['Наборы',['kits_insert','kits_update','kits_delete']],ann:['Объявления',['announcements_insert','announcements_update','announcements_delete']],cfg:['Настройки и серверы',['app_config_update','servers_insert','servers_update','servers_delete']],cat:['Справочник',['catalog_insert','catalog_update','catalog_delete']]};
 let xf={who:'',g:'',per:'30',q:''},ACT=[];
 function actText(a){const d=a.details||{},T=s=>esc(String(s??''));
  switch(a.action){
@@ -692,6 +756,7 @@ function actText(a){const d=a.details||{},T=s=>esc(String(s??''));
   case'kits_insert':return`Создан набор «${T(d.name)}»`;case'kits_update':return`Изменён набор «${T(d.name)}»`;case'kits_delete':return`Удалён набор «${T(d.name)}»`;
   case'announcements_insert':return`Опубликовано объявление: «${T(d.text)}»`;case'announcements_update':return`Изменено объявление: «${T(d.text)}»${d.active===false?' (выключено)':''}`;case'announcements_delete':return`Удалено объявление: «${T(d.text)}»`;
   case'app_config_update':return d.logout_all?'<b>Выход у всех админов</b>':`Версии: последняя ${T(d.latest)}, минимальная ${T(d.min)}`;
+  case'catalog_insert':case'catalog_update':return d.hidden?`Скрыт в справочнике: ${T(d.code)}`:`Справочник: ${T(d.code)} → «${T(d.name||NM(d.code))}»`;case'catalog_delete':return`Из справочника убрано: ${T(d.code)}`;
   case'servers_insert':return`Добавлен сервер «${T(d.name)}»`;case'servers_update':return`Сервер переименован в «${T(d.name)}»`;case'servers_delete':return`Удалён сервер «${T(d.name)}»`;
   default:return T(a.action)}}
 const actPlain=a=>{const t=document.createElement('div');t.innerHTML=actText(a);return t.textContent};
