@@ -207,7 +207,6 @@ html[data-spring=soft] #mini{--spring:cubic-bezier(.22,1,.36,1)}
 #isl{position:absolute;top:0;left:50%;width:var(--w);height:var(--h);transform:translateX(-50%);border-radius:0 0 var(--r) var(--r);background:#000;overflow:hidden;isolation:isolate;
  transition:width .55s var(--spring),height .55s var(--spring),border-radius .45s var(--ease)}
 #mini.born #isl{transition:none!important}
-html[data-isltone=theme] #isl,html[data-isltone=theme] #mini .wf{background:var(--bg)}
 /* жидкая волна снизу — пока играет музыка; двигается только маска, это дёшево */
 .isl-wave{position:absolute;left:var(--r);right:var(--r);bottom:3px;height:9px;opacity:0;transform:scaleY(.2);pointer-events:none;z-index:2;transition:opacity .3s,transform .45s var(--spring)}
 .isl-wave i{position:absolute;inset:0;background:var(--mc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 9'%3E%3Cpath d='M0 4.5C5 0 10 0 15 4.5S25 9 30 4.5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/30px 9px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 9'%3E%3Cpath d='M0 4.5C5 0 10 0 15 4.5S25 9 30 4.5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/30px 9px repeat-x;animation:iwav 1.1s linear infinite}
@@ -270,6 +269,14 @@ html.hol-cap .isl-snow{display:block;inset:0}
 @keyframes iflake9{to{transform:translate(14px,420px)}}
 html[data-motion=off] #mini *{animation:none!important;transition-duration:.01s!important}
 html[data-islfx=off] .isl-wave{display:none}
+/* настоящий аудиовизуализатор: пока приходит звук, имитация выключается */
+.isl-viz{position:absolute;left:var(--r);right:var(--r);bottom:2px;height:11px;width:calc(100% - 2*var(--r));opacity:0;pointer-events:none;z-index:2;transition:opacity .3s}
+#mini.viz .isl-wave{display:none}
+#mini.viz.playing.st-pill .isl-viz{opacity:1}
+html[data-islfx=off] .isl-viz{display:none}
+#mini.viz .iwave.eq i{animation:none;height:var(--vh,3px);transition:height .06s linear}
+.imviz{position:absolute;left:0;bottom:0;width:100%;height:40px;opacity:0;pointer-events:none;z-index:-1;transition:opacity .4s}
+#mini.viz .imviz{opacity:.55}
 @media (prefers-reduced-motion:reduce){#mini *{animation:none!important}}
 #snowx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 .hol-card{background-image:radial-gradient(400px 120px at 100% 0,rgba(124,200,255,.10),transparent 70%)}
@@ -352,6 +359,65 @@ html.isl-card #toast{display:none}
 .itx{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 .ittag{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.06);font-weight:800;font-size:12px;color:#cfd3db;flex:none}
 @media (prefers-reduced-motion:reduce){.pcov,.iwave i{animation:none}}
+/* ===== островок 3.0: в стиле оформления — цвета темы, акцент, скругления и мотив фона =====
+   Переменные задаёт applyLook(): --ib основа, --is поверхности, --is2 наведение, --is3 подложка вкладки,
+   --iln тонкая обводка, --ik множитель скруглений (Острые / Мягкие / Круглые). */
+:root{--ib:#000;--is:#111214;--is2:#18191d;--is3:#26272c;--iln:rgba(255,255,255,.05);--ik:1}
+#mini #isl{background:var(--ib)}
+#mini #lo .icard,#mini #lo .itile,#mini #lo .ilinks,#mini #lo .ivol,#mini #lo .isrch,#mini #lo .ihs .ib,#mini #lo .imed{background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%) var(--is);box-shadow:inset 0 0 0 1px var(--iln),inset 0 1px 0 rgba(255,255,255,.035)}
+#mini #lo .itile:hover{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,0) 55%) var(--is2)}
+#mini #lo .itile.on{background:color-mix(in srgb,var(--ac) 16%,var(--is))}
+#mini #lo .itabs{background:var(--is);box-shadow:inset 0 0 0 1px var(--iln);border-radius:calc(30px*var(--ik))}
+#mini #lo .itabs button{border-radius:calc(20px*var(--ik))}
+#mini #lo .itabs .tind{background:var(--is3);border-radius:calc(18px*var(--ik));box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ac) 70%,transparent)}
+#mini #lo .btn-chip{background:var(--is);box-shadow:inset 0 0 0 1px var(--iln);border-radius:calc(20px*var(--ik))}
+#mini #lo .btn-chip.on{background:color-mix(in srgb,var(--ac) 20%,var(--is))}
+#mini .icard,#mini .itile,#mini .imed,#mini .ilinks,#mini .icin{border-radius:calc(18px*var(--ik))}
+#mini .ivol,#mini .imc{border-radius:calc(16px*var(--ik))}
+#mini .isrch,#mini .ihs .ib,#mini .ihi{border-radius:calc(14px*var(--ik))}
+#mini .iht,#mini .tic2,#mini .ilk,#mini .iri,#mini .mqi,#mini .iql>div,#mini .mcmd,#mini .amalt{border-radius:calc(11px*var(--ik))}
+#mini .inote textarea,#mini .itx textarea{border-radius:calc(12px*var(--ik))}
+#mini #lp .ichip{background:var(--is)}
+#mini #lp .ichip.amn{background:color-mix(in srgb,var(--ac) 22%,var(--is));color:var(--ac2)}
+#mini #lp .ichip.tmr{background:color-mix(in srgb,#f4c065 18%,var(--is));color:#f4c065}
+#mini #lp .mlg{background:var(--ac);color:#0a0c10}
+#mini .pcov.ph{background:var(--is2)}
+#mini .pdots i{background:color-mix(in srgb,var(--is3) 55%,#8a909c)}
+#mini .ihi:hover{background:var(--is2)}
+#mini .iht{background:var(--is2)}
+#mini .icin{background:var(--is2);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 0 1px var(--iln)}
+#mini .ilk i{background:color-mix(in srgb,var(--ac) 22%,var(--is2))}
+#mini .ilk.add i{background:transparent;border-color:var(--is3)}
+#mini .mnum input,#mini .mpid{border-bottom-color:var(--is3)}#mini .mnum input:focus,#mini .mpid:focus{border-bottom-color:var(--ac)}
+#mini #lc .icb.pri,#mini .imp{background:var(--ac);color:#0a0c10}
+#mini #lc .icb.pri:hover{background:var(--ac2)}
+#mini .ivol input{background:linear-gradient(90deg,var(--ac) var(--p),rgba(255,255,255,.14) var(--p))}
+/* мотив фона приложения — тихо, внутри панели и карточек; только градиенты, без размытия */
+#mini #lo,#mini #lc{isolation:isolate}
+#mini #lo::before,#mini #lc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ideco,none)}
+#mini #lc::before{opacity:.8}
+html[data-bg=blobs],html[data-bg=media]{--ideco:radial-gradient(420px 260px at 92% -18%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%),radial-gradient(380px 260px at -6% 112%,rgba(64,120,255,.09),transparent 70%)}
+html[data-bg=aurora]{--ideco:radial-gradient(460px 200px at 28% -22%,color-mix(in srgb,var(--ac) 17%,transparent),transparent 70%),radial-gradient(420px 220px at 86% -14%,rgba(167,139,250,.13),transparent 70%),radial-gradient(360px 160px at 60% 118%,color-mix(in srgb,var(--ac) 7%,transparent),transparent 70%)}
+html[data-bg=grid]{--ideco:radial-gradient(420px 220px at 50% -20%,color-mix(in srgb,var(--ac) 11%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 50% 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 50% 0/28px 28px}
+html[data-bg=stars],html[data-bg=snow]{--ideco:radial-gradient(1.3px 1.3px at 8% 24%,rgba(255,255,255,.55),transparent),radial-gradient(1px 1px at 23% 72%,rgba(255,255,255,.4),transparent),radial-gradient(1.4px 1.4px at 41% 12%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 58% 58%,rgba(255,255,255,.35),transparent),radial-gradient(1.3px 1.3px at 74% 30%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 90% 80%,rgba(255,255,255,.4),transparent),radial-gradient(420px 220px at 85% -20%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 70%)}
+html[data-bg=grid] #mini #lo::before{-webkit-mask:linear-gradient(#000,transparent 85%);mask:linear-gradient(#000,transparent 85%)}
+/* превью островка в настройках «Оформление» */
+.isp{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.isp-scr{position:relative;height:150px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#6b7f95 0%,#3a4757 45%,#1b222b 100%);box-shadow:inset 0 0 0 1px var(--ln)}
+.isp-scr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(90deg,#26303b,#141a21 40%,#2a333e);clip-path:polygon(0 40%,18% 10%,35% 45%,55% 0,78% 38%,100% 15%,100% 100%,0 100%)}
+.isp-scr small{position:absolute;left:10px;bottom:8px;z-index:1;font-size:11px;color:rgba(255,255,255,.7)}
+.isp-pill{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 6px;border-radius:0 0 15px 15px;background:var(--ib);color:#f2f3f5;font:700 12px/1 Manrope,sans-serif;white-space:nowrap}
+.isp-lg{display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:var(--ac);color:#0a0c10;font-weight:800;font-size:10px}
+.isp-chip{padding:2px 6px;border-radius:10px;background:color-mix(in srgb,var(--ac) 22%,var(--is));color:var(--ac2);font-size:10.5px}
+.isp-eq{display:flex;gap:2px;align-items:center;height:12px}.isp-eq i{width:2px;border-radius:2px;background:var(--ac);height:5px}.isp-eq i:nth-child(2){height:11px}.isp-eq i:nth-child(3){height:7px}
+.isp-open{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1;width:82%;height:112px;padding:7px 9px 9px;border-radius:0 0 calc(18px*var(--ik)) calc(18px*var(--ik));background:var(--ib);display:grid;grid-template-rows:auto 1fr;gap:7px;overflow:hidden;isolation:isolate}
+.isp-open::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ideco,radial-gradient(260px 120px at 92% -20%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%))}
+.isp-tabs{display:flex;gap:3px;padding:3px;width:max-content;border-radius:calc(14px*var(--ik));background:var(--is);box-shadow:inset 0 0 0 1px var(--iln)}
+.isp-tabs i{width:16px;height:12px;border-radius:calc(8px*var(--ik));background:rgba(255,255,255,.08)}.isp-tabs i.on{width:34px;background:var(--is3);box-shadow:inset 0 -1.5px 0 var(--ac)}
+.isp-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:5px}
+.isp-grid i{border-radius:calc(9px*var(--ik));background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%) var(--is);box-shadow:inset 0 0 0 1px var(--iln)}
+.isp-grid i.big{grid-row:1/-1}.isp-grid i.ac{background:color-mix(in srgb,var(--ac) 18%,var(--is))}
+@media(max-width:900px){.isp{grid-template-columns:1fr}}
 html.mini #toast{left:50%;right:auto;bottom:auto;top:350px;transform:translateX(-50%);width:max-content;max-width:600px}html.mini:not(.isl-open) #toast{display:none}
 .updb{display:flex;align-items:center;gap:10px;margin:14px 40px 0;max-width:920px;padding:9px 10px 9px 14px;border-radius:13px;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);font-size:13.5px;animation:vin .3s ease-out}.updb svg{color:var(--ac)}.updb span{flex:1}
 @media(max-width:1180px){.updb{margin:14px 28px 0}}
@@ -837,7 +903,7 @@ const BUILT={cases:['ivent_gold_case','silver_case','bronze_case'],fracs:['fsbu'
 const ALIAS=[[/тяж\S*\s+(брон|армор)/,'HighArmor'],[/средн\S*\s+(брон|армор)/,'MediumArmor'],[/легк\S*\s+(брон|армор)/,'SmallArmor'],[/брон|армор|бронежилет/,'HighArmor'],[/больш\S*\s+(апт|хил)/,'HighHealth'],[/мал\S*\s+(апт|хил)/,'SmallHealth'],[/апт|хилк|медкит/,'MediumHealth'],[/дефиб/,'Defibrillator'],[/парашют/,'gadget_parachute'],[/(^|\s)ак(\s|$|-)|калаш/,'weapon_assaultrifle'],[/шокер|тайзер/,'weapon_stungun'],[/обезбол/,'Milpainkillers'],[/спецснар/,'SpecGear'],[/материал/,'materials']];
 
 /* ================= профили и хранилище ================= */
-const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motion:'full',zoom:100,density:'normal',radius:'soft',glass:72,islFx:true,islSpring:'bouncy',islTone:'black',hol:'auto',holSnow:true,holGarland:true,holCap:true};
+const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motion:'full',zoom:100,density:'normal',radius:'soft',glass:72,islFx:true,islSpring:'bouncy',islTone:'theme',hol:'auto',holSnow:true,holGarland:true,holCap:true};
 const DEF={chat:'t',send:'enter',panic:'esc',open:300,type:200,gap:900,start:3000,method:'paste',oneChat:false,direct:false,min:true,
  waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',guard:true,guardAct:'pause',limit:20000,confirmN:10,rate:20,
  verify:true,ocrPos:'tl',phrases:'не найден\nНеверный статик\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
@@ -858,7 +924,7 @@ try{DB=JSON.parse(localStorage.getItem('hunshade2')||'null')}catch(e){}
 if(!DB&&window.__hsState&&window.__hsState.profiles)DB=window.__hsState;
 if(!DB){DB={v:2,active:'',profiles:[]};let old=null;try{old=JSON.parse(localStorage.getItem('hunshade')||'null')}catch(e){}
  const p={id:uid(),name:'Основной',S:old?{...blank(),...old}:seed(blank())};DB.profiles.push(p);DB.active=p.id}
-const fix=S=>{const b=blank();if(S.cfg&&!S.cfg.islV2){S.cfg.islAuto=true;S.cfg.islV2=1}if(S.cfg&&Array.isArray(S.cfg.tools)&&!S.cfg.amnV){if(!S.cfg.tools.includes('amn'))S.cfg.tools.push('amn');S.cfg.amnV=1}if(S.cfg)S.cfg.look={...LOOK_DEF,...(S.cfg.look||{})};if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);return S};
+const fix=S=>{const b=blank();if(S.cfg&&!S.cfg.islV2){S.cfg.islAuto=true;S.cfg.islV2=1}if(S.cfg&&Array.isArray(S.cfg.tools)&&!S.cfg.amnV){if(!S.cfg.tools.includes('amn'))S.cfg.tools.push('amn');S.cfg.amnV=1}if(S.cfg)S.cfg.look={...LOOK_DEF,...(S.cfg.look||{})};if(S.cfg&&!S.cfg.islV3){S.cfg.look.islTone='theme';S.cfg.islV3=1}if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);return S};
 DB.profiles.forEach(p=>fix(p.S));
 let P=DB.profiles.find(p=>p.id===DB.active)||DB.profiles[0],S=P.S;
 const save=()=>{try{localStorage.setItem('hunshade2',JSON.stringify(DB))}catch(e){};BK.save&&BK.save(DB);BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk})};
@@ -1063,7 +1129,7 @@ async function start(items,opt={}){
  $('#ovr').classList.add('on');$('#rbox').className='box rn';$('#rpause').textContent='Пауза';$('#rdemo').classList.toggle('hide',!BK.mock);
  $('#rstop').textContent=`Остановить (${S.cfg.panic.toUpperCase()})`;$('#rring').style.setProperty('--p',0);$('#rbig').textContent='';
  $('#rcur').textContent=list[0];nx(0);cnt();BK.run(list,{...S.cfg},ev,{hotkey:!!opt.hotkey});
- if(BK.mock)$('#rfocus').textContent=BK.focus?'Свернуть «игру»':'Открыть «игру»';ig();setTimeout(islRun,300)}
+ if(BK.mock)$('#rfocus').textContent=BK.focus?'Свернуть «игру»':'Открыть «игру»';ig();islRun()}
 function nx(i){$('#rnx').innerHTML=RUN.list.slice(i+1,i+4).map(c=>`<li>→ ${esc(c)}</li>`).join('')+(RUN.list.length>i+4?`<li>и ещё ${RUN.list.length-i-4}</li>`:'')}
 function cnt(){$('#rok').textContent=RUN.ok;$('#rer').textContent=RUN.er;$('#rleft').textContent=RUN.list.length-RUN.ok-RUN.er}
 async function needAdmin(){if(MINI.on)BK.win('mini:expand');else BK.win&&BK.win('show');
@@ -1100,7 +1166,10 @@ const togglePause=()=>{if(!RUN)return;RUN.paused=!RUN.paused;BK.pause(RUN.paused
 $('#rpause').onclick=togglePause;
 $('#rfocus').onclick=()=>{BK.focus=!BK.focus;$('#rfocus').textContent=BK.focus?'Свернуть «игру»':'Открыть «игру»'};
 $('#rfail').onclick=()=>{BK.failNext=(S.cfg.phrases.split('\n')[0]||'Ошибка').trim();toast(`Следующая команда получит ответ «${BK.failNext}»`)};
-$('#qrun').onclick=()=>start(S.queue.map(q=>({c:q.c,qid:q.id})));
+// вся очередь. Из островка: сначала BK.win('island:pill') — приложение выполняет вызовы по порядку,
+// а карточку хода выдачи островок покажет сам, когда свернётся (событие island → pill при RUN)
+const startQueue=opt=>start(S.queue.map(q=>({c:q.c,qid:q.id})),opt);
+$('#qrun').onclick=()=>startQueue();
 
 /* ================= синхронизация журнала ================= */
 
@@ -1234,7 +1303,6 @@ addEventListener('hs-island',e=>{if('cur' in e.detail){document.documentElement.
  if(st==='pill'&&RUN){runKey='';cardShow(runCard());return}
  if(was==='off')islBirth();
  renderMini();miniClipCheck()});
-addEventListener('hs-mini',e=>{if(!e.detail.on&&MINI.on)dispatchEvent(new CustomEvent('hs-island',{detail:{st:'off'}}))});
 const clock=()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 const hhmm=t=>new Date(t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -1247,10 +1315,11 @@ const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'только что':s<36
 // Островок — чёрный «вырез» у верхнего края экрана. Размер задают переменные на #mini,
 // по ним же двигается жидкая волна снизу (пока играет музыка).
 function islEl(){let el=$('#isl');if(el)return el;const m=$('#mini');
- m.innerHTML=`<div id="isl"><div class="isl-wave" aria-hidden="true"><i class="wl"></i></div><div class="isl-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="isl-gar" aria-hidden="true"></div><div class="lay" id="lp"></div><div class="lay" id="lc"></div><div class="lay" id="lo"></div></div>`;
+ m.innerHTML=`<div id="isl"><div class="isl-wave" aria-hidden="true"><i class="wl"></i></div><canvas class="isl-viz" aria-hidden="true"></canvas><div class="isl-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="isl-gar" aria-hidden="true"></div><div class="lay" id="lp"></div><div class="lay" id="lc"></div><div class="lay" id="lo"></div></div>`;
  el=$('#isl');$('#lp').onclick=()=>BK.win('island:open');return el}
 // пока играет музыка, плашка чуть выше — внизу внутри неё бежит волна
-const SHAPES={pill:()=>[MINI.pw||240,MED.d&&MED.d.playing?46:36,MED.d&&MED.d.playing?23:18],open:()=>[780,420,32],card:()=>CARD?[CARD.w,CARD.h,Math.min(30,CARD.h/2)]:[MINI.pw||240,36,18]};
+const RK=()=>({sharp:.55,soft:1,round:1.2}[(S.cfg.look||{}).radius]||1);
+const SHAPES={pill:()=>[MINI.pw||240,MED.d&&MED.d.playing?46:36,MED.d&&MED.d.playing?23:18],open:()=>[780,420,Math.round(32*RK())],card:()=>CARD?[CARD.w,CARD.h,Math.round(Math.min(30*RK(),CARD.h/2))]:[MINI.pw||240,36,18]};
 let lastDims=null;
 function shapeVars(w,h,r){const m=$('#mini');m.style.setProperty('--w',w+'px');m.style.setProperty('--h',h+'px');m.style.setProperty('--r',r+'px')}
 // окно обрезается точно по островку — приложение ведёт обрезку по той же кривой и за то же время, что и страница
@@ -1279,7 +1348,8 @@ function drawOpen(){const w=$('#lo'),T=miniTabs(),t=T.find(x=>x.id===MINI.tab)||
 // подложка под активной вкладкой плавно переезжает
 function tabInd(anim){const n=$('#lo .itabs'),b=n&&n.querySelector('button.on'),i=n&&n.querySelector('.tind');if(!b||!i)return;
  if(!anim)i.style.transition='none';i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-4}px)`;if(!anim){void i.offsetWidth;i.style.transition=''}
- setTimeout(()=>{const bb=n.querySelector('button.on');if(bb){i.style.width=bb.offsetWidth+'px';i.style.transform=`translateX(${bb.offsetLeft-4}px)`}},470)}
+ // подпись активной вкладки раскрывается анимацией (max-width) — по её окончании подложка встаёт по итоговой ширине
+ if(!n.dataset.ti){n.dataset.ti=1;n.addEventListener('transitionend',e=>{if(e.propertyName==='max-width')tabInd(true)})}}
 function drawBody(){const T=miniTabs(),t=T.find(x=>x.id===MINI.tab)||T[0];const b=$('#mbody');if(!b)return;b.className='ibody';t.mini();b.classList.add('tin')}
 
 /* ---------- плашка ---------- */
@@ -1330,7 +1400,7 @@ function inCard(c){const box=$('#icin');if(!box)return;const el=document.createE
 /* ---------- события приложения ---------- */
 addEventListener('hs-kit',e=>{const d=e.detail;switch(d.k){
  case 'media':mediaIn(d.d);break;
- case 'clip':histAdd(d.text,d.app);break;
+ case 'clip':if(d.hist!==false)histAdd(d.text,d.app);miniClipCheck(d.text);break;
  case 'shot':if(d.fail){cardShow({title:'Скриншот не получился',sub:d.fail,icon:'x',tone:'er'});break}
   cardShow({img:d.thumb,title:'Скриншот готов',sub:`В буфере и в папке · ${d.w}×${d.h}`,sub2:'Вставьте его в Discord или на форум (Ctrl+V)',w:500,h:112,ttl:7000,
    acts:[...(d.path?[[ic('folder'),()=>BK.kit('folder:'+d.path),'','Показать в папке']]:[]),[ic('check'),null,'pri','Готово']]});snd('ok');break;
@@ -1340,25 +1410,53 @@ addEventListener('hs-kit',e=>{const d=e.detail;switch(d.k){
   cardShow({icon:'ocr',tone:'ok',title:'Текст скопирован',sub:d.text.split('\n')[0].slice(0,70),w:470,ttl:7000,
    acts:[['Команды в очередь',()=>addCaptured('snip',d.text),'','Найти в тексте команды HunShade и добавить в очередь'],[ic('check'),null,'pri','Готово']]});break;
  case 'alarm':alarmFire(d.id);break;
- case 'open':toast('Не найден файл: '+d.fail,'er');break}});
+ case 'open':toast('Не найден файл: '+d.fail,'er');break;
+ case 'siteicon':linkIconIn(d);break;
+ case 'viz':vizIn(d);break}});
 
 /* ---------- музыка и громкость ---------- */
 const appNm=a=>{a=String(a||'').split('!').pop().replace(/\.exe$/i,'');return({msedge:'Edge',chrome:'Chrome',firefox:'Firefox','308046B0AF4A39CB':'Firefox',Spotify:'Spotify',SpotifyAB:'Spotify'}[a]||a.split('.').pop()).slice(0,20)};
 function mediaIn(d){if(!d||d.err)return;
  if(d.none){MED.d=null;coverSet(null)}else{if('cover' in d){if(!d.cover)coverSet(null);else coverPrep(d.cover).then(c=>{coverSet(c);if(MINI.on){drawPill();drawMed(true)}})}MED.d=d;MED.at=Date.now()}
- if(!MINI.on)return;const m=$('#mini');m.classList.toggle('music',!!MED.d);m.classList.toggle('playing',!!(MED.d&&MED.d.playing));
+ vizSync();if(!MINI.on)return;const m=$('#mini');m.classList.toggle('music',!!MED.d);m.classList.toggle('playing',!!(MED.d&&MED.d.playing));
  if(MINI.st==='pill')drawPill();else if(MINI.st==='open'&&MINI.tab==='home'){if(!!$('#imed')!==!!MED.d)drawBody();else drawMed()}}
 function coverSet(c){if(MED.cover)URL.revokeObjectURL(MED.cover);MED.cover=c?c.url:'';MED.blur=c?c.blur:'';const m=$('#mini');
  m.style.setProperty('--mc',c?c.color:'var(--ac)');m.style.setProperty('--covb',c?`url("${c.blur}")`:'none')}
 const medPos=()=>{const m=MED.d;if(!m)return 0;return Math.min(m.end||0,m.pos+(m.playing?Date.now()-MED.at:0))};
 function drawMed(force){const box=$('#imed'),m=MED.d;if(!box||!m)return;const key=[m.title,m.artist,m.playing,m.end,MED.cover].join('|');
  if(!force&&box.dataset.k===key){const i=$('#imbar i');if(i&&m.end>0){i.style.width=(medPos()/m.end*100).toFixed(1)+'%';$('#impos').textContent=mmss(medPos())}return}box.dataset.k=key;
- box.innerHTML=`<div class="imc">${MED.cover?`<img src="${MED.cover}" alt="">`:ic('music')}</div><div class="imrt"><div class="imi"><b title="${esc(m.title)}">${esc(m.title||'Без названия')}</b><span>${esc([m.artist,appNm(m.app)].filter(Boolean).join(' · '))}</span></div>
+ box.innerHTML=`<canvas class="imviz" aria-hidden="true"></canvas><div class="imc">${MED.cover?`<img src="${MED.cover}" alt="">`:ic('music')}</div><div class="imrt"><div class="imi"><b title="${esc(m.title)}">${esc(m.title||'Без названия')}</b><span>${esc([m.artist,appNm(m.app)].filter(Boolean).join(' · '))}</span></div>
   ${m.end>0?`<div class="imbar" id="imbar"><i style="width:${(medPos()/m.end*100).toFixed(1)}%"></i></div><div class="imt"><span id="impos">${mmss(medPos())}</span><span>${mmss(m.end)}</span></div>`:''}
   <div class="imctl"><button class="ib" data-mc="prev" aria-label="Предыдущий трек">${ic('prev')}</button><button class="imp" data-mc="toggle" aria-label="${m.playing?'Пауза':'Играть'}">${ic(m.playing?'pause':'play')}</button><button class="ib" data-mc="next" aria-label="Следующий трек">${ic('next')}</button></div></div>`;
  box.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const c=b.dataset.mc;if(c==='toggle'&&MED.d){MED.d.pos=medPos();MED.at=Date.now();MED.d.playing=!MED.d.playing;drawMed()}BK.kit?BK.kit('media:'+c):winOnly()});
  const bar=$('#imbar');if(bar)bar.onclick=e=>{const r=bar.getBoundingClientRect(),t=Math.round((e.clientX-r.left)/r.width*m.end);BK.kit&&BK.kit('media:seek '+t);m.pos=t;MED.at=Date.now();drawMed()}}
 setInterval(()=>{if(MINI.st==='open'&&MED.d&&MED.d.playing&&MED.d.end>0&&$('#imbar')){$('#imbar i').style.width=(medPos()/MED.d.end*100).toFixed(1)+'%';$('#impos').textContent=mmss(medPos())}},500);
+/* ---------- аудиовизуализатор ----------
+   Приложение слушает то, что играет в динамиках, и ~30 раз в секунду присылает 24 полосы спектра (0–100).
+   Ими двигаются полоски справа в плашке, полоса снизу плашки и фон карточки трека. Нет звука из приложения
+   (браузерная версия, нет устройства) — остаётся прежняя анимация. */
+const VIZ={on:false,live:false,t:0,b:[],s:new Array(24).fill(0),raf:0,col:'',colAt:0};
+const vizWant=()=>!!(BK.viz&&MINI.on&&MED.d&&MED.d.playing&&(MINI.st==='pill'||MINI.st==='open'&&MINI.tab==='home'));
+function vizSync(){const w=vizWant();if(w!==VIZ.on){VIZ.on=w;try{BK.viz(w)}catch(e){}if(!w)vizLive(false)}}
+function vizLive(on){if(VIZ.live===on)return;VIZ.live=on;const m=$('#mini');if(m)m.classList.toggle('viz',on);if(!on)VIZ.s.fill(0);if(on&&!VIZ.raf)VIZ.raf=requestAnimationFrame(vizDraw)}
+function vizIn(d){if(d.fail){vizLive(false);return}if(!VIZ.on||!Array.isArray(d.b))return;VIZ.b=d.b;VIZ.t=Date.now();vizLive(true)}
+setInterval(()=>{vizSync();if(VIZ.live&&Date.now()-VIZ.t>3000)vizLive(false)},600);
+// полосы рисуются на холсте: mirror — от центра к краям (низы в середине), иначе слева направо
+function vizCanvas(c,mirror,gap){const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const dpr=devicePixelRatio||1;
+ if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.fillStyle=VIZ.col||'#5fe3c0';
+ const s=VIZ.s,L=s.length-1,n=Math.max(4,Math.floor(W/gap)),bw=Math.max(1.5,gap*.55);
+ for(let j=0;j<n;j++){const t=mirror?Math.abs(j-(n-1)/2)/((n-1)/2):j/(n-1),f=t*L*.92,i=Math.floor(f),v=s[i]+(s[Math.min(L,i+1)]-s[i])*(f-i);
+  const h=Math.max(mirror?1.5:2,v*H);x.globalAlpha=mirror?1-t*.55:1;const px=j*W/n+(W/n-bw)/2,py=mirror?(H-h)/2:H-h;
+  if(x.roundRect){x.beginPath();x.roundRect(px,py,bw,h,bw/2);x.fill()}else x.fillRect(px,py,bw,h)}}
+function vizDraw(){VIZ.raf=0;if(!VIZ.live)return;const s=VIZ.s,b=VIZ.b;
+ for(let i=0;i<s.length;i++){const v=(b[i]||0)/100;s[i]+=(v-s[i])*(v>s[i]?.5:.18)}
+ const m=$('#mini');if(m&&Date.now()-VIZ.colAt>500){VIZ.colAt=Date.now();VIZ.col=getComputedStyle(m).getPropertyValue('--mc').trim()||getComputedStyle(m).getPropertyValue('--ac').trim()}
+ if(MINI.st==='pill'){const g=[[0,4],[4,9],[9,15],[15,22]];
+  document.querySelectorAll('#lp .iwave.eq i').forEach((el,k)=>{const[a,z]=g[k]||g[0];let v=0;for(let i=a;i<z;i++)v=Math.max(v,s[i]);el.style.setProperty('--vh',(3+v*11).toFixed(1)+'px')});
+  const c=$('#isl .isl-viz');if(c)vizCanvas(c,true,4)}
+ else if(MINI.st==='open'){const c=$('#imed .imviz');if(c)vizCanvas(c,false,7)}
+ VIZ.raf=requestAnimationFrame(vizDraw)}
 async function volGet(a=''){if(!BK.volume)return;try{const r=await BK.volume(a);if(r&&r.v>=0){MED.vol=r;if(a)MED.volAt=Date.now();drawVol();if(MINI.st==='pill')drawPill()}}catch(e){}}
 function drawVol(){const box=$('#ivol');if(!box)return;const v=MED.vol;if(!v||v.v<0){box.hidden=true;return}box.hidden=false;
  const r=box.querySelector('input');if(document.activeElement!==r&&!box.matches(':active'))r.value=v.mute?0:v.v;box.querySelector('b').textContent=v.mute?'выкл':v.v;
@@ -1381,26 +1479,33 @@ function iHome(){const b=$('#mbody'),Q=S.queue,cr=Q.reduce((a,q)=>a+credOf(q.c),
  b.innerHTML=`<div class="ihl-left">${left}</div><div class="itiles">${tiles.join('')}</div><div class="ilinks" id="ilinks"></div>`;
  drawMed();drawVol();drawLinks();
  if($('#ivol')){const r=$('#ivol input');let tm=0;r.oninput=()=>{$('#ivol').style.setProperty('--p',r.value+'%');$('#ivol b').textContent=r.value;clearTimeout(tm);tm=setTimeout(()=>volGet('='+r.value),40)};$('#ivm').onclick=()=>volGet('mute')}
- if($('#irun'))$('#irun').onclick=()=>{BK.win('island:pill');setTimeout(()=>$('#qrun').click(),250)};
+ if($('#irun'))$('#irun').onclick=()=>{BK.win('island:pill');startQueue()};
  $$('[data-it]').forEach(x=>x.onclick=async()=>{const k=x.dataset.it;
   if(['shot','full','ocr','cmds','plain'].includes(k)&&!NATIVE)return winOnly();
   if(k==='shot')BK.kit('snip:shot');else if(k==='full')BK.kit('shot:full');else if(k==='ocr')BK.kit('snip:text');else if(k==='cmds')BK.tools('snip');
-  else if(k==='plain'){let t='';try{t=await BK.clipText()}catch(e){}if(!t)return toast('В буфере обмена нет текста','er');BK.win('island:pill');BK.paste(t)}
+  else if(k==='plain'){let t='';try{t=await BK.clipText()}catch(e){}if(!t)return toast('В буфере обмена нет текста','er');BK.paste(t)}
   else if(k==='amn'){MINI.tab='amn';renderMini();if(!AMN.cur)amnFromClip(false)}else if(k==='queue'){MINI.tab='queue';renderMini()}else if(k==='full2')BK.win('mini:expand')})}
 
 /* ---------- ярлыки ---------- */
 const linkHost=t=>{try{return new URL(t).host}catch(e){return''}};
-function drawLinks(){const box=$('#ilinks');if(!box)return;const L=ISL().links;
+/* логотип сайта: приложение само находит значок (страница сайта → <link rel=icon> → /favicon.ico) и сохраняет его в ярлык */
+const LKICO=new Set();
+function linkIconFetch(l){if(!l||l.icon||!/^https?:/i.test(l.target)||!BK.siteIcon||LKICO.has(l.id))return;LKICO.add(l.id);try{BK.siteIcon(l.id,l.target)}catch(e){}}
+function linkIconIn(d){const l=ISL().links.find(x=>x.id===d.id);if(!l||!d.icon)return;l.icon=d.icon;save();drawLinks()}
+const pubHost=h=>/\./.test(h)&&!/^[\d.:\[\]]+$/.test(h)&&!/\.(local|lan|internal|home|corp|localhost|test)(:\d+)?$/i.test(h);
+function linkImgErr(img){const h=img.dataset.h;if(h&&!img.dataset.g&&!NATIVE&&pubHost(h)){img.dataset.g=1;img.src='https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(h.replace(/:\d+$/,''));return}
+ img.replaceWith(Object.assign(document.createElement('i'),{textContent:img.dataset.l||'?'}))}
+function drawLinks(){const box=$('#ilinks');if(!box)return;const L=ISL().links;L.forEach(linkIconFetch);
  if(MINI.addL){box.innerHTML=`<div class="iladd"><input id="iln" placeholder="Название" maxlength="30" aria-label="Название ярлыка"><input id="ilt" placeholder="Сайт, программа или папка: https://forum…, C:\\…" aria-label="Куда ведёт ярлык">${NATIVE?'<button class="btn sm" id="ilpick">Выбрать программу…</button>':''}<button class="btn sm pri" id="ilok">Добавить</button><button class="ib" id="ilx" aria-label="Отмена">${ic('x')}</button></div>`;
   const ok=async()=>{let t=$('#ilt').value.trim(),n=$('#iln').value.trim();if(!t)return $('#ilt').focus();if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(t))t='https://'+t;
    if(!n)n=linkHost(t).replace(/^www\./,'')||t.split(/[\\/]/).pop().replace(/\.(exe|lnk|url)$/i,'')||'Ярлык';
    let icon='';if(!/^https?:/i.test(t)&&BK.icon){try{icon=await BK.icon(t)}catch(e){}}
-   ISL().links.push({id:uid(),name:n.slice(0,30),target:t,icon});save();MINI.addL=false;BK.win('island:blur');drawLinks()};
+   const l={id:uid(),name:n.slice(0,30),target:t,icon};ISL().links.push(l);save();MINI.addL=false;BK.win('island:blur');linkIconFetch(l);drawLinks()};
   $('#ilok').onclick=ok;$('#ilx').onclick=()=>{MINI.addL=false;BK.win('island:blur');drawLinks()};
   $('#ilt').onkeydown=$('#iln').onkeydown=e=>{if(e.key==='Enter')ok()};
   if($('#ilpick'))$('#ilpick').onclick=async()=>{const p=await BK.pickFile();if(p){$('#ilt').value=p;if(!$('#iln').value)$('#iln').value=p.split('\\').pop().replace(/\.(exe|lnk|url)$/i,'')}};
-  setTimeout(()=>$('#iln').focus(),30);return}
- box.innerHTML=L.map(l=>{const h=linkHost(l.target);return`<button class="ilk" data-lk="${l.id}" title="${esc(l.name)}\n${esc(l.target)}\nПравая кнопка — убрать">${l.icon?`<img src="${l.icon}" alt="">`:h?`<img src="https://${esc(h)}/favicon.ico" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${esc(l.name[0]||'?').toUpperCase()}'}))">`:`<i>${esc((l.name[0]||'?').toUpperCase())}</i>`}<span>${esc(l.name)}</span></button>`}).join('')
+  $('#iln').focus();return}
+ box.innerHTML=L.map(l=>{const h=linkHost(l.target);return`<button class="ilk" data-lk="${l.id}" title="${esc(l.name)}\n${esc(l.target)}\nПравая кнопка — убрать">${l.icon?`<img src="${l.icon}" alt="">`:h?`<img src="https://${esc(h)}/favicon.ico" alt="" data-h="${esc(h)}" data-l="${esc((l.name[0]||'?').toUpperCase())}" onerror="linkImgErr(this)">`:`<i>${esc((l.name[0]||'?').toUpperCase())}</i>`}<span>${esc(l.name)}</span></button>`}).join('')
   +`<button class="ilk add" id="iladd" title="Добавить ярлык: форум, таблица, Discord, папка со скриншотами" aria-label="Добавить ярлык"><i>+</i><span>${L.length?'':'Ярлык'}</span></button>`;
  box.querySelectorAll('[data-lk]').forEach(b=>{const l=L.find(x=>x.id===b.dataset.lk);
   b.onclick=()=>{if(!BK.kit){if(/^https?:/i.test(l.target))return window.open(l.target,'_blank');return winOnly()}BK.kit('open:'+l.target);BK.win('island:pill')};
@@ -1414,7 +1519,7 @@ function histAdd(text,app){const t=String(text||'');if(!t.trim())return;const I=
  if(MINI.st==='open'&&MINI.tab==='hist')drawHist()}
 async function histUse(h,copyOnly){histAdd(h.t,h.app);
  if(copyOnly||!BK.paste){let ok=false;try{ok=BK.clipSet?await BK.clipSet(h.t):(await navigator.clipboard.writeText(h.t),true)}catch(e){}return toast(ok?'Скопировано':'Не удалось скопировать',ok?'ok':'er')}
- BK.paste(h.t);setTimeout(()=>BK.win('island:pill'),60)}
+ BK.paste(h.t)} // приложение само свернёт островок и вставит текст в прошлое окно
 function iHist(){const b=$('#mbody');b.className='ibody one';
  b.innerHTML=`<div class="ihs"><label class="isrch">${ic('search')}<input id="ihq" placeholder="Поиск по истории" value="${esc(MINI.q)}" aria-label="Поиск по истории"></label><button class="ib" id="ihclr" title="Очистить историю (закреплённое останется)" aria-label="Очистить историю">${ic('del')}</button></div>
   <div class="ihl" id="ihl"></div><div class="ihf"><span>Клик — вставить туда, где курсор · Shift+клик — только скопировать</span><span>${S.cfg.clipHist===false?'Запись истории выключена в настройках':'Пароли не запоминаются'}</span></div>`;
@@ -1487,7 +1592,7 @@ function iText(){const b=$('#mbody');b.className='ibody';
   if(!ta.value.trim())return toast('Вставьте текст в поле слева или скопируйте его','er');ta.value=TX_OPS.find(o=>o[0]===x.dataset.tx)[3](ta.value);MINI.tx=ta.value;snd('click')});
  $('#itxc').onclick=async()=>{let t='';try{t=BK.clipText?await BK.clipText():await navigator.clipboard.readText()}catch(e){}if(!t)return toast('В буфере обмена нет текста','er');ta.value=MINI.tx=t};
  $('#itxk').onclick=async()=>{let ok=false;try{ok=BK.clipSet?await BK.clipSet(ta.value):(await navigator.clipboard.writeText(ta.value),true)}catch(e){}toast(ok?'Скопировано':'Не удалось скопировать',ok?'ok':'er')};
- $('#itxp').onclick=()=>{if(!ta.value)return;if(!BK.paste)return winOnly();histAdd(ta.value,'Текст');BK.win('island:blur');BK.paste(ta.value);setTimeout(()=>BK.win('island:pill'),60)}}
+ $('#itxp').onclick=()=>{if(!ta.value)return;if(!BK.paste)return winOnly();histAdd(ta.value,'Текст');BK.paste(ta.value)}}
 
 // диалог (подтверждение, выбор) виден только в раскрытом островке — раскрыть и держать, пока он открыт
 let ovHeld=false;
@@ -1496,24 +1601,27 @@ new MutationObserver(()=>{if(!MINI.on)return;const on=!!document.querySelector('
 // поля ввода требуют фокус — островок временно забирает его и не сворачивается
 const FOCUS_SEL='#mini input:not([type=range]):not([type=checkbox]),#mini textarea';
 document.addEventListener('focusin',e=>{if(MINI.on&&e.target.closest(FOCUS_SEL))BK.win('island:focus')});
-document.addEventListener('focusout',e=>{if(MINI.on&&e.target.closest(FOCUS_SEL))setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest(FOCUS_SEL))BK.win('island:blur')},60)});
-// свежий пост амнистии из буфера подхватывается сам, пока островок на экране
-async function miniClipCheck(){if(!MINI.on||!BK.clipText||!(S.cfg.tools||[]).includes('amn'))return;let t='';try{t=await BK.clipText()}catch(e){}
+// фокус ушёл из поля внутри страницы (relatedTarget — куда); ушёл в другое окно — поле остаётся активным, островок держим
+document.addEventListener('focusout',e=>{const to=e.relatedTarget;if(!MINI.on||!e.target.closest(FOCUS_SEL)||!to&&!document.hasFocus())return;if(!(to&&to.closest(FOCUS_SEL)))BK.win('island:blur')});
+// свежий пост амнистии из буфера подхватывается сам, пока островок на экране:
+// приложение присылает скопированный текст (событие kit → clip); при появлении островка буфер читается один раз
+async function miniClipCheck(text){if(!MINI.on||!(S.cfg.tools||[]).includes('amn'))return;let t=text;
+ if(t==null){if(!BK.clipText)return;try{t=await BK.clipText()}catch(e){}}
  if(!t||t===MINI.lastClip)return;MINI.lastClip=t;const a=parseAmnesty(t);if(a&&(!AMN.cur||a.num!==AMN.cur.num||a.pid!==AMN.cur.pid)){AMN.cur=a;AMN.pun=a.pun||'unban';
   if(MINI.st==='open'){MINI.tab='amn';renderMini()}else{const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);cardShow({icon:'gavel',tone:prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok',title:`Амнистия №${a.num||'?'} · ${a.pid||'?'}`,sub:prev?`Уже обработана: ${prev.res}`:a.nums&&a.nums.length>1?'Нашлось несколько номеров — откройте и выберите нужный':!a.num?'Номер не найден — откройте и впишите его':[a.nick,a.reason].filter(Boolean).join(' · ')||'Наведите на островок, чтобы ответить',ttl:6000,
    acts:[['Открыть',()=>{MINI.tab='amn';BK.win('island:open')}]]})}}}
-setInterval(()=>{if(MINI.on)miniClipCheck()},1200);
 document.addEventListener('keydown',e=>{if(MINI.on&&e.key==='Escape'&&!document.querySelector('.ov.on,.fpop')){e.preventDefault();e.stopPropagation();if(MINI.st==='card')cardDone();else BK.win('island:pill')}},true);
+// островок вместо окна при запуске: решается, когда вход завершён (enter → островок)
+// или когда нужен человек — вход, заявка, обновление (gshow → окно)
+let islStartup=false;
+function islGate(ok){if(!islStartup)return;islStartup=false;BK.win(ok?'island:show':'show')}
 // при запуске: история буфера, будильники, островок сразу
 function islBoot(){BK.kit&&BK.kit(S.cfg.clipHist!==false?'hist:on':'hist:off');const I=ISL();
  if(I.timer){if(I.timer.end>Date.now()-6e4)alarmSet('timer',I.timer.end);else{I.timer=null;save()}}
  I.rems.forEach(r=>alarmSet('r'+r.id,r.at));
  if(!BK.native)return;const on=S.cfg.islAuto!==false;BK.win('island:auto:'+(on?1:0));if(!on)return;
- // островок вместо окна: дождаться входа; нужен вход или подтверждение — показать окно
- let n=0;const wait=()=>{const gate=$('#gate'),open=gate&&!gate.classList.contains('hide');
-  if(ME&&!open){if(!MINI.on)BK.win('island:show');return}
-  if(open&&$('#gLoad').classList.contains('hide')||++n>80){BK.win('show');return}
-  setTimeout(wait,150)};wait()}
+ islStartup=true;const gateOn=!$('#gate').classList.contains('hide'); // вход мог закончиться раньше
+ if(ME&&!gateOn)islGate(true);else if(gateOn&&$('#gLoad').classList.contains('hide'))islGate(false)}
 
 function mAmn(){const a=AMN.cur,b=$('#mbody'),prev=a&&a.num&&(S.amnHist||[]).find(h=>h.num===a.num),auto=S.cfg.amnAuto!==false;
  if(!a){b.innerHTML=`<div class="icard iempty">${ic('gavel')}<b>Скопируйте пост амнистии</b><span>Выделите пост на форуме и нажмите Ctrl+C — он появится здесь сам.</span><button class="btn pri" id="mpaste">Вставить из буфера</button></div>
@@ -1533,7 +1641,7 @@ function mAmn(){const a=AMN.cur,b=$('#mbody'),prev=a&&a.num&&(S.amnHist||[]).fin
  $$('#mpun [data-p]').forEach(x=>x.onclick=()=>{AMN.pun=x.dataset.p;$$('#mpun button').forEach(y=>y.classList.toggle('on',y===x));upd()});
  $('#mauto').onclick=()=>{S.cfg.amnAuto=!auto;save();mAmn()};
  $$('[data-md]').forEach(x=>x.onclick=async()=>{const tp=AMN_TPL.find(t=>t[0]===x.dataset.md);if(tp[2]==='ok'&&auto){const n=S.queue.length;amnQueue(false);if(S.queue.length===n&&!S.queue.some(q=>q.c===amnCmd()))return}await amnCopy(tp[0])});
- $('#mq').onclick=()=>{amnQueue(false);renderMini()};$('#mnow').onclick=()=>{BK.win('island:pill');setTimeout(()=>amnQueue(true),250)}}
+ $('#mq').onclick=()=>{amnQueue(false);renderMini()};$('#mnow').onclick=()=>{BK.win('island:pill');amnQueue(true)}}
 function mClip(){const b=$('#mbody'),L=CAP.slice(0,5);
  b.innerHTML=`<div class="icard"><label class="sw" style="padding:0"><input type="checkbox" id="mclip" ${TOOLS.clip?'checked':''}><span><b>Следить за буфером обмена</b><small class="hint" style="display:block;margin:0">${TOOLS.clip?'Копируйте заявки и команды — они сами попадут в очередь':'Выключено — включите и копируйте заявки из Discord или Telegram'}</small></span></label></div>
  <div class="icard ilist">${L.length?L.map(c=>`<div class="mcap"><span class="bd ${c.bad.length?(c.added.length?'demo':'err'):''}">${SRCN[c.src]}</span><span>+${c.added.length}${c.bad.length?` · не принято ${c.bad.length}`:''}</span><small>${new Date(c.t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<p class="ihint">Пока ничего не добавлено.</p>'}</div>`;
@@ -1544,7 +1652,7 @@ function mQueue(){const b=$('#mbody'),Q=S.queue;
   <div class="mql">${Q.map(q=>`<div class="mqi ${q.err?'err':''}"><span><b>${esc(human(q.c)||q.c.split(' ')[0])}</b><code>${esc(q.c)}</code></span><button class="ib" data-mqd="${q.id}" title="Убрать" aria-label="Убрать">${ic('x')}</button></div>`).join('')||'<p class="ihint">Команды из амнистий, буфера и области появятся здесь.</p>'}</div></div>`;
  $$('[data-mqd]').forEach(x=>x.onclick=()=>{S.queue=S.queue.filter(q=>q.id!==x.dataset.mqd);save();rq();renderMini()});
  if($('#mqclr'))$('#mqclr').onclick=()=>{const old=S.queue.slice();S.queue=[];save();rq();renderMini();toast('Очередь очищена','',()=>{S.queue=old;save();rq();renderMini()})};
- if($('#mrun'))$('#mrun').onclick=()=>{BK.win('island:pill');setTimeout(()=>$('#qrun').click(),250)}}
+ if($('#mrun'))$('#mrun').onclick=()=>{BK.win('island:pill');startQueue()}}
 
 /* ================= Оформление ================= */
 // Стандартный вид — «Графит», мятный акцент, плавающие пятна. Любые настройки — поверх, сброс одной кнопкой.
@@ -1584,7 +1692,13 @@ function applyLook(){const L=S.cfg.look,r=document.documentElement,t=THEMES[L.th
  st.setProperty('--bg',t.bg);st.setProperty('--s1',`rgba(${t.s1},${L.glass/100})`);st.setProperty('--s2',t.s2);st.setProperty('--s3',t.s3);st.setProperty('--ln',t.ln);st.setProperty('--ln2',t.ln2);
  st.setProperty('--ac',L.accent);st.setProperty('--ac2',`color-mix(in srgb,${L.accent} 55%,#fff)`);st.setProperty('--acd',`color-mix(in srgb,${L.accent} 12%,transparent)`);
  st.setProperty('--r',{sharp:'8px',soft:'16px',round:'22px'}[L.radius]||'16px');
- r.dataset.bg=L.bg;r.dataset.motion=L.motion;r.dataset.islfx=L.islFx===false?'off':'on';r.dataset.spring=L.islSpring||'bouncy';r.dataset.isltone=L.islTone||'black';
+ // островок в стиле оформления: «Как тема» — цвета темы, «Чёрный» — те же оттенки, притушенные к чёрному
+ const blk=L.islTone==='black',mx=(c,p,b)=>`color-mix(in srgb,${c} ${p}%,${b})`;
+ st.setProperty('--ib',blk?'#000':t.bg);st.setProperty('--is',blk?mx(t.s3,75,'#000'):t.s3);st.setProperty('--is2',blk?mx(t.s2,75,'#000'):t.s2);
+ st.setProperty('--is3',blk?mx(t.ln2,80,'#000'):t.ln2);st.setProperty('--iln',mx(t.ln2,blk?55:70,'transparent'));st.setProperty('--ik',RK());
+ const ibg=blk?'000000':t.bg.slice(1);if(BK.win&&r.dataset.islbg!==ibg){r.dataset.islbg=ibg;BK.win('island:bg:'+ibg)}
+ if(MINI.on){lastDims=null;setShape()}
+ r.dataset.bg=L.bg;r.dataset.motion=L.motion;r.dataset.islfx=L.islFx===false?'off':'on';r.dataset.spring=L.islSpring||'bouncy';r.dataset.isltone=L.islTone||'theme';
  const hol=holOn();r.classList.toggle('hol',hol);r.classList.toggle('hol-gar',hol&&L.holGarland!==false);r.classList.toggle('hol-cap',hol&&L.holCap!==false);snowRun(hol&&L.holSnow!==false&&L.motion!=='off');r.dataset.density=L.density;r.dataset.radius=L.radius;document.body.style.zoom=L.zoom===100?'':L.zoom/100;
  const x=$('#bgx');x.style.setProperty('--dim',L.dim/100);x.style.setProperty('--blur',L.blur+'px');
  const want=L.bg==='media'?(MEDIA.url?(MEDIA.type.startsWith('video')?'v:'+MEDIA.url:'i:'+MEDIA.url):''):L.bg;
@@ -1915,9 +2029,11 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
   ${L.bg==='media'?`<div class="medbox"><div class="row"><button class="btn" id="lmed">${MEDIA.url?'Выбрать другой файл':'Выбрать картинку или видео'}</button>${MEDIA.url?`<span class="hint" style="margin:0">${esc(MEDIA.name||'')}</span><span class="sp"></span><button class="btn sm gh" id="lmedx">Убрать</button>`:'<span class="hint" style="margin:0">JPG, PNG, GIF, WEBP, MP4 или WEBM — до 60 МБ</span>'}</div>
    <div class="grid" style="margin-top:12px"><div><label class="l" for="ldim">Затемнение: ${L.dim}%</label><input type="range" id="ldim" min="0" max="90" value="${L.dim}"></div><div><label class="l" for="lblur">Размытие: ${L.blur} px</label><input type="range" id="lblur" min="0" max="30" value="${L.blur}"></div></div></div>`:''}</section>
  <section class="card"><h3>Островок</h3><div class="grid">
+  <div class="full"><div class="isp" aria-hidden="true"><div class="isp-scr"><div class="isp-pill"><span class="isp-lg">H</span><b>${clock()}</b><span class="isp-chip">№128</span><span class="isp-eq"><i></i><i></i><i></i></span></div><small>Плашка</small></div><div class="isp-scr"><div class="isp-open"><div class="isp-tabs"><i class="on"></i><i></i><i></i><i></i></div><div class="isp-grid"><i class="big"></i><i class="ac"></i><i></i><i></i><i></i></div></div><small>Панель</small></div></div>
+   <p class="hint" style="margin:8px 0 0">Островок берёт оформление приложения: цвета темы, акцент, скругление и мотив фона. Меняете тему — меняется и он.</p></div>
   <div class="full"><label class="sw"><input type="checkbox" id="lifx" ${L.islFx?'checked':''}><span>Жидкая волна под островком<small class="hint" style="display:block;margin:0">Пока играет трек, нижний край островка волнуется в цвет обложки</small></span></label></div>
   <div><span class="l">Анимация раскрытия</span><div class="seg" data-lseg="islSpring">${[['bouncy','Упругая'],['soft','Плавная']].map(([v,n])=>`<button class="${L.islSpring===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div>
-  <div><span class="l">Цвет островка</span><div class="seg" data-lseg="islTone">${[['black','Чёрный'],['theme','Как тема']].map(([v,n])=>`<button class="${L.islTone===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div></div></section>
+  <div><span class="l">Цвет островка</span><div class="seg" data-lseg="islTone">${[['theme','Как тема'],['black','Чёрный']].map(([v,n])=>`<button class="${L.islTone===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div></div></section>
  <section class="card hol-card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Новогодняя версия</h3><span class="sp"></span>${holOn()?'<span class="bd ok">сейчас включена</span>':''}</div>
   <div class="grid"><div class="full"><span class="l">Когда включать</span><div class="seg" data-lseg="hol">${[['auto','Сама с 1 декабря по 15 января'],['on','Всегда'],['off','Выключена']].map(([v,n])=>`<button class="${L.hol===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div>
   ${[['holSnow','Снег в окне HunShade','Снежинки медленно падают поверх фона'],['holGarland','Гирлянда на островке','Огоньки по нижнему краю мигают по очереди'],['holCap','Снежинки на островке','Редкие снежинки медленно падают внутри островка']].map(([k,n,h])=>`<div class="full"><label class="sw"><input type="checkbox" data-lh="${k}" ${L[k]?'checked':''}><span>${n}<small class="hint" style="display:block;margin:0">${h}</small></span></label></div>`).join('')}
@@ -2005,7 +2121,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.13.4';
+const APP_VERSION='1.13.5';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
@@ -2069,7 +2185,7 @@ const srvNm=()=>((SRV.find(x=>ME&&x.id===ME.server_id)||{}).name)||'—';
 const allKits=()=>[...CK.map(k=>({...k,shared:true})),...S.kits];
 function cacheMe(m){try{localStorage.setItem('hunshade-me',JSON.stringify({id:m.id,nick:m.nick,role:m.role,status:m.status,server_id:m.server_id}))}catch(e){}}
 function cachedMe(){try{return JSON.parse(localStorage.getItem('hunshade-me')||'null')}catch(e){return null}}
-function gshow(w){['gLoad','gAuth','gInfo'].forEach(i=>$('#'+i).classList.toggle('hide',i!==w));$('#gate').classList.remove('hide')}
+function gshow(w){['gLoad','gAuth','gInfo'].forEach(i=>$('#'+i).classList.toggle('hide',i!==w));$('#gate').classList.remove('hide');if(w!=='gLoad')islGate(false)}
 function gmsg(t,ty){const m=$('#gmsg');m.textContent=t||'';m.className='gmsg '+(ty||'');m.classList.toggle('hide',!t)}
 function ginfo(h,p,acts){gshow('gInfo');$('#gih').textContent=h;$('#gip').textContent=p;const a=$('#gia');a.innerHTML='';acts.forEach(([l,fn,cls])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=l;b.onclick=fn;a.append(b)})}
 async function showAuth(msg,ty){clearTimeout(pollT);gshow('gAuth');gmsg(msg,ty);
@@ -2100,7 +2216,7 @@ async function afterLogin(s){signAt=Date.parse(s.user.last_sign_in_at||'')||Date
  if(revoked(me,CCFG)){await CL.signOut();return showAuth('Владелец закрыл сессию — войдите снова.','inf')}
  if(me.status!=='approved')return showStatus(me);
  ME=me;enter(false)}
-function enter(offline){clearTimeout(pollT);$('#gate').classList.add('hide');cloudOn=!offline;
+function enter(offline){clearTimeout(pollT);$('#gate').classList.add('hide');cloudOn=!offline;islGate(true);
  S.cfg.admin=ME.nick;save();prof();ann();status();rq();
  if(!offline){CL.ping(!!RUN);loadAnns();loadCloud();if(!subbed){subbed=true;startPulse();CL.subscribe({anns:loadAnns,catalog:loadCatalog,issue:onIssue,issueUpd:r=>{const i=CJ.findIndex(x=>x.id===r.id);if(i>-1){CJ[i]=r;if(view==='log')drawLog&&drawLog()}},profile:onProfile,config:onConfig,kits:()=>CL.kits().then(k=>{CK=k;if(view==='kits')vKits()}).catch(()=>{}),state:st=>{RT=st==='SUBSCRIBED'?'ok':st;status()}});setInterval(()=>{if(cloudOn)flushOut()},180000)}flushOut()}
  toast(offline?'Нет связи с сервером: работаем офлайн, журнал отправится позже':`Вы вошли как ${ME.nick}`,offline?'er':'ok');render();if(!offline)updAuto()}
@@ -2195,7 +2311,7 @@ if(S.cfg.elev&&BK.relaunchAdmin&&BK.isAdmin)BK.isAdmin().then(a=>{if(!a)BK.relau
 if(!S.cfg.look)S.cfg.look={...LOOK_DEF};applyLook();loadMedia().then(()=>{if(S.cfg.look.bg==='media'){$('#bgx').dataset.cur='';applyLook()}});
 BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk});syncToolsNative();BK.tray&&BK.tray(S.cfg.tray!==false);islBoot();
 addEventListener('hs-hotkey',e=>{const n=e.detail,c=S.cfg;if(!c.hkOn||!ME&&CL&&!CL.demo)return;
- if(n==='run'&&!RUN){if(!S.queue.length)return toast('Очередь пуста','er');start(S.queue.map(q=>({c:q.c,qid:q.id})),{hotkey:true})}
+ if(n==='run'&&!RUN){if(!S.queue.length)return toast('Очередь пуста','er');startQueue({hotkey:true})}
  else if(n==='pause'&&RUN)togglePause();else if(n==='retry'&&!RUN)retryFailed(true);
  else if(n==='ovl'){c.ovl=!c.ovl;save();ig();toast(c.ovl?'Оверлей включён':'Оверлей выключен')}});
 }
