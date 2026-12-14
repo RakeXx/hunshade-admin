@@ -313,6 +313,70 @@ html.isl-card #toast{display:none}
 .ibody.home{grid-template-rows:minmax(0,1fr) 66px}
 .ibody.home .ilinks{grid-column:1/-1}
 .ibody.note{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.ibody.rec{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:minmax(0,1fr) 98px;position:relative}
+#mini .rk{position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:calc(20px*var(--ik));background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,0) 55%) var(--is);box-shadow:inset 0 0 0 1px var(--iln);transition:background .4s,box-shadow .4s}
+.rkh{display:flex;align-items:center;gap:9px;min-height:24px}.rkh b{font-size:14.5px;font-weight:800}
+.rki{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:#cfd3db;flex:none}.rki svg{width:15px;height:15px}
+.rk .kbd{font-size:11px;padding:2px 7px;opacity:.8}
+/* запись */
+.rk-rec .rki{background:rgba(255,77,77,.14);color:#ff6b6b}
+.rkm{flex:1;display:flex;align-items:center;gap:16px;min-height:0}
+.rgo{all:unset;cursor:pointer;position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 50% 40%,rgba(255,110,110,.2),rgba(255,77,77,.1));box-shadow:inset 0 0 0 2px rgba(255,90,90,.35);color:#ff5252;transition:transform .35s var(--spring),box-shadow .3s,background .3s}
+.rgo svg{width:34px;height:34px;transition:transform .35s var(--spring)}.rgo:hover{box-shadow:inset 0 0 0 2px rgba(255,90,90,.7),0 0 24px rgba(255,77,77,.25)}.rgo:hover svg{transform:scale(1.08)}.rgo:active{transform:scale(.92)}.rgo:focus-visible{outline:2px solid #ff5252;outline-offset:3px}
+.rkt{min-width:0}.rkt b{display:block;font-size:19px;font-weight:800;line-height:1.15}.rkt small{display:block;margin-top:4px;font-size:12.5px;color:#8a909c;line-height:1.35}
+.rkf{display:flex;flex-wrap:wrap;gap:6px}
+.rtag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:rgba(255,255,255,.055);font-size:11.5px;font-weight:700;color:#aeb4bf;white-space:nowrap}.rtag svg{width:13px;height:13px}.rtag.off{color:#6d7380}
+#mini .rk-rec.on{background:radial-gradient(120% 90% at 15% 55%,rgba(255,64,64,.22),rgba(255,64,64,0) 70%) var(--is);box-shadow:inset 0 0 0 1px rgba(255,90,90,.28)}
+.rk-rec.on .rgo{background:#ff4747;color:#fff;box-shadow:0 0 0 0 rgba(255,71,71,.55);animation:irpulse 1.8s ease-out infinite}.rk-rec.on .rgo svg{width:28px;height:28px}
+.rk-rec.on .rkt b{font-size:34px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.rlive{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#ff6b6b}.rlive i{width:7px;height:7px;border-radius:50%;background:#ff4747;animation:rblink 1.2s steps(2,start) infinite}
+@keyframes irpulse{to{box-shadow:0 0 0 16px rgba(255,71,71,0)}}
+/* повтор */
+.rk-rpl .rki{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac2)}
+#mini .rk-rpl.on{background:radial-gradient(110% 80% at 85% 0%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 70%) var(--is);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 24%,transparent)}
+.rk .sw{padding:0}
+.rlen{display:flex;align-items:baseline;gap:8px}.rlen span{font-size:12.5px;color:#8a909c}.rlen b{margin-left:auto;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}.rlen b em{font-style:normal;font-size:13px;font-weight:700;color:#aeb4bf;margin-left:4px}
+#mini .rsl{--p:0%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;min-height:0;margin:6px 0 8px;padding:0;border:0;box-shadow:none;border-radius:4px;background:linear-gradient(90deg,var(--ac) var(--p),rgba(255,255,255,.1) var(--p));outline:none;cursor:pointer}
+.rsl::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 35%,transparent),0 2px 6px rgba(0,0,0,.4);transition:transform .2s var(--spring)}
+.rsl:active::-webkit-slider-thumb{transform:scale(1.15)}.rsl:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--ac)}
+.rtk{display:flex;justify-content:space-between;margin:-2px 2px 0;font-size:10.5px;color:#6d7380;font-variant-numeric:tabular-nums}.rtk span{width:16px;text-align:center}.rtk span.on{color:var(--ac2);font-weight:800}
+.rbuf{display:grid;gap:5px}.rbuf small{display:flex;justify-content:space-between;font-size:11.5px;color:#8a909c;font-variant-numeric:tabular-nums}
+.rbar{height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.rbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 55%,transparent),var(--ac));transition:width .9s linear}
+.rbuf.full .rbar i{background:var(--ac)}
+.rsave{all:unset;cursor:pointer;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:calc(14px*var(--ik));background:var(--ac);color:#04201c;font-weight:800;font-size:14px;transition:transform .25s var(--spring),filter .2s,box-shadow .2s}
+.rsave svg{width:18px;height:18px}.rsave:hover{filter:brightness(1.08);box-shadow:0 6px 22px color-mix(in srgb,var(--ac) 30%,transparent)}.rsave:active{transform:scale(.97)}.rsave:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rsave .kbd{background:rgba(0,0,0,.18);border-color:transparent;color:inherit;opacity:1}
+.rsave[disabled]{cursor:default;background:rgba(255,255,255,.06);color:#6d7380;box-shadow:none;filter:none;transform:none}
+.rsave.busy svg{animation:rspin 1s linear infinite}@keyframes rspin{to{transform:rotate(-360deg)}}
+.rnote{font-size:12px;color:#8a909c;line-height:1.4;margin:0}
+/* последние видео */
+#mini .rstrip{grid-column:1/-1;display:flex;gap:8px;min-width:0;padding:8px;border-radius:calc(18px*var(--ik));background:var(--is);box-shadow:inset 0 0 0 1px var(--iln)}
+.rvs{flex:1;display:flex;gap:8px;min-width:0;overflow:hidden}
+.rv{all:unset;cursor:pointer;position:relative;flex:0 0 146px;height:82px;border-radius:calc(12px*var(--ik));overflow:hidden;background:linear-gradient(135deg,#1d2028,#121318);background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .3s var(--spring)}
+.rv:hover{transform:translateY(-2px)}.rv:focus-visible{outline:2px solid var(--ac)}
+.rv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}
+.rv .rvi{position:absolute;inset:0;display:grid;place-items:center;z-index:1;opacity:0;transition:opacity .2s}.rv .rvi svg{width:30px;height:30px;padding:8px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff}.rv:hover .rvi{opacity:1}
+.rv .rvn{position:absolute;left:8px;right:8px;bottom:6px;z-index:1;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff}.rv .rvn svg{width:13px;height:13px;flex:none}.rv .rvn span{margin-left:auto;font-weight:600;color:#c3c8d1;white-space:nowrap}
+.rv .rvd{position:absolute;top:6px;right:6px;z-index:1;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.6);font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.rv.ph .rvb{position:absolute;inset:0;display:grid;place-items:center;color:#3c404a}.rv.ph .rvb svg{width:28px;height:28px}
+.rv.clip .rvn svg{color:var(--ac2)}.rv.rec .rvn svg{color:#ff6b6b}
+.rempty{flex:1;display:flex;align-items:center;gap:12px;padding:0 10px;color:#8a909c;font-size:12.5px;line-height:1.4}.rempty svg{width:26px;height:26px;color:#4a4f5a;flex:none}.rempty b{display:block;color:#dfe2e8;font-size:13px}
+.rsd{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.rsd .ib{width:38px;height:38px;border-radius:calc(12px*var(--ik));background:rgba(255,255,255,.05)}.rsd .ib:hover{background:rgba(255,255,255,.1)}
+/* настройки записи */
+#mini .rset{grid-column:1/-1;grid-row:1/-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px;padding:14px 16px;border-radius:calc(20px*var(--ik));background:var(--is);box-shadow:inset 0 0 0 1px var(--iln)}
+.rset .rkh{grid-column:1/-1}.rset .rkh .btn{margin-left:auto}
+.rsc{display:grid;gap:12px;align-content:start}
+.rsr{display:grid;gap:6px}.rsr>span{font-size:12px;font-weight:700;color:#8a909c}.rsr small{font-size:11.5px;color:#6d7380}
+.rseg{display:flex;padding:3px;gap:3px;border-radius:calc(12px*var(--ik));background:rgba(255,255,255,.05)}
+.rseg button{all:unset;cursor:pointer;flex:1;text-align:center;height:30px;line-height:30px;border-radius:calc(9px*var(--ik));font-size:12.5px;font-weight:700;color:#9aa0ad;transition:background .2s,color .2s}
+.rseg button:hover{color:#fff}.rseg button.on{background:var(--is3);color:#fff;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ac) 70%,transparent)}.rseg button:focus-visible{outline:2px solid var(--ac)}
+.rsw{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:calc(12px*var(--ik));background:rgba(255,255,255,.035);cursor:pointer}.rsw span{flex:1;min-width:0}.rsw b{display:block;font-size:13px}.rsw small{display:block;font-size:11.5px;color:#7b818d;line-height:1.35}
+.rsw input{appearance:none;width:36px;height:21px;padding:0;border-radius:11px;background:rgba(255,255,255,.12);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.rsw input::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .25s var(--spring)}.rsw input:checked{background:var(--ac)}.rsw input:checked::after{transform:translateX(15px)}
+.ichip.recc{background:rgba(255,77,77,.18);color:#ff8080;font-variant-numeric:tabular-nums}.rdot{width:7px;height:7px;border-radius:50%;background:#ff4d4d;animation:rblink 1.2s steps(2,start) infinite}
+@keyframes rblink{to{opacity:.25}}
+.ichip.rpl{padding:3px 6px;color:#9aa0ad}
 .ihl-left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0}
 .ihl-left>.icard{grid-row:1/-1}
 .imed{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:#14161c;min-height:0;isolation:isolate}
@@ -692,6 +756,7 @@ textarea{min-height:150px;resize:vertical;font:13.5px/1.6 var(--mono)}
 </div></div>
 <div class="ov ovd" id="ovd"><div class="box"><h2 class="m" id="dh"></h2><p id="dp"></p><div class="row" style="justify-content:flex-end;margin-top:16px" id="da"></div></div></div>
 <div class="ov" id="ove"><div class="box eqbox" role="dialog" aria-modal="true" aria-labelledby="eqh"><div class="row" style="margin-bottom:12px"><h2 class="m" id="eqh" style="margin:0">Изменить команду</h2><span class="bd" id="eqk"></span></div><label class="l" for="eqc" style="margin-bottom:6px">Команда <em>— Enter сохраняет, Esc закрывает</em></label><textarea id="eqc" spellcheck="false" rows="3"></textarea><div class="eqm" id="eqm"></div><div class="row" style="margin-top:18px"><button class="btn dng" id="eqd">Удалить</button><span class="sp"></span><button class="btn gh" id="eqn">Отмена</button><button class="btn pri" id="eqs">Сохранить</button></div></div></div>
+<div class="ov" id="ovw"><div class="box" role="dialog" aria-modal="true" aria-labelledby="wh"><h2 class="m" id="wh">Изъять выданное</h2><p class="m" id="wp"></p><div class="row" style="gap:12px;align-items:flex-end"><div style="flex:0 1 150px"><label class="l" for="wn" style="margin-bottom:6px">Количество <em id="wmx"></em></label><input id="wn" type="number" min="1" step="1" style="width:100%"></div><div style="flex:1 1 240px"><label class="l" for="wr" style="margin-bottom:6px">Причина</label><input id="wr" maxlength="80" placeholder="Например: ошибочная выдача" style="width:100%"></div></div><div class="eqm" id="wm"></div><div class="row" style="margin-top:18px"><span class="sp"></span><button class="btn gh" id="wno">Отмена</button><button class="btn pri" id="wyes">В очередь</button></div></div></div>
 <div class="ov" id="ovu"><div class="box" role="dialog" aria-modal="true" aria-labelledby="uph"><h2 class="m" id="uph">Обновление</h2><p class="hint" id="upt" style="margin:8px 0 14px"></p><div class="upbar"><i id="upb"></i></div><div class="row hide" id="upx" style="justify-content:flex-end;margin-top:16px"><button class="btn" onclick="this.closest('.ov').classList.remove('on')">Закрыть</button></div></div></div>
 <div class="ov" id="ovc"><div class="box"><h2 class="m" id="ch"></h2><p class="m" id="cp"></p><div class="row" style="justify-content:flex-end"><button class="btn gh" id="cno">Отмена</button><button class="btn pri" id="cyes">Да</button></div></div></div>
 <div class="ov pal" id="ovp"><div class="pbox"><input id="pin" placeholder="Например: броня 104233 x2, 98812 500 кредитов, журнал…" autocomplete="off"><ul id="pl"></ul><div class="pft"><span><span class="kbd">Enter</span> в очередь</span><span><span class="kbd">Shift+Enter</span> выдать сейчас</span><span><span class="kbd">↑↓</span> выбор</span><span><span class="kbd">Esc</span> закрыть</span></div></div></div>
@@ -890,7 +955,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const low=s=>String(s).toLowerCase().replace(/ё/g,'е');
-const ICO={note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',shot:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M9 12h6M12 9v6"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',ocr:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>',eraser:'<path d="M16 4l5 5-9 9H7l-3-3z"/><path d="M11 9l5 5M7 18h13"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.4"/>',prev:'<path d="M6 5v14"/><path d="M19 5L9 12l10 7z" fill="currentColor"/>',next:'<path d="M18 5v14"/><path d="M5 5l10 7-10 7z" fill="currentColor"/>',vol:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',mute:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 10l4 4M21 10l-4 4"/>',hour:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>',folder:'<path d="M3 7a1 1 0 011-1h5l2 2h8a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',link:'<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>',home:'<path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/>',gavel:'<path d="M14 5l5 5M11.5 7.5l5 5M8 11l5 5M3 21l7-7M13.5 4.5l6 6-3 3-6-6z"/><path d="M10.5 8.5l-3 3 6 6 3-3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',clip:'<rect x="7" y="4" width="10" height="4" rx="1.2"/><path d="M7 6H6a2 2 0 00-2 2v11a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-1M9 13h6M9 17h4"/>',snip:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M9 10h6M9 14h4"/>',check:'<path d="M5 12.5l4.2 4L19 7"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',del:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',re:'<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18M10 12v3h4v-3"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',cmd:'<path d="M4 17l6-5-6-5M12 19h8"/>',kit:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>'};
+const ICO={note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',shot:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M9 12h6M12 9v6"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',ocr:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>',eraser:'<path d="M16 4l5 5-9 9H7l-3-3z"/><path d="M11 9l5 5M7 18h13"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.4"/>',prev:'<path d="M6 5v14"/><path d="M19 5L9 12l10 7z" fill="currentColor"/>',next:'<path d="M18 5v14"/><path d="M5 5l10 7-10 7z" fill="currentColor"/>',vol:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',mute:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 10l4 4M21 10l-4 4"/>',hour:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>',folder:'<path d="M3 7a1 1 0 011-1h5l2 2h8a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',link:'<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>',home:'<path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/>',gavel:'<path d="M14 5l5 5M11.5 7.5l5 5M8 11l5 5M3 21l7-7M13.5 4.5l6 6-3 3-6-6z"/><path d="M10.5 8.5l-3 3 6 6 3-3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',clip:'<rect x="7" y="4" width="10" height="4" rx="1.2"/><path d="M7 6H6a2 2 0 00-2 2v11a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-1M9 13h6M9 17h4"/>',snip:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M9 10h6M9 14h4"/>',check:'<path d="M5 12.5l4.2 4L19 7"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',del:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',re:'<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',take:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18M10 12v3h4v-3"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',cmd:'<path d="M4 17l6-5-6-5M12 19h8"/>',kit:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>',rec:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',replay:'<path d="M4.5 13a7.5 7.5 0 102.2-6.3L4 9.4"/><path d="M4 4.5v5h5"/><path d="M10.5 9.5l4.5 3-4.5 3z" fill="currentColor"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.3 2.8-.6.8 2.7 2.6 1.1-.6 2.8 1.6 2.3-2 1.9.3 2.8-2.7.8-1.1 2.6-2.8-.6L12 21.2l-1.6-2.3-2.8.6-.8-2.7-2.6-1.1.6-2.8L3.2 12l2-1.9-.3-2.8 2.7-.8 1.1-2.6 2.8.6z"/>',stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${ICO[n]}</svg>`;
 
 /* ================= справочники ================= */
@@ -903,11 +968,12 @@ const BUILT={cases:['ivent_gold_case','silver_case','bronze_case'],fracs:['fsbu'
 const ALIAS=[[/тяж\S*\s+(брон|армор)/,'HighArmor'],[/средн\S*\s+(брон|армор)/,'MediumArmor'],[/легк\S*\s+(брон|армор)/,'SmallArmor'],[/брон|армор|бронежилет/,'HighArmor'],[/больш\S*\s+(апт|хил)/,'HighHealth'],[/мал\S*\s+(апт|хил)/,'SmallHealth'],[/апт|хилк|медкит/,'MediumHealth'],[/дефиб/,'Defibrillator'],[/парашют/,'gadget_parachute'],[/(^|\s)ак(\s|$|-)|калаш/,'weapon_assaultrifle'],[/шокер|тайзер/,'weapon_stungun'],[/обезбол/,'Milpainkillers'],[/спецснар/,'SpecGear'],[/материал/,'materials']];
 
 /* ================= профили и хранилище ================= */
+const REC_DEF={fps:30,q:'mid',audio:true,cursor:true,hide:true,rlen:120,replay:false};
 const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motion:'full',zoom:100,density:'normal',radius:'soft',glass:72,islFx:true,islSpring:'bouncy',islTone:'theme',hol:'auto',holSnow:true,holGarland:true,holCap:true};
 const DEF={chat:'t',send:'enter',panic:'esc',open:300,type:200,gap:900,start:3000,method:'paste',oneChat:false,direct:false,min:true,
  waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',guard:true,guardAct:'pause',limit:20000,confirmN:10,rate:20,
  verify:true,ocrPos:'tl',phrases:'не найден\nНеверный статик\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
- hkOn:true,hk:{run:'f8',pause:'f9',retry:'f10',ovl:'f11',tools:'f7'},clipHist:true,islAuto:true,tools:['clip','snip','amn'],pinTabs:[],tray:true,qMini:false,look:null,
+ hkOn:true,hk:{run:'f8',pause:'f9',retry:'f10',ovl:'f11',tools:'f7',rec:'alt+f9',clip:'alt+f10'},rec:null,clipHist:true,islAuto:true,tools:['clip','snip','amn'],pinTabs:[],tray:true,qMini:false,look:null,
  ovl:true,ovlPos:'tr',ovlSize:'m',ovlOp:90,
 
  upd:true,updUrl:'',bkAuto:true,bkKeep:10,
@@ -924,7 +990,7 @@ try{DB=JSON.parse(localStorage.getItem('hunshade2')||'null')}catch(e){}
 if(!DB&&window.__hsState&&window.__hsState.profiles)DB=window.__hsState;
 if(!DB){DB={v:2,active:'',profiles:[]};let old=null;try{old=JSON.parse(localStorage.getItem('hunshade')||'null')}catch(e){}
  const p={id:uid(),name:'Основной',S:old?{...blank(),...old}:seed(blank())};DB.profiles.push(p);DB.active=p.id}
-const fix=S=>{const b=blank();if(S.cfg&&!S.cfg.islV2){S.cfg.islAuto=true;S.cfg.islV2=1}if(S.cfg&&Array.isArray(S.cfg.tools)&&!S.cfg.amnV){if(!S.cfg.tools.includes('amn'))S.cfg.tools.push('amn');S.cfg.amnV=1}if(S.cfg)S.cfg.look={...LOOK_DEF,...(S.cfg.look||{})};if(S.cfg&&!S.cfg.islV3){S.cfg.look.islTone='theme';S.cfg.islV3=1}if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);return S};
+const fix=S=>{const b=blank();if(S.cfg&&!S.cfg.islV2){S.cfg.islAuto=true;S.cfg.islV2=1}if(S.cfg&&Array.isArray(S.cfg.tools)&&!S.cfg.amnV){if(!S.cfg.tools.includes('amn'))S.cfg.tools.push('amn');S.cfg.amnV=1}if(S.cfg)S.cfg.look={...LOOK_DEF,...(S.cfg.look||{})};if(S.cfg&&!S.cfg.islV3){S.cfg.look.islTone='theme';S.cfg.islV3=1}if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);S.cfg.rec={...REC_DEF,...(S.cfg.rec||{})};if(!(S.cfg.rec.rlen>=60))S.cfg.rec.rlen=REC_DEF.rlen;return S};
 DB.profiles.forEach(p=>fix(p.S));
 let P=DB.profiles.find(p=>p.id===DB.active)||DB.profiles[0],S=P.S;
 const save=()=>{try{localStorage.setItem('hunshade2',JSON.stringify(DB))}catch(e){};BK.save&&BK.save(DB);BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk})};
@@ -952,9 +1018,26 @@ const T=[
  {id:'amn',n:'Амнистия',d:'Снятие наказания по номеру амнистии.',f:[['k','Наказание','pun'],PID,['num','Номер амнистии','n']]},
  {id:'list',n:'Списком',d:'Готовые команды, по одной в строке.'}];
 const PUN=[['unban','Бан'],['unmute','Мут'],['unwarn','Варн'],['unpacifist','Пацифист']];
-const KIND=c=>{const w=(c.match(/^\/(\S+)/)||[])[1]||'';return w==='gcase'?'Кейс':w==='addcredits'?'Донат':w==='giveitem'?'Предмет':w.startsWith('f_')?'Фракция':w==='changename'?'Ник':w==='wizardreset'?'Пол':/^un/.test(w)?'Амнистия':'Команда'};
+const KIND=c=>{const w=(c.match(/^\/(\S+)/)||[])[1]||'';return w==='gcase'?'Кейс':w==='addcredits'?'Донат':w==='giveitem'?'Предмет':/^(removecase|reduceitem|reducecredits)$/.test(w)?'Изъятие':w.startsWith('f_')?'Фракция':w==='changename'?'Ник':w==='wizardreset'?'Пол':/^un/.test(w)?'Амнистия':'Команда'};
 const credOf=c=>{const x=c.match(/^\/addcredits\s+\S+\s+(\d+)/i);return x?+x[1]:0};
-const pidOf=c=>{const x=c.match(/^\/(?:gcase|addcredits|giveitem|changename|wizardreset|un\w+)\s+(\d+)/i);return x?x[1]:''};
+const pidOf=c=>{const x=c.match(/^\/(?:gcase|addcredits|giveitem|removecase|reduceitem|reducecredits|changename|wizardreset|un\w+)\s+(\d+)/i);return x?x[1]:''};
+/* ---- изъятие выданного (кнопка в журнале) ----
+ Выдача → команда изъятия и номер поля с количеством. Поля до количества (игрок/фракция, предмет/кейс/ограбление)
+ у выдачи и изъятия совпадают — по ним изъятие находит, что именно оно забрало. */
+const REV={gcase:['removecase',3],giveitem:['reduceitem',3],addcredits:['reducecredits',2],f_additem:['f_reduceitem',3],f_addmoney:['f_reducemoney',2],f_addrobbery:['f_reducerobbery',3]};
+const REVN=Object.fromEntries(Object.entries(REV).map(([g,[r,n]])=>[r,[g,n]]));
+const cmdW=c=>(String(c).trim().match(/^\/(\S+)/)||[])[1]||'';
+const isRev=c=>!!REVN[cmdW(c)];
+function revKey(c){const a=String(c).trim().split(/\s+/),w=cmdW(c),g=REV[w]?w:REVN[w]?REVN[w][0]:null;return g?[g,...a.slice(1,REV[g][1])].join(' '):null}
+function revAmt(c){const w=cmdW(c),n=(REV[w]||REVN[w]||[])[1];return n?+String(c).trim().split(/\s+/)[n]||0:0}
+function revCmd(c,amt,why){const a=String(c).trim().split(/\s+/),r=REV[cmdW(c)];return r?['/'+r[0],...a.slice(1,r[1]),amt,why].join(' '):null}
+// Сколько ещё можно изъять у каждой выдачи (id → количество). Изъятие гасит самые свежие выдачи того же
+// «что именно», сделанные до него; ошибки и записи, помеченные ошибочными, не считаются.
+function revLeft(rows){const by={},left={};
+ [...rows].filter(x=>x.st!=='err'&&!x.voided).sort((p,q)=>p.ts-q.ts).forEach(x=>{const k=revKey(x.c);if(!k)return;
+  if(!isRev(x.c)){left[x.id]=revAmt(x.c);(by[k]||(by[k]=[])).push(x);return}
+  let m=revAmt(x.c);for(const o of [...(by[k]||[])].reverse()){if(m<=0)break;const d=Math.min(m,left[o.id]);left[o.id]-=d;m-=d}});
+ return left}
 const ids=s=>[...new Set(String(s).split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))];
 const overLimit=L=>L.find(c=>credOf(c)>S.cfg.limit);
 function human(c){const a=c.trim().split(/\s+/),w=a[0];
@@ -966,6 +1049,10 @@ function human(c){const a=c.trim().split(/\s+/),w=a[0];
  if(w==='/changename')return`Ник ${a[2]} ${a[3]} → ${a[1]}`;
  if(w==='/f_reducesupply')return`${NM(a[2])} −${(+a[3]||0).toLocaleString('ru')} у «${NM(a[1])}»`;
  if(w==='/f_addrobbery')return`Ограбление ${a[2]} +${(+a[3]||0).toLocaleString('ru')} для «${NM(a[1])}»`;
+ if(w==='/removecase'||w==='/reduceitem')return`Изъятие: ${NM(a[2])} × ${a[3]} у ${a[1]}`;
+ if(w==='/reducecredits')return`Изъятие: ${(+a[2]||0).toLocaleString('ru')} кредитов у ${a[1]}`;
+ if(w==='/f_reducemoney')return`${(+a[2]||0).toLocaleString('ru')} из бюджета «${NM(a[1])}»`;
+ if(w==='/f_reducerobbery')return`Ограбление ${a[2]} −${(+a[3]||0).toLocaleString('ru')} у «${NM(a[1])}»`;
  if(/^\/un/.test(w))return`Снятие: ${(PUN.find(p=>'/'+p[0]===w)||[,''])[1]} → ${a[1]}`;return''}
 
 /* ================= распознавание текста (импорт и палитра) ================= */
@@ -989,7 +1076,7 @@ function parsePart(p,pid,r){const l=low(p);
  В очередь из импорта, буфера и области экрана попадают только команды HunShade
  с правильными значениями: числа — числа, предметы/кейсы/фракции — из справочников. */
 // pid — ID игрока; case/item/frac — из справочника или похоже на ID; ref — ID склада/ограбления; n — до 1000 игроку, до 100 000 на склад; qty — до 1 000 000
-const CMDS={gcase:['pid','case','n','r'],f_reducesupply:['frac','ref','qty','r'],f_addrobbery:['frac','ref','qty','r'],addcredits:['pid','cr','r'],giveitem:['pid','item','n','r'],f_additem:['frac','item','n','r'],f_reduceitem:['frac','item','n','r'],f_addmoney:['frac','money','r'],changename:['pid','word','word'],wizardreset:['pid','r'],unban:['pid','r'],unmute:['pid','r'],unwarn:['pid','r'],unpacifist:['pid','r']};
+const CMDS={gcase:['pid','case','n','r'],f_reducesupply:['frac','ref','qty','r'],f_addrobbery:['frac','ref','qty','r'],addcredits:['pid','cr','r'],giveitem:['pid','item','n','r'],f_additem:['frac','item','n','r'],f_reduceitem:['frac','item','n','r'],f_addmoney:['frac','money','r'],removecase:['pid','case','n','r'],reduceitem:['pid','item','n','r'],reducecredits:['pid','money','r'],f_reducemoney:['frac','money','r'],f_reducerobbery:['frac','ref','qty','r'],changename:['pid','word','word'],wizardreset:['pid','r'],unban:['pid','r'],unmute:['pid','r'],unwarn:['pid','r'],unpacifist:['pid','r']};
 const CMD_NAMES=Object.keys(CMDS).sort((a,b)=>b.length-a.length).join('|');
 // Частые ошибки распознавания: «/» читается как | l I \ ; цифры — как буквы
 const fixSlash=t=>String(t).replace(new RegExp('(^|[\\s:>\\]»"\'(])(?:[\\/|\\\\lI1]\\s?|\\/\\s)('+CMD_NAMES+')(?=\\s|$)','gi'),(m,pre,n)=>pre+'/'+n.toLowerCase());
@@ -1292,7 +1379,7 @@ const MED={d:null,at:0,cover:'',vol:null,volAt:0};
 const VIZ={on:false,live:false,t:0,b:[],s:new Array(24).fill(0),raf:0,col:'',colAt:0};
 const CARDS=[];let CARD=null,cardT=0;
 const miniTabs=()=>{const on=S.cfg.tools||[];return[{id:'home',name:'Главная',icon:'home',mini:iHome},{id:'hist',name:'Буфер',icon:'clip',mini:iHist},
- ...(on.includes('amn')?[{id:'amn',name:'Амнистии',icon:'gavel',mini:mAmn}]:[]),{id:'queue',name:'Очередь',icon:'box',mini:mQueue},{id:'note',name:'Заметки',icon:'note',mini:iNote},{id:'text',name:'Текст',icon:'text',mini:iText}]};
+ ...(on.includes('amn')?[{id:'amn',name:'Амнистии',icon:'gavel',mini:mAmn}]:[]),{id:'queue',name:'Очередь',icon:'box',mini:mQueue},{id:'note',name:'Заметки',icon:'note',mini:iNote},{id:'text',name:'Текст',icon:'text',mini:iText},{id:'rec',name:'Запись',icon:'rec',mini:iRec}]};
 const winOnly=()=>toast('Работает в приложении HunShade для Windows','er');
 addEventListener('hs-island',e=>{if('cur' in e.detail){document.documentElement.classList.toggle('nocur',!e.detail.cur);return}const st=e.detail.st,was=MINI.st;MINI.st=st;MINI.on=st!=='off';window.__islOn=MINI.on;const h=document.documentElement;
  h.classList.toggle('mini',MINI.on);h.classList.toggle('isl-open',st==='open');h.classList.toggle('isl-card',st==='card');
@@ -1356,7 +1443,8 @@ function drawBody(){const T=miniTabs(),t=T.find(x=>x.id===MINI.tab)||T[0];const 
 /* ---------- плашка ---------- */
 function pillHTML(){const I=ISL(),T=I.timer,m=MED.d,amnNew=AMN.cur&&!(S.amnHist||[]).some(h=>h.num&&h.num===AMN.cur.num),volShow=MED.vol&&MED.vol.v>=0&&Date.now()-MED.volAt<1800;
  const lead=m&&MED.cover?`<img class="pcov ${m.playing?'on':''}" src="${MED.cover}" alt="">`:m?`<span class="pcov ph">${ic('music')}</span>`:'<span class="mlg">H</span>';
- const chips=[volShow?`<span class="ichip">${ic(MED.vol.mute?'mute':'vol')}${MED.vol.mute?'выкл':MED.vol.v}</span>`:'',
+ const chips=[REC.rec?`<span class="ichip recc" title="Идёт запись экрана"><i class="rdot"></i>${mmss(Date.now()-REC.since)}</span>`:REC.replay?`<span class="ichip rpl" title="Мгновенный повтор: ${esc(recKey('clip'))} — сохранить последние ${esc(rlenTxt(RECC().rlen))}">${ic('replay')}</span>`:'',
+  volShow?`<span class="ichip">${ic(MED.vol.mute?'mute':'vol')}${MED.vol.mute?'выкл':MED.vol.v}</span>`:'',
   T&&T.end>Date.now()?`<span class="ichip tmr" title="${esc(T.label||'Таймер')}">${ic('hour')}${mmss(T.end-Date.now())}</span>`:'',
   amnNew?`<span class="ichip amn">${ic('gavel')}№${esc(AMN.cur.num||'?')}</span>`:'',S.queue.length?`<span class="ichip">${ic('box')}${S.queue.length}</span>`:''].join('');
  const tail=RUN?'<span class="iwave run"><i></i><i></i><i></i><i></i></span>':m&&m.playing?'<span class="iwave eq"><i></i><i></i><i></i><i></i></span>':TOOLS.clip?'<span class="dot ok" title="Команды из буфера включены"></span>':'<span class="pdots"><i></i><i></i><i></i></span>';
@@ -1413,7 +1501,8 @@ addEventListener('hs-kit',e=>{const d=e.detail;switch(d.k){
  case 'alarm':alarmFire(d.id);break;
  case 'open':toast('Не найден файл: '+d.fail,'er');break;
  case 'siteicon':linkIconIn(d);break;
- case 'viz':vizIn(d);break}});
+ case 'viz':vizIn(d);break;
+ case 'rec':recEv(d);break}});
 
 /* ---------- музыка и громкость ---------- */
 const appNm=a=>{a=String(a||'').split('!').pop().replace(/\.exe$/i,'');return({msedge:'Edge',chrome:'Chrome',firefox:'Firefox','308046B0AF4A39CB':'Firefox',Spotify:'Spotify',SpotifyAB:'Spotify'}[a]||a.split('.').pop()).slice(0,20)};
@@ -1460,10 +1549,11 @@ function vizDraw(){VIZ.raf=0;if(!VIZ.live)return;const s=VIZ.s,b=VIZ.b;
   const c=$('#isl .isl-viz');if(c)vizCanvas(c,true,4)}
  else if(MINI.st==='open'){const c=$('#imed .imviz');if(c)vizCanvas(c,false,7)}
  VIZ.raf=requestAnimationFrame(vizDraw)}
-async function volGet(a=''){if(!BK.volume)return;try{const r=await BK.volume(a);if(r&&r.v>=0){MED.vol=r;if(a)MED.volAt=Date.now();drawVol();if(MINI.st==='pill')drawPill()}}catch(e){}}
+// пока играет музыка, громкость меняется только у её приложения (микшер Windows), иначе — общая
+async function volGet(a=''){if(!BK.volume)return;try{const r=await BK.volume(a,MED.d&&MED.d.app||'');if(r&&r.v>=0){MED.vol=r;if(a)MED.volAt=Date.now();drawVol();if(MINI.st==='pill')drawPill()}}catch(e){}}
 function drawVol(){const box=$('#ivol');if(!box)return;const v=MED.vol;if(!v||v.v<0){box.hidden=true;return}box.hidden=false;
  const r=box.querySelector('input');if(document.activeElement!==r&&!box.matches(':active'))r.value=v.mute?0:v.v;box.querySelector('b').textContent=v.mute?'выкл':v.v;
- box.querySelector('button').innerHTML=ic(v.mute?'mute':'vol');box.style.setProperty('--p',(v.mute?0:v.v)+'%')}
+ box.querySelector('button').innerHTML=ic(v.mute?'mute':'vol');box.title=v.app?`Громкость ${appNm(MED.d&&MED.d.app)} — игра и Discord не меняются`:'Общая громкость компьютера';box.style.setProperty('--p',(v.mute?0:v.v)+'%')}
 let volBusy=0;
 $('#mini').addEventListener('wheel',e=>{if(!MINI.on||!BK.volume||document.documentElement.classList.contains('nocur'))return;if(MINI.st==='open'&&!e.target.closest('.imed,.ivol,.ihd'))return;e.preventDefault();
  const now=Date.now();if(now-volBusy<45)return;volBusy=now;volGet(e.deltaY<0?'+2':'-2')},{passive:false});
@@ -1488,6 +1578,76 @@ function iHome(){const b=$('#mbody'),Q=S.queue,cr=Q.reduce((a,q)=>a+credOf(q.c),
   if(k==='shot')BK.kit('snip:shot');else if(k==='full')BK.kit('shot:full');else if(k==='ocr')BK.kit('snip:text');else if(k==='cmds')BK.tools('snip');
   else if(k==='plain'){let t='';try{t=await BK.clipText()}catch(e){}if(!t)return toast('В буфере обмена нет текста','er');BK.paste(t)}
   else if(k==='amn'){MINI.tab='amn';renderMini();if(!AMN.cur)amnFromClip(false)}else if(k==='queue'){MINI.tab='queue';renderMini()}else if(k==='full2')BK.win('mini:expand')})}
+
+/* ---------- запись экрана и мгновенный повтор ----------
+   Как Instant Replay у NVIDIA: включённый повтор всё время держит последние N секунд экрана со звуком,
+   клавиша (Alt+F10) сохраняет их в «Видео\HunShade». Alt+F9 — обычная запись: старт / стоп.
+   Пишет приложение (видеокарта кодирует H.264); островок и окно HunShade в запись не попадают. */
+const REC={rec:false,since:0,replay:false,rsince:0,saving:false,err:'',w:0,h:0,fps:0,audio:false};
+const RECC=()=>S.cfg.rec||(S.cfg.rec={...REC_DEF});
+const recKey=k=>String(S.cfg.hkOn&&S.cfg.hk[k]||'').toUpperCase();
+const rlenTxt=n=>`${Math.round(n/60)} мин`;
+function recCfgSend(){if(!BK.rec)return Promise.resolve();const r=RECC();return BK.rec('cfg:'+JSON.stringify({fps:r.fps,q:r.q,audio:r.audio,cursor:r.cursor,hide:r.hide,rlen:r.rlen})).then(recState).catch(()=>{})}
+function recDo(a){if(!BK.rec)return winOnly();BK.rec(a).then(recState).catch(()=>{})}
+function recState(d){if(!d||!('rec' in d))return;const was=REC.err;REC.rec=!!d.rec;REC.since=d.since||0;REC.replay=!!d.replay;REC.rsince=d.rsince||0;REC.err=d.err||'';
+ if(d.w){REC.w=d.w;REC.h=d.h;REC.fps=d.fps;REC.audio=!!d.audio}
+ if(REC.err&&REC.err!==was)cardShow({title:'Запись экрана недоступна',sub:REC.err,icon:'x',tone:'er',w:540,ttl:8000});
+ recDraw()}
+// миниатюра для ленты «Последние видео» — маленькая, чтобы не раздувать сохранённые данные
+function thumbSmall(src){return new Promise(res=>{if(!src)return res('');const i=new Image();i.onload=()=>{const w=192,h=Math.round(w*i.height/i.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);res(c.toDataURL('image/jpeg',.72))};i.onerror=()=>res('');i.src=src})}
+function recEv(d){
+ if(d.saving){REC.saving=true;recDraw();return}
+ if(d.saved){const s=d.saved,I=ISL();REC.saving=false;const it={path:s.path,kind:s.kind,dur:s.dur,at:Date.now(),thumb:''};I.recs=[it,...(I.recs||[]).filter(x=>x.path!==s.path)].slice(0,6);save();
+  thumbSmall(s.thumb).then(t=>{if(t){it.thumb=t;save();recDraw()}});
+  cardShow({img:s.thumb||'',icon:s.kind==='clip'?'replay':'rec',tone:'ok',title:s.kind==='clip'?'Повтор сохранён':'Запись сохранена',sub:`${mmss(s.dur)} · папка «Видео\\HunShade»`,sub2:s.path.split('\\').pop(),w:520,h:s.thumb?112:76,ttl:7000,
+   acts:[[ic('play'),()=>BK.kit('open:'+s.path),'','Открыть видео'],[ic('folder'),()=>BK.kit('folder:'+s.path),'','Показать в папке'],[ic('check'),null,'pri','Готово']]});snd('ok');recDraw();return}
+ if(d.fail){REC.saving=false;cardShow({title:'Видео не сохранилось',sub:d.fail,icon:'x',tone:'er',w:540,ttl:8000});recDraw();return}
+ recState(d)}
+function recDraw(){if(MINI.on&&MINI.st==='pill')drawPill();if(MINI.st==='open'&&MINI.tab==='rec')iRec()}
+const RLENS=[1,2,3,5,10,15,20];
+// примерный размер минуты видео: картинка по выбранному качеству + звук 192 кбит/с
+const recMBmin=()=>{const r=RECC(),w=REC.w||1920,h=REC.h||1080,fps=REC.w?REC.fps:r.fps,bpp={low:.07,mid:.12,high:.2}[r.q]||.12;return Math.min(80e6,Math.max(2e6,w*h*fps*bpp))*60/8/1e6+1.4};
+const mbTxt=mb=>mb>=1000?(mb/1000).toFixed(1).replace('.',',')+' ГБ':Math.round(mb)+' МБ';
+// раз в секунду — только цифры, без перерисовки вкладки (иначе перезапускаются анимации)
+function recTick(){if(MINI.st!=='open'||MINI.tab!=='rec')return;
+ if(REC.rec&&$('#irtm'))$('#irtm').textContent=mmss(Date.now()-REC.since);
+ const bf=$('#irbf');if(bf&&REC.replay){const L=RECC().rlen*1000,got=Math.min(L,REC.rsince?Date.now()-REC.rsince:0);bf.querySelector('i').style.width=(got/L*100).toFixed(1)+'%';bf.classList.toggle('full',got>=L);
+  bf.querySelector('small').innerHTML=got>=L?`<span>Буфер заполнен — сохранится ровно ${rlenTxt(RECC().rlen)}</span><span>≈ ${mbTxt(recMBmin()*RECC().rlen/60)}</span>`:`<span>Накоплено ${mmss(got)} из ${mmss(L)}</span><span>≈ ${mbTxt(recMBmin()*got/60000)}</span>`}}
+setInterval(recTick,1000);
+function recBoot(){if(!BK.rec)return;recCfgSend().then(()=>{if(RECC().replay)recDo('replay:on')})}
+function iRec(){const b=$('#mbody');if(!b)return;b.className='ibody rec';if(MINI.recSet)return recSettings(b);
+ const r=RECC(),I=ISL(),L=(I.recs||[]).slice(0,4),kR=recKey('rec'),kC=recKey('clip'),on=REC.rec,rp=REC.replay,li=Math.max(0,RLENS.indexOf(Math.round(r.rlen/60)));
+ const res=REC.w?`${REC.w}×${REC.h}`:'Монитор с игрой',fps=REC.w?REC.fps:r.fps,aud=REC.w?REC.audio:r.audio;
+ b.innerHTML=`<section class="rk rk-rec ${on?'on':''}"><div class="rkh"><span class="rki">${ic('rec')}</span><b>Запись экрана</b><span class="sp"></span>${on?'<span class="rlive"><i></i>REC</span>':kR?`<span class="kbd">${esc(kR)}</span>`:''}</div>
+  <div class="rkm"><button class="rgo" id="irgo" aria-label="${on?'Остановить запись':'Начать запись'}" title="${on?'Остановить':'Начать запись'}${kR?` · ${esc(kR)}`:''}">${ic(on?'stop':'rec')}</button>
+   <div class="rkt">${on?`<b id="irtm">${mmss(Date.now()-REC.since)}</b><small>${kR?`Стоп — кнопка или <span class="kbd">${esc(kR)}</span>`:'Нажмите, чтобы остановить'}</small>`:`<b>Записать экран</b><small>${kR?`Кнопка слева или <span class="kbd">${esc(kR)}</span> прямо в игре`:'Кнопка слева — клавишу можно назначить в настройках'}</small>`}</div></div>
+  <div class="rkf"><span class="rtag">${ic('screen')}${esc(res)}</span><span class="rtag">${fps} к/с</span><span class="rtag ${aud?'':'off'}">${ic(aud?'vol':'mute')}${aud?'со звуком':'без звука'}</span></div></section>
+ <section class="rk rk-rpl ${rp?'on':''}"><div class="rkh"><span class="rki">${ic('replay')}</span><b>Мгновенный повтор</b><span class="sp"></span><label class="sw" title="${rp?'Выключить':'Включить'} повтор"><input type="checkbox" id="irpon" ${rp?'checked':''} aria-label="Мгновенный повтор"></label></div>
+  <div class="rlen"><span>Хранить последние</span><b id="irlv">${RLENS[li]}<em>мин</em></b></div>
+  <div><input type="range" class="rsl" id="irsl" min="0" max="${RLENS.length-1}" step="1" value="${li}" style="--p:${(li/(RLENS.length-1)*100).toFixed(1)}%" aria-label="Длина повтора"><div class="rtk">${RLENS.map((m,i)=>`<span class="${i===li?'on':''}">${m}</span>`).join('')}</div></div>
+  ${rp?`<div class="rbuf" id="irbf"><div class="rbar"><i style="width:0"></i></div><small></small></div>`:`<p class="rnote">Включите — HunShade будет держать в фоне последние ${RLENS[li]} мин игры, как Instant Replay у NVIDIA.</p>`}
+  <button class="rsave ${REC.saving?'busy':''}" id="irsave" ${rp&&!REC.saving?'':'disabled'}>${ic('replay')}${REC.saving?'Сохраняем…':`Сохранить ${RLENS[li]} мин`}${kC&&!REC.saving?`<span class="kbd">${esc(kC)}</span>`:''}</button></section>
+ <section class="rstrip">${L.length?`<div class="rvs">${L.map((x,i)=>`<button class="rv ${x.kind} ${x.thumb?'':'ph'}" data-ro="${i}" ${x.thumb?`style="background-image:url('${x.thumb}')"`:''} title="${esc(x.path.split('\\').pop())}\nКлик — открыть · правая кнопка — показать в папке">${x.thumb?'':`<span class="rvb">${ic(x.kind==='clip'?'replay':'rec')}</span>`}<span class="rvi">${ic('play')}</span><span class="rvd">${mmss(x.dur)}</span><span class="rvn">${ic(x.kind==='clip'?'replay':'rec')}${x.kind==='clip'?'Повтор':'Запись'}<span>${esc(ago(x.at))}</span></span></button>`).join('')}</div>`
+  :`<div class="rempty">${ic('folder')}<span><b>Здесь появятся ваши записи и повторы</b>Видео сохраняются в «Видео\\HunShade». Островок и окно HunShade в кадр не попадают.</span></div>`}
+  <div class="rsd"><button class="ib" id="irdir" title="Открыть папку с видео" aria-label="Открыть папку с видео">${ic('folder')}</button><button class="ib" id="irset" title="Настройки записи: кадры, качество, звук" aria-label="Настройки записи">${ic('gear')}</button></div></section>`;
+ $('#irgo').onclick=()=>recDo(on?'stop':'start');
+ $('#irpon').onchange=e=>{RECC().replay=e.target.checked;save();recDo(e.target.checked?'replay:on':'replay:off')};
+ $('#irsave').onclick=()=>recDo('save');
+ const sl=$('#irsl'),show=i=>{sl.style.setProperty('--p',(i/(RLENS.length-1)*100).toFixed(1)+'%');$('#irlv').innerHTML=`${RLENS[i]}<em>мин</em>`;b.querySelectorAll('.rtk span').forEach((x,k)=>x.classList.toggle('on',k===+i))};
+ sl.oninput=()=>show(+sl.value);sl.onchange=()=>{r.rlen=RLENS[+sl.value]*60;save();recCfgSend();iRec()};
+ $('#irdir').onclick=()=>recDo('dir');$('#irset').onclick=()=>{MINI.recSet=true;iRec()};
+ b.querySelectorAll('[data-ro]').forEach(x=>{const v=L[+x.dataset.ro];x.onclick=()=>BK.kit?BK.kit('open:'+v.path):winOnly();x.oncontextmenu=e=>{e.preventDefault();BK.kit&&BK.kit('folder:'+v.path)}});
+ recTick()}
+function recSettings(b){const r=RECC(),seg=(k,opts)=>`<div class="rseg">${opts.map(([v,l])=>`<button class="${r[k]===v?'on':''}" data-rc="${k}" data-rv="${v}">${l}</button>`).join('')}</div>`,
+  sw=(k,l,h)=>`<label class="rsw"><span><b>${l}</b><small>${h}</small></span><input type="checkbox" data-rf="${k}" ${r[k]?'checked':''} aria-label="${l}"></label>`;
+ b.innerHTML=`<section class="rset"><div class="rkh"><span class="rki">${ic('gear')}</span><b>Настройки записи</b><button class="btn sm pri" id="irsdone">Готово</button></div>
+  <div class="rsc"><div class="rsr"><span>Кадров в секунду</span>${seg('fps',[[30,'30 к/с'],[60,'60 к/с']])}<small>60 — плавнее, но файлы вдвое больше</small></div>
+   <div class="rsr"><span>Качество</span>${seg('q',[['low','Эконом'],['mid','Обычное'],['high','Высокое']])}<small>Минута видео ≈ ${mbTxt(recMBmin())}</small></div>
+   <div class="rsr"><span>Клавиши</span><small>Запись — <span class="kbd">${esc(recKey('rec')||'не назначена')}</span>, сохранить повтор — <span class="kbd">${esc(recKey('clip')||'не назначена')}</span>. Поменять: «Настройки → Горячие клавиши».</small></div></div>
+  <div class="rsc">${sw('audio','Звук','Всё, что слышно в динамиках или наушниках')}${sw('cursor','Курсор','Рисовать указатель мыши (в игре он обычно спрятан)')}${sw('hide','Скрыть HunShade','Островка и окна HunShade нет в записи, демонстрации экрана и чужих скриншотах')}</div></section>`;
+ $('#irsdone').onclick=()=>{MINI.recSet=false;iRec()};
+ b.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{const k=x.dataset.rc;r[k]=k==='q'?x.dataset.rv:+x.dataset.rv;save();recCfgSend();iRec();if(REC.rec)toast('Новые настройки — со следующей записи')});
+ b.querySelectorAll('[data-rf]').forEach(x=>x.onchange=()=>{const k=x.dataset.rf;r[k]=x.checked;save();recCfgSend();if(k==='audio'&&REC.rec)toast('Звук изменится со следующей записи')})}
 
 /* ---------- ярлыки ---------- */
 const linkHost=t=>{try{return new URL(t).host}catch(e){return''}};
@@ -1957,23 +2117,42 @@ function vKits(){const AK=allKits();if(!AK.find(k=>k.id===kitSel))kitSel=AK[0]?.
 
 /* ================= Журнал ================= */
 const fmt=ts=>{const d=new Date(ts),t=new Date();return(d.toDateString()===t.toDateString()?'Сегодня ':d.toLocaleDateString('ru',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})};
-const KINDS=['Кейс','Донат','Предмет','Фракция','Ник','Пол','Амнистия','Команда'];
+const KINDS=['Кейс','Донат','Предмет','Изъятие','Фракция','Ник','Пол','Амнистия','Команда'];
 const STN={ok:'Выдано',demo:'Демо',err:'Ошибка'};
+// Окно «Изъять»: сколько и за что; команда изъятия уходит в очередь, как при повторе выдачи.
+function revAsk(x,left){const ov=$('#ovw'),n=$('#wn'),r=$('#wr'),m=$('#wm'),full=revAmt(x.c),prev=document.activeElement;
+ $('#wp').textContent=(human(x.c)||x.c)+(left<full?`\nУже изъято ${(full-left).toLocaleString('ru')} из ${full.toLocaleString('ru')}.`:'');
+ $('#wmx').textContent=`— до ${left.toLocaleString('ru')}`;n.value=left;n.max=left;r.value=S.cfg.revWhy||'';
+ const check=()=>{const v=+n.value,why=r.value.trim().replace(/\s+/g,' ');
+  let bad=!Number.isInteger(v)||v<1?'Количество — целое число от 1':v>left?`Осталось изъять только ${left.toLocaleString('ru')}`:!why?'Укажите причину':'';
+  const c=bad?null:validateCmd(revCmd(x.c,v,why));if(c&&!c.ok)bad='Команда не прошла проверку: '+c.why;
+  m.className='eqm '+(bad?'er':'ok');m.textContent=bad||c.c;return bad?null:c.c};
+ const close=()=>{ov.classList.remove('on');document.removeEventListener('keydown',kd,true);prev&&prev.focus&&prev.focus()};
+ const go=()=>{const c=check();if(!c)return;S.cfg.revWhy=r.value.trim();close();enqueue([c],'· изъятие')};
+ const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'){e.preventDefault();go()}};
+ document.addEventListener('keydown',kd,true);n.oninput=r.oninput=check;$('#wyes').onclick=go;$('#wno').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
+ ov.classList.add('on');check();const f=r.value?n:r;f.focus();f.select()}
 function csv(L){return['Время;Команда;Описание;Тип;Игрок;Статус;Причина ошибки;Админ;Профиль',...L.map(x=>[new Date(x.ts).toLocaleString('ru'),x.c,human(x.c),KIND(x.c),pidOf(x.c),STN[x.st],x.why||'',x.a,P.name].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';'))].join('\r\n')}
 const CLD={ok:'В общем журнале',wait:'Отправляется',fail:'Не отправлено — отправится, когда появится связь',skip:'Только на этом ПК: из браузерной версии выдачи в общий журнал не попадают'};
 function logRows(){if(!cloudOn)return S.log;const ids=new Set(CJ.map(r=>r.client_id));return[...CJ.map(cloudRow),...S.log.filter(e=>!ids.has(e.id)&&['wait','fail','skip'].includes(e.cloud))].sort((x,y)=>y.ts-x.ts)}
 const cloudRow=r=>({id:'c'+r.id,cid:r.client_id,ts:Date.parse(r.created_at),c:r.cmd,st:r.status==='err'?'err':'ok',why:r.error,a:TEAM[r.user_id]||'—',mine:!!ME&&r.user_id===ME.id,voided:r.voided,cloud:'ok'});
-function vLog(){const R=logRows().filter(x=>!x.voided),today=new Date().toDateString(),T0=R.filter(x=>new Date(x.ts).toDateString()===today),G=T0.filter(x=>x.st!=='err');
+function vLog(){const R=logRows().filter(x=>!x.voided),today=new Date().toDateString(),T0=R.filter(x=>new Date(x.ts).toDateString()===today),LF=revLeft(R);
+ // выдачи: без самих изъятий и без изъятого целиком; у доната считаем то, что осталось после изъятия
+ const G=T0.filter(x=>x.st!=='err'&&!isRev(x.c)&&LF[x.id]!==0),cr=x=>credOf(x.c)?(LF[x.id]??credOf(x.c)):0;
  const unsent=S.log.filter(x=>x.cloud==='fail').length;
- const st=[['Выдано сегодня',G.length,''],['Кредитов сегодня',G.reduce((a,x)=>a+credOf(x.c),0).toLocaleString('ru'),''],['Ошибок сегодня',T0.length-G.length,'e'],['Игроков сегодня',new Set(G.map(x=>pidOf(x.c)).filter(Boolean)).size,'']];
+ const st=[['Выдано сегодня',G.length,''],['Кредитов сегодня',G.reduce((a,x)=>a+cr(x),0).toLocaleString('ru'),''],['Ошибок сегодня',T0.filter(x=>x.st==='err').length,'e'],['Игроков сегодня',new Set(G.map(x=>pidOf(x.c)).filter(Boolean)).size,'']];
  $('#view').innerHTML=`<div class="hd"><div><h1>Журнал выдач</h1><p>${cloudOn?`Общий журнал сервера «${esc(srvNm())}»: выдачи всех админов в реальном времени.`:'Журнал этого компьютера. Общий журнал появится после входа в аккаунт.'}</p></div><span class="sp"></span>${unsent?`<button class="btn dng" id="lresync">Отправить неотправленные (${unsent})</button>`:''}<button class="btn" id="lcopy">Копировать CSV</button><button class="btn" id="ldl">Сохранить CSV</button>${cloudOn?'':'<button class="btn gh" id="lclr">Очистить</button>'}</div>
  <div class="stats">${st.map(([x,y,c])=>`<div class="stat ${c}"><small>${x}</small><b>${y}</b></div>`).join('')}</div>
  <section class="card"><div class="row" style="margin-bottom:12px"><input id="lq" placeholder="Поиск: ID игрока, предмет, причина, ник админа…" style="flex:2 1 240px" value="${esc(lf.q)}"><select id="lk" style="flex:1 1 140px"><option value="">Все типы</option>${KINDS.map(k=>`<option ${lf.k===k?'selected':''}>${k}</option>`).join('')}</select><select id="ls" style="flex:1 1 130px"><option value="">Все статусы</option><option value="ok" ${lf.s==='ok'?'selected':''}>Выдано</option><option value="err" ${lf.s==='err'?'selected':''}>Ошибки</option></select>${cloudOn?`<label class="sw" style="flex:0 0 auto"><input type="checkbox" id="lmine" ${lf.mine?'checked':''}>Только мои</label>`:''}</div>
  <div class="scroll"><table><thead><tr><th>Время</th>${cloudOn?'<th>Админ</th>':''}<th>Команда</th><th>Статус</th><th title="Общий журнал">Сервер</th><th></th></tr></thead><tbody id="lt"></tbody></table></div>
  ${S.sample&&!cloudOn?'<p class="sample">Первые записи — пример для демонстрации. Очистите журнал перед работой.</p>':''}</section>`;
  const fl=()=>logRows().filter(x=>(!lf.k||KIND(x.c)===lf.k)&&(!lf.s||(lf.s==='ok'?x.st!=='err':x.st===lf.s))&&(!lf.mine||x.mine||!x.cid)&&(!lf.q||low(x.c+' '+human(x.c)+' '+(x.why||'')+' '+(x.a||'')).includes(low(lf.q))));
- drawLog=()=>{if(view!=='log'||!$('#lt'))return;const L=fl();$('#lt').innerHTML=L.length?L.slice(0,400).map(x=>`<tr style="${x.voided?'opacity:.45':''}"><td style="white-space:nowrap;color:var(--mu)">${fmt(x.ts)}</td>${cloudOn?`<td style="white-space:nowrap">${esc(x.cid?x.a:(S.cfg.admin||'вы'))}</td>`:''}<td class="c">${x.voided?'<s>':''}${esc(x.c)}${x.voided?'</s>':''}<small>${esc(x.st==='err'?'Ответ сервера: '+x.why:human(x.c))}${x.voided?' · помечена ошибочной':''}</small></td><td><span class="bd ${x.st}">${STN[x.st]}</span></td><td><span class="sy ${x.cloud==='skip'?'':x.cloud||''}" title="${CLD[x.cloud]||'Не синхронизируется'}"></span></td><td><button class="btn sm gh" data-re="${x.id}" title="Повторить — добавить в очередь">${ic('re')}</button></td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:28px">Записей нет</td></tr>`;
-  $$('[data-re]').forEach(b=>b.onclick=()=>{const x=logRows().find(y=>y.id===b.dataset.re);if(x)enqueue([x.c],'· повтор')})};
+ // пометка у выдачи, по которой прошло изъятие, и кнопка «Изъять», пока есть что изымать
+ const rvTag=(x,LF)=>{const l=LF[x.id],full=revAmt(x.c);return isRev(x.c)||l==null||l>=full?'':l===0?' · изъято':` · изъято ${(full-l).toLocaleString('ru')} из ${full.toLocaleString('ru')}`};
+ const rvBtn=(x,LF)=>LF[x.id]>0?`<button class="btn sm gh" data-rv="${x.id}" title="Изъять — добавить в очередь команду изъятия">${ic('take')}</button>`:'';
+ drawLog=()=>{if(view!=='log'||!$('#lt'))return;const L=fl(),LF=revLeft(logRows());$('#lt').innerHTML=L.length?L.slice(0,400).map(x=>`<tr style="${x.voided?'opacity:.45':LF[x.id]===0?'opacity:.6':''}"><td style="white-space:nowrap;color:var(--mu)">${fmt(x.ts)}</td>${cloudOn?`<td style="white-space:nowrap">${esc(x.cid?x.a:(S.cfg.admin||'вы'))}</td>`:''}<td class="c">${x.voided?'<s>':''}${esc(x.c)}${x.voided?'</s>':''}<small>${esc(x.st==='err'?'Ответ сервера: '+x.why:human(x.c))}${x.voided?' · помечена ошибочной':''}${rvTag(x,LF)}</small></td><td><span class="bd ${x.st}">${STN[x.st]}</span></td><td><span class="sy ${x.cloud==='skip'?'':x.cloud||''}" title="${CLD[x.cloud]||'Не синхронизируется'}"></span></td><td style="white-space:nowrap"><button class="btn sm gh" data-re="${x.id}" title="Повторить — добавить в очередь">${ic('re')}</button>${rvBtn(x,LF)}</td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:28px">Записей нет</td></tr>`;
+  $$('[data-re]').forEach(b=>b.onclick=()=>{const x=logRows().find(y=>y.id===b.dataset.re);if(x)enqueue([x.c],'· повтор')});
+  $$('[data-rv]').forEach(b=>b.onclick=()=>{const R=logRows(),x=R.find(y=>y.id===b.dataset.rv),l=x&&revLeft(R)[x.id];if(l>0)revAsk(x,l)})};
  $('#lq').oninput=e=>{lf.q=e.target.value;drawLog()};$('#lk').onchange=e=>{lf.k=e.target.value;drawLog()};$('#ls').onchange=e=>{lf.s=e.target.value;drawLog()};if($('#lmine'))$('#lmine').onchange=e=>{lf.mine=e.target.checked;drawLog()};
  if($('#lresync'))$('#lresync').onclick=()=>{flushOut();toast('Отправляем…')};
  $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText(csv(fl()));toast('CSV скопирован — вставьте в Excel или Google Таблицы','ok')}catch(e){toast('Буфер обмена недоступен','er')}};
@@ -2006,7 +2185,7 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
   ${num('rate','Антифлуд: не больше команд в минуту','0 — без ограничения. При достижении лимита — автопауза',1)}${num('limit','Лимит кредитов на одну команду','',1000)}
   ${num('confirmN','Подтверждать запуск от N команд','0 — не спрашивать',1)}</div></section>`,
  keys:()=>`<section class="card"><h3>Глобальные горячие клавиши</h3>${sw('hkOn','Включить','Работают поверх игры, даже когда HunShade свёрнут. Без них всё работает через кнопки')}
-  ${[['run','Запустить очередь','Из игры: выдача начинается сразу, без ожидания'],['pause','Пауза / продолжить',''],['retry','Повторить ошибочные','Команды, не прошедшие проверку'],['tools','Островок: раскрыть / свернуть','Работает в игре, браузере, где угодно']].map(([k,l,h])=>`<div class="hk"><div><b>${l}</b><small>${h}</small></div><input class="key" readonly data-key="hk.${k}" value="${esc(c.hk[k])}" aria-label="${l}" title="Кликните и нажмите сочетание"></div>`).join('')}
+  ${[['run','Запустить очередь','Из игры: выдача начинается сразу, без ожидания'],['pause','Пауза / продолжить',''],['retry','Повторить ошибочные','Команды, не прошедшие проверку'],['tools','Островок: раскрыть / свернуть','Работает в игре, браузере, где угодно'],['rec','Запись экрана: старт / стоп','Видео сохраняется в «Видео\\HunShade»'],['clip','Мгновенный повтор: сохранить','Последние секунды игры, если повтор включён во вкладке «Запись» островка']].map(([k,l,h])=>`<div class="hk"><div><b>${l}</b><small>${h}</small></div><input class="key" readonly data-key="hk.${k}" value="${esc(c.hk[k])}" aria-label="${l}" title="Кликните и нажмите сочетание"></div>`).join('')}
   <div class="hk"><div><b>Аварийная остановка</b><small>Работает всегда, даже если горячие клавиши выключены</small></div><input class="key" readonly data-key="panic" value="${esc(c.panic)}" aria-label="Аварийная остановка"></div>
   <div class="hk" style="border:0"><div><b>Быстрая команда</b><small>Внутри HunShade</small></div><input class="key" readonly value="ctrl+k" disabled></div>
   <p class="hint">Кликните поле и нажмите клавишу или сочетание: Ctrl, Alt, Shift + клавиша. В превью клавиши работают, пока страница в фокусе.</p></section>`,
@@ -2124,7 +2303,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.13.6';
+const APP_VERSION='1.14.2';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
@@ -2312,7 +2491,7 @@ if(BK.win){
 }
 if(S.cfg.elev&&BK.relaunchAdmin&&BK.isAdmin)BK.isAdmin().then(a=>{if(!a)BK.relaunchAdmin()}).catch(()=>{});
 if(!S.cfg.look)S.cfg.look={...LOOK_DEF};applyLook();loadMedia().then(()=>{if(S.cfg.look.bg==='media'){$('#bgx').dataset.cur='';applyLook()}});
-BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk});syncToolsNative();BK.tray&&BK.tray(S.cfg.tray!==false);islBoot();
+BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk});syncToolsNative();BK.tray&&BK.tray(S.cfg.tray!==false);islBoot();recBoot();
 addEventListener('hs-hotkey',e=>{const n=e.detail,c=S.cfg;if(!c.hkOn||!ME&&CL&&!CL.demo)return;
  if(n==='run'&&!RUN){if(!S.queue.length)return toast('Очередь пуста','er');startQueue({hotkey:true})}
  else if(n==='pause'&&RUN)togglePause();else if(n==='retry'&&!RUN)retryFailed(true);

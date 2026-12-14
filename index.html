@@ -262,15 +262,20 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const low=s=>String(s??'').toLowerCase().replace(/ё/g,'е');
 const NAMES_OLD={ivent_gold_case:'Золотой ивент-кейс',silver_case:'Серебряный кейс',bronze_case:'Бронзовый кейс',SmallHealth:'Малая аптечка',MediumHealth:'Средняя аптечка',HighHealth:'Большая аптечка',SmallArmor:'Лёгкая броня',MediumArmor:'Средняя броня',HighArmor:'Тяжёлая броня',Defibrillator:'Дефибриллятор',weapon_pistol:'Пистолет',weapon_combatpistol:'Боевой пистолет',weapon_heavypistol:'Тяжёлый пистолет',weapon_assaultrifle:'Автомат',weapon_carbinerifle:'Карабин',weapon_smg:'SMG',weapon_pumpshotgun:'Помповый дробовик',materials:'Материалы',police:'Полиция',army:'Армия',fsbu:'ФСБ',medics:'Медики',government:'Правительство',rusmafia:'Русская мафия',bikers:'Байкеры'};
 
-const KIND=c=>{const w=(String(c).match(/^\/(\S+)/)||[])[1]||'';return w==='gcase'?'Кейс':w==='addcredits'?'Донат':w==='giveitem'?'Предмет':w.startsWith('f_')?'Фракция':w==='changename'?'Ник':w==='wizardreset'?'Пол':/^un/.test(w)?'Амнистия':'Команда'};
-const KINDS=['Кейс','Донат','Предмет','Фракция','Ник','Пол','Амнистия','Команда'];
+const KIND=c=>{const w=(String(c).match(/^\/(\S+)/)||[])[1]||'';return w==='gcase'?'Кейс':w==='addcredits'?'Донат':w==='giveitem'?'Предмет':/^(removecase|reduceitem|reducecredits)$/.test(w)?'Изъятие':w.startsWith('f_')?'Фракция':w==='changename'?'Ник':w==='wizardreset'?'Пол':/^un/.test(w)?'Амнистия':'Команда'};
+const KINDS=['Кейс','Донат','Предмет','Изъятие','Фракция','Ник','Пол','Амнистия','Команда'];
 function human(c){const a=String(c).trim().split(/\s+/),w=a[0];
  if(w==='/gcase'||w==='/giveitem')return`${NM(a[2])} × ${a[3]} → ${a[1]}`;
  if(w==='/addcredits')return`${(+a[2]||0).toLocaleString('ru')} кредитов → ${a[1]}`;
  if(w==='/f_additem')return`${NM(a[2])} × ${a[3]} на склад «${NM(a[1])}»`;
  if(w==='/f_reduceitem')return`${NM(a[2])} × ${a[3]} со склада «${NM(a[1])}»`;
  if(w==='/f_addmoney')return`${(+a[2]||0).toLocaleString('ru')} в бюджет «${NM(a[1])}»`;
- if(w==='/changename')return`Ник ${a[2]} ${a[3]} → ${a[1]}`;return''}
+ if(w==='/changename')return`Ник ${a[2]} ${a[3]} → ${a[1]}`;
+ if(w==='/f_addrobbery')return`Ограбление ${a[2]} +${(+a[3]||0).toLocaleString('ru')} для «${NM(a[1])}»`;
+ if(w==='/removecase'||w==='/reduceitem')return`Изъятие: ${NM(a[2])} × ${a[3]} у ${a[1]}`;
+ if(w==='/reducecredits')return`Изъятие: ${(+a[2]||0).toLocaleString('ru')} кредитов у ${a[1]}`;
+ if(w==='/f_reducemoney')return`${(+a[2]||0).toLocaleString('ru')} из бюджета «${NM(a[1])}»`;
+ if(w==='/f_reducerobbery')return`Ограбление ${a[2]} −${(+a[3]||0).toLocaleString('ru')} у «${NM(a[1])}»`;return''}
 const ROLE={owner:'Владелец',senior:'Старший',admin:'Админ'},STAT={pending:'На рассмотрении',approved:'Активен',rejected:'Отклонён',blocked:'Заблокирован'};
 const LEVEL={info:'Обычное',warn:'Важное',important:'Срочное'};
 const nickEmail=n=>{const[u,d]=EMAIL_BOX.split('@');return`${u}+${low(n).trim()}@${d}`};
