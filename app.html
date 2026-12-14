@@ -231,6 +231,7 @@ html[data-spring=soft] #mini{--spring:cubic-bezier(.22,1,.36,1)}
 #lp{inset:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 14px 0 9px;cursor:pointer}
 #lp .isl-l{justify-self:start;display:flex}#lp .isl-r{justify-self:end;display:flex;align-items:center}#lp .isl-c{display:flex;align-items:center;gap:7px;white-space:nowrap}
 #lp .iclk{font:700 14px/1 Manrope,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#lp .itime{font:700 12.5px/1 Manrope,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--mc);opacity:.85}
 #lp .mlg{width:22px;height:22px;border-radius:7px;font-size:12px;background:var(--ac);color:#000}
 .pcov{width:22px;height:22px;border-radius:7px;object-fit:cover;flex:none;transition:transform .4s var(--spring)}
 .pcov.ph{display:grid;place-items:center;background:#1c1d21}.pcov.ph svg{width:13px;height:13px}
@@ -294,10 +295,10 @@ html[data-islviz=bold] #mini.playing.st-pill #lp{bottom:14px}
 html[data-islviz=bold] .isl-viz{height:16px;bottom:1px}
 html[data-islviz=bold] #lp .iwave{height:20px;gap:2.5px}html[data-islviz=bold] #lp .iwave i{width:3px}
 #isl::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 95% at 50% 125%,var(--mc),transparent 72%);opacity:0;pointer-events:none;transition:opacity .1s linear}
-html.hsviz[data-islviz=bold]:not([data-islfx=off]) #mini.playing.st-pill #isl::before{opacity:calc(var(--en,0)*.6)}
-html.hsviz[data-islviz=bold]:not([data-islfx=off]) #mini.playing.st-open #isl::before{opacity:calc(var(--en,0)*.18)}
-html.hsviz[data-islviz=bold] #mini.playing #lp .pcov{transform:scale(calc(1 + var(--bass,0)*.24));transition:none}
-html.hsviz[data-islviz=bold] #mini .imc{transform:scale(calc(1 + var(--bass,0)*.05));transition:none}
+html.hsviz[data-islviz=bold]:not([data-islfx=off]):not([data-islglow=off]) #mini.playing.st-pill #isl::before{opacity:calc(var(--en,0)*.6)}
+html.hsviz[data-islviz=bold]:not([data-islfx=off]):not([data-islglow=off]) #mini.playing.st-open #isl::before{opacity:calc(var(--en,0)*.18)}
+html.hsviz[data-islviz=bold]:not([data-islpulse=off]) #mini.playing #lp .pcov{transform:scale(calc(1 + var(--bass,0)*.24));transition:none}
+html.hsviz[data-islviz=bold]:not([data-islpulse=off]) #mini .imc{transform:scale(calc(1 + var(--bass,0)*.05));transition:none}
 html[data-islviz=bold] .imviz{height:72px}html.hsviz[data-islviz=bold] #mini .imviz{opacity:.9}
 @media (prefers-reduced-motion:reduce){#mini *{animation:none!important}}
 #snowx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
@@ -450,6 +451,19 @@ html.isl-card #toast{display:none}
    --iln тонкая обводка, --ik множитель скруглений (Острые / Мягкие / Круглые). */
 :root{--ib:#000;--is:#111214;--is2:#18191d;--is3:#26272c;--iln:rgba(255,255,255,.05);--ik:1}
 #mini #isl{background:var(--ib)}
+/* кастомизация (Оформление → Островок): размер плашки, обводка, форма обложки. Высоту и скругление
+   плашки задаёт SHAPES.pill — по ним же приложение вырезает окно */
+html[data-islsize=s] #lp .iclk{font-size:12.5px}html[data-islsize=s] #lp .itime{font-size:11.5px}
+html[data-islsize=s] #lp .pcov,html[data-islsize=s] #lp .mlg{width:18px;height:18px;border-radius:6px}
+html[data-islsize=l] #lp{padding:0 18px 0 11px}html[data-islsize=l] #lp .iclk{font-size:16.5px}html[data-islsize=l] #lp .itime{font-size:14px}
+html[data-islsize=l] #lp .pcov,html[data-islsize=l] #lp .mlg{width:28px;height:28px;border-radius:9px}
+#isl::after{content:"";position:absolute;inset:-3px 0 0;border:0 solid transparent;border-radius:inherit;pointer-events:none;z-index:4}
+html[data-isledge=thin] #isl::after{border-width:0 1px 1px;border-color:rgba(255,255,255,.16)}
+html[data-isledge=accent] #isl::after{border-width:0 1.5px 1.5px;border-color:color-mix(in srgb,var(--mc) 75%,transparent)}
+html[data-isledge=neon] #isl::after{border-width:0 1.5px 1.5px;border-color:var(--mc);box-shadow:inset 0 0 calc(4px + var(--bass,0)*16px) color-mix(in srgb,var(--mc) 60%,transparent)}
+html[data-islcover=round] #lp .pcov,html[data-islcover=vinyl] #lp .pcov{border-radius:50%!important}
+html[data-islcover=vinyl] #lp img.pcov{-webkit-mask:radial-gradient(circle,transparent 2px,#000 2.6px);mask:radial-gradient(circle,transparent 2px,#000 2.6px)}
+html[data-islcover=vinyl] #lp .pcov.on{animation:ivinyl 6s linear infinite}@keyframes ivinyl{to{rotate:360deg}}
 #mini #lo .icard,#mini #lo .itile,#mini #lo .ilinks,#mini #lo .ivol,#mini #lo .isrch,#mini #lo .ihs .ib,#mini #lo .imed{background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%) var(--is);box-shadow:inset 0 0 0 1px var(--iln),inset 0 1px 0 rgba(255,255,255,.035)}
 #mini #lo .itile:hover{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,0) 55%) var(--is2)}
 #mini #lo .itile.on{background:color-mix(in srgb,var(--ac) 16%,var(--is))}
@@ -514,10 +528,30 @@ html[data-bg=grid] #mini #lo::before{-webkit-mask:linear-gradient(#000,transpare
 .isp-viz i,.isp-viz2 i{flex:none;width:2px;height:100%;border-radius:2px;background:var(--ac);transform:scaleY(var(--k));animation:ispv .5s ease-in-out var(--d) infinite alternate}
 .isp.bold .isp-viz i{width:2.5px;box-shadow:0 0 5px var(--ac);background:linear-gradient(var(--ac),#fff,var(--ac))}
 @keyframes ispv{from{transform:scaleY(.15)}}
+.isp-wv{width:100%;height:100%;overflow:visible}.isp-wv path{fill:none;stroke:var(--ac);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linejoin:round}.isp.bold .isp-wv path{filter:drop-shadow(0 0 3px var(--ac))}
 .isp-viz2{position:absolute;left:8px;right:8px;bottom:6px;height:22px;display:none;align-items:flex-end;justify-content:space-between;opacity:.7}
 .isp.fx .isp-viz2{display:flex}.isp.fx.bold .isp-viz2{height:34px;opacity:1}
 .isp-viz2 i{width:4px;transform-origin:bottom}.isp.bold .isp-viz2 i{box-shadow:0 0 7px var(--ac);background:linear-gradient(0deg,var(--ac),rgba(255,255,255,.85))}
 .isp-grid i.big{position:relative;overflow:hidden}
+.isp-pill{border-radius:0 0 var(--ipr,15px) var(--ipr,15px)}
+.isp.sz-s .isp-pill{height:26px;font-size:10.5px}.isp.sz-s.fx .isp-pill{height:32px}.isp.sz-s.fx.bold .isp-pill{height:35px}.isp.sz-s .isp-cov{width:15px;height:15px}
+.isp.sz-l .isp-pill{height:36px;font-size:14px;padding:0 13px 0 8px}.isp.sz-l.fx .isp-pill{height:42px}.isp.sz-l.fx.bold .isp-pill{height:47px}.isp.sz-l .isp-cov{width:24px;height:24px;border-radius:8px}
+.isp.cv-round .isp-cov,.isp.cv-vinyl .isp-cov{border-radius:50%}
+.isp.cv-vinyl .isp-cov{background:conic-gradient(var(--ac),color-mix(in srgb,var(--ac) 35%,#000),var(--ac));-webkit-mask:radial-gradient(circle,transparent 1.6px,#000 2.2px);mask:radial-gradient(circle,transparent 1.6px,#000 2.2px);animation:ivinyl 6s linear infinite}
+.isp.bold.cv-vinyl .isp-cov{animation:ispbass .46s ease-in-out infinite alternate,ivinyl 6s linear infinite}
+.isp.np .isp-cov{animation:none}.isp.np.cv-vinyl .isp-cov{animation:ivinyl 6s linear infinite}.isp.ng .isp-pill::before{animation:none!important}
+.isp-tm{font-size:.88em;color:var(--ac);opacity:.85;font-variant-numeric:tabular-nums}
+.isp-pill::after{content:"";position:absolute;inset:-3px 0 0;border:0 solid transparent;border-radius:inherit;pointer-events:none}
+.isp.ed-thin .isp-pill::after{border-width:0 1px 1px;border-color:rgba(255,255,255,.18)}
+.isp.ed-accent .isp-pill::after{border-width:0 1.5px 1.5px;border-color:color-mix(in srgb,var(--ac) 75%,transparent)}
+.isp.ed-neon .isp-pill::after{border-width:0 1.5px 1.5px;border-color:var(--ac);animation:ispneon .46s ease-in-out infinite alternate}
+@keyframes ispneon{from{box-shadow:inset 0 0 3px color-mix(in srgb,var(--ac) 60%,transparent)}to{box-shadow:inset 0 0 14px color-mix(in srgb,var(--ac) 60%,transparent)}}
+.ipre{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ipre button{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--ln);transition:box-shadow .15s,background .15s}
+.ipre button:hover{background:rgba(255,255,255,.06)}.ipre button.on{box-shadow:inset 0 0 0 2px var(--ac)}.ipre button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ipre b{font-size:13px}.ipre small{font-size:11.5px;color:var(--mu)}
+.isub{grid-column:1/-1;margin:8px 0 -2px;padding-top:12px;border-top:1px solid var(--ln);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}
+.icol{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--mu)}.icol input{width:34px;height:24px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
 .isp-open{animation:ispgrow 1.1s var(--spc) both}
 @keyframes ispgrow{0%,18%{width:24%;height:28px;border-radius:0 0 14px 14px}}
 .isp-open>*{animation:ispin 1.1s ease both}@keyframes ispin{0%,45%{opacity:0}}
@@ -1017,7 +1051,9 @@ const ALIAS=[[/тяж\S*\s+(брон|армор)/,'HighArmor'],[/средн\S*\s
 
 /* ================= профили и хранилище ================= */
 const REC_DEF={fps:30,q:'mid',audio:true,cursor:true,hide:true,rlen:120,replay:false};
-const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motion:'full',zoom:100,density:'normal',radius:'soft',glass:72,islFx:true,islViz:'bold',islPos:'center',islSpring:'bouncy',islTone:'theme',hol:'auto',holSnow:true,holGarland:true,holCap:true};
+const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motion:'full',zoom:100,density:'normal',radius:'soft',glass:72,islFx:true,islViz:'bold',islPos:'center',islSpring:'bouncy',islTone:'theme',
+ islSize:'m',islCorner:'round',islMinW:220,islBgC:'#3a5bd9',islAccent:'cover',islAccentC:'#ff7ad9',islEdge:'none',islCover:'square',islClock:'hm',islTrack:true,
+ islChVol:true,islChTmr:true,islChQ:true,islChAmn:true,islPulse:true,islGlow:true,islOpen:'fast',islClose:'normal',hol:'auto',holSnow:true,holGarland:true,holCap:true};
 const DEF={chat:'t',send:'enter',panic:'esc',open:300,type:200,gap:900,start:3000,method:'paste',oneChat:false,direct:false,min:true,
  waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',guard:true,guardAct:'pause',limit:20000,confirmN:10,rate:20,
  verify:true,ocrPos:'tl',phrases:'не найден\nНеверный статик\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
@@ -1031,7 +1067,7 @@ const now=Date.now(),m=60000;
 function seed(S){
  S.queue=['/gcase 104233 silver_case 1 Ивент','/giveitem 104233 HighArmor 2 Компенсация','/addcredits 98812 1500 Донат'].map(c=>({id:uid(),c}));
  S.kits=[{id:uid(),name:'Стартовый пак',lines:'/giveitem {pid} SmallHealth 3 {r}\n/giveitem {pid} SmallArmor 1 {r}\n/gcase {pid} bronze_case 1 {r}'},{id:uid(),name:'Компенсация за рейд',lines:'/addcredits {pid} 500 {r}\n/gcase {pid} silver_case 1 {r}'},{id:uid(),name:'Склад полиции',lines:'/f_additem police SmallArmor 20 {r}\n/f_additem police weapon_combatpistol 10 {r}\n/f_addmoney police 50000 {r}'}];
- S.log=[['/addcredits 77120 3000 Донат',42],['/gcase 77120 ivent_gold_case 1 Ивент',41],['/giveitem 51002 MediumHealth 5 Компенсация',25,'err','Неверный ID предмета'],['/giveitem 51002 MediumHealth 5 Компенсация',24],['/f_additem army HighArmor 15 Поставка',18],['/unmute 61200 Амнистия №14',9],['/changename 88341 Ivan Petrov',3]].map(([c,a,st,why])=>({id:uid(),ts:now-a*m,c,st:st||'ok',why,a:'Shade',sync:'ok'})).reverse();
+ S.log=[['/addcredits 77120 3000 Донат',42],['/gcase 77120 ivent_gold_case 1 Ивент',41],['/giveitem 51002 MediumHealth 5 Компенсация',25,'err','Неверный ID предмета'],['/giveitem 51002 MediumHealth 5 Компенсация',24],['/f_additem army HighArmor 15 Поставка',18],['/unmute 61200 Амнистия №14',9],['/changename 88341 Иван Петров',3]].map(([c,a,st,why])=>({id:uid(),ts:now-a*m,c,st:st||'ok',why,a:'Shade',sync:'ok'})).reverse();
  S.fav={items:['HighArmor','HighHealth','weapon_pistol'],cases:['silver_case'],players:['104233']};S.cfg.admin='Shade';S.sample=true;return S}
 let DB=null;
 try{DB=JSON.parse(localStorage.getItem('hunshade2')||'null')}catch(e){}
@@ -1061,7 +1097,7 @@ const T=[
  {id:'fadd',n:'Склад +',d:'Положить предмет на склад фракции.',c:'/f_additem',f:[F,['id','Предмет','items'],N,R]},
  {id:'fred',n:'Склад −',d:'Изъять предмет со склада фракции.',c:'/f_reduceitem',f:[F,['id','Предмет','items'],N,R]},
  {id:'fmon',n:'Деньги фракции',d:'Пополнение бюджета фракции.',c:'/f_addmoney',f:[F,['n','Сумма','n'],R]},
- {id:'name',n:'Смена ника',d:'Новые имя и фамилия одной строкой, латиницей.',c:'/changename',f:[['pid','ID игрока','pid1'],['nm','Имя и фамилия','name2']]},
+ {id:'name',n:'Смена ника',d:'Новые имя и фамилия одной строкой, кириллицей.',c:'/changename',f:[['pid','ID игрока','pid1'],['nm','Имя и фамилия','name2']]},
  {id:'sex',n:'Смена пола',d:'Команда /wizardreset с причиной.',c:'/wizardreset',f:[PID,['r','Причина','r','Смена пола']]},
  {id:'amn',n:'Амнистия',d:'Снятие наказания по номеру амнистии.',f:[['k','Наказание','pun'],PID,['num','Номер амнистии','n']]},
  {id:'list',n:'Списком',d:'Готовые команды, по одной в строке.'}];
@@ -1131,6 +1167,12 @@ const fixSlash=t=>String(t).replace(new RegExp('(^|[\\s:>\\]»"\'(])(?:[\\/|\\\\
 const fixNum=t=>/^[\dOoОоlI|BЗз]+$/.test(t)?t.replace(/[OoОо]/g,'0').replace(/[lI|]/g,'1').replace(/B/g,'8').replace(/[Зз]/g,'3'):t;
 function pickRef(tok,i,list){ // справочное значение; допускает «silver case» вместо silver_case
  const L=list.map(x=>[low(x),x]);for(let k=Math.min(3,tok.length-i);k>=1;k--){const cand=low(tok.slice(i,i+k).join('_')).replace(/_+/g,'_');const hit=L.find(([l])=>l===cand);if(hit)return[hit[1],k]}return[null,1]}
+// Имя и фамилия для /changename — кириллицей (Никита Первый, двойная фамилия через дефис).
+// Распознанный текст и чужая раскладка подсовывают латинские двойники (Hикитa): в русском слове
+// их меняем на русские буквы. Чисто латинское слово остаётся как есть — проверка его не пропустит.
+const NAME_LA='ABCEHKMOPTXaceopxy',NAME_RU='АВСЕНКМОРТХасеорху';
+function nameRu(s){return String(s).split(' ').map(w=>/[А-Яа-яЁё]/.test(w)?[...w].map(c=>{const k=NAME_LA.indexOf(c);return k>-1?NAME_RU[k]:c}).join(''):w).join(' ')}
+const NAME_OK=/^(?=.{2,24}$)[А-ЯЁа-яё]+(?:-[А-ЯЁа-яё]+)?$/;
 function validateCmd(raw){const tok=fixSlash(String(raw).trim()).replace(/\s+/g,' ').split(' ');const name=(tok[0]||'').replace(/^\//,'').toLowerCase(),spec=CMDS[name];
  if(!tok[0]||!tok[0].startsWith('/')||!spec)return{ok:false,why:`HunShade не знает команду ${tok[0]||''}`.trim()};
  const out=['/'+name];let i=1;
@@ -1140,7 +1182,7 @@ function validateCmd(raw){const tok=fixSlash(String(raw).trim()).replace(/\s+/g,
   if(f==='ref'){if(!/^[A-Za-z][A-Za-z0-9_]{1,40}$/.test(t))return{ok:false,why:`«${t}» — не похоже на ID`};out.push(t);i++;continue}
   if(f==='n'||f==='cr'||f==='money'||f==='qty'){const v=fixNum(t);if(!/^\d+$/.test(v)||+v<=0)return{ok:false,why:`«${t}» — не положительное число`};
    const maxN=f==='qty'?1e6:name.startsWith('f_')?1e5:1000;if((f==='n'||f==='qty')&&+v>maxN)return{ok:false,why:`количество ${(+v).toLocaleString('ru')} больше ${maxN.toLocaleString('ru')}`};if(f==='cr'&&+v>S.cfg.limit)return{ok:false,why:`${(+v).toLocaleString('ru')} кредитов — больше лимита ${S.cfg.limit.toLocaleString('ru')}`};out.push(String(+v));i++;continue}
-  if(f==='word'){if(!/^[A-Za-z]{2,24}$/.test(t))return{ok:false,why:`«${t}» — имя и фамилия латиницей`};out.push(t);i++;continue}
+  if(f==='word'){const w=nameRu(t);if(!NAME_OK.test(w))return{ok:false,why:`«${t}» — имя и фамилия кириллицей, от 2 до 24 букв`};out.push(w);i++;continue}
   const list=opts(f==='case'?'cases':f==='item'?'items':'fracs'),[hit,k]=pickRef(tok,i,list);
   if(hit){out.push(hit);i+=k;continue}
   const okId=f==='frac'?/^[a-z][a-z0-9_]{1,30}$/.test(t):/^[A-Za-z][A-Za-z0-9_]{1,40}$/.test(t);
@@ -1433,7 +1475,7 @@ document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.cl
 const MINI={on:false,st:'off',tab:'home',lastClip:'',q:'',qk:'',addL:false,pw:0};
 const ISL=()=>{const d=S.isl||(S.isl={});if(!Array.isArray(d.hist))d.hist=[];if(!Array.isArray(d.links))d.links=[];if(!Array.isArray(d.rems))d.rems=[];if(typeof d.note!=='string')d.note='';return d};
 const MED={d:null,at:0,cover:'',vol:null,volAt:0};
-const VIZ={on:false,app:'',live:false,t:0,b:[],k:0,e:0,s:new Array(24).fill(0),raf:0,col:'',colAt:0,bs:0,en:0,lt:0};
+const VIZ={on:false,app:'',live:false,t:0,b:[],k:0,e:0,s:new Array(24).fill(0),raf:0,col:'',colAt:0,bs:0,en:0,lt:0,w:new Array(96).fill(0),ws:new Array(96).fill(0),wt:new Array(96).fill(0)};
 const CARDS=[];let CARD=null,cardT=0;
 const miniTabs=()=>{const on=S.cfg.tools||[];return[{id:'home',name:'Главная',icon:'home',mini:iHome},{id:'hist',name:'Буфер',icon:'clip',mini:iHist},
  ...(on.includes('amn')?[{id:'amn',name:'Амнистии',icon:'gavel',mini:mAmn}]:[]),{id:'queue',name:'Очередь',icon:'box',mini:mQueue},{id:'note',name:'Заметки',icon:'note',mini:iNote},{id:'text',name:'Текст',icon:'text',mini:iText},{id:'rec',name:'Запись',icon:'rec',mini:iRec}]};
@@ -1464,8 +1506,10 @@ function islEl(){let el=$('#isl');if(el)return el;const m=$('#mini');
  el=$('#isl');$('#lp').onclick=()=>BK.win('island:open');return el}
 // пока играет музыка, плашка чуть выше — внизу внутри неё бежит волна
 const RK=()=>({sharp:.55,soft:1,round:1.2}[(S.cfg.look||{}).radius]||1);
-const VIZB=()=>(S.cfg.look||{}).islViz!=='calm';
-const SHAPES={pill:()=>{const p=MED.d&&MED.d.playing,h=p?(VIZB()?50:46):36;return[MINI.pw||240,h,h/2]},open:()=>[780,420,Math.round(32*RK())],card:()=>CARD?[CARD.w,CARD.h,Math.round(Math.min(30*RK(),CARD.h/2))]:[MINI.pw||240,36,18]};
+// высота плашки по размеру (без музыки, играет спокойно, играет выразительно) и доля скругления углов
+const ISL_H={s:[30,40,44],m:[36,46,50],l:[44,54,60]},ISL_RK={round:.5,soft:.3,sharp:.14};
+const VIZB=()=>(S.cfg.look||{}).islViz!=='calm',VIZO=()=>(S.cfg.look||{}).islViz==='osc';// осциллограф — во всём остальном как выразительный
+const SHAPES={pill:()=>{const L=S.cfg.look||{},p=MED.d&&MED.d.playing,H=ISL_H[L.islSize]||ISL_H.m,h=p?(VIZB()?H[2]:H[1]):H[0];return[MINI.pw||240,h,Math.round(h*(ISL_RK[L.islCorner]||.5))]},open:()=>[780,420,Math.round(32*RK())],card:()=>CARD?[CARD.w,CARD.h,Math.round(Math.min(30*RK(),CARD.h/2))]:[MINI.pw||240,36,18]};
 let lastDims=null;
 function shapeVars(w,h,r){const m=$('#mini');m.style.setProperty('--w',w+'px');m.style.setProperty('--h',h+'px');m.style.setProperty('--r',r+'px')}
 // окно обрезается точно по островку — приложение ведёт обрезку по той же кривой и за то же время, что и страница
@@ -1506,16 +1550,18 @@ function tabInd(anim){const n=$('#lo .itabs'),b=n&&n.querySelector('button.on'),
 function drawBody(){const T=miniTabs(),t=T.find(x=>x.id===MINI.tab)||T[0];const b=$('#mbody');if(!b)return;b.className='ibody';t.mini();b.classList.add('tin')}
 
 /* ---------- плашка ---------- */
-function pillHTML(){const I=ISL(),T=I.timer,m=MED.d,amnNew=AMN.cur&&!(S.amnHist||[]).some(h=>h.num&&h.num===AMN.cur.num),volShow=MED.vol&&MED.vol.v>=0&&Date.now()-MED.volAt<1800;
+// часы в плашке: «21:07», с секундами или скрыты
+const islClk=()=>{const c=(S.cfg.look||{}).islClock;return c==='off'?'':`<b class="iclk">${c==='hms'?new Date().toLocaleTimeString('ru'):clock()}</b>`};
+function pillHTML(){const I=ISL(),T=I.timer,m=MED.d,L=S.cfg.look||{},amnNew=AMN.cur&&!(S.amnHist||[]).some(h=>h.num&&h.num===AMN.cur.num),volShow=MED.vol&&MED.vol.v>=0&&Date.now()-MED.volAt<1800;
  const lead=m&&MED.cover?`<img class="pcov ${m.playing?'on':''}" src="${MED.cover}" alt="">`:m?`<span class="pcov ph">${ic('music')}</span>`:'<span class="mlg">H</span>';
  const chips=[REC.rec?`<span class="ichip recc" title="Идёт запись экрана"><i class="rdot"></i>${mmss(Date.now()-REC.since)}</span>`:REC.replay?`<span class="ichip rpl" title="Мгновенный повтор: ${esc(recKey('clip'))} — сохранить последние ${esc(rlenTxt(RECC().rlen))}">${ic('replay')}</span>`:'',
-  volShow?`<span class="ichip">${ic(MED.vol.mute?'mute':'vol')}${MED.vol.mute?'выкл':MED.vol.v}</span>`:'',
-  T&&T.end>Date.now()?`<span class="ichip tmr" title="${esc(T.label||'Таймер')}">${ic('hour')}${mmss(T.end-Date.now())}</span>`:'',
-  amnNew?`<span class="ichip amn">${ic('gavel')}№${esc(AMN.cur.num||'?')}</span>`:'',S.queue.length?`<span class="ichip">${ic('box')}${S.queue.length}</span>`:''].join('');
- const tail=RUN?'<span class="iwave run"><i></i><i></i><i></i><i></i></span>':m&&m.playing?'<span class="iwave eq"><i></i><i></i><i></i><i></i></span>':TOOLS.clip?'<span class="dot ok" title="Команды из буфера включены"></span>':'<span class="pdots"><i></i><i></i><i></i></span>';
- return`<span class="isl-l">${lead}</span><span class="isl-c"><b class="iclk">${clock()}</b>${chips}</span><span class="isl-r">${tail}</span>`}
+  volShow&&L.islChVol!==false?`<span class="ichip">${ic(MED.vol.mute?'mute':'vol')}${MED.vol.mute?'выкл':MED.vol.v}</span>`:'',
+  T&&T.end>Date.now()&&L.islChTmr!==false?`<span class="ichip tmr" title="${esc(T.label||'Таймер')}">${ic('hour')}${mmss(T.end-Date.now())}</span>`:'',
+  amnNew&&L.islChAmn!==false?`<span class="ichip amn">${ic('gavel')}№${esc(AMN.cur.num||'?')}</span>`:'',S.queue.length&&L.islChQ!==false?`<span class="ichip">${ic('box')}${S.queue.length}</span>`:''].join('');
+ const tail=RUN?'<span class="iwave run"><i></i><i></i><i></i><i></i></span>':m&&m.playing&&m.end>0&&L.islTrack!==false?`<span class="itime" title="Сколько трек уже играет">${mmss(medPos())}</span>`:m&&m.playing?'<span class="iwave eq"><i></i><i></i><i></i><i></i></span>':TOOLS.clip?'<span class="dot ok" title="Команды из буфера включены"></span>':'<span class="pdots"><i></i><i></i><i></i></span>';
+ return`<span class="isl-l">${lead}</span><span class="isl-c">${islClk()}${chips}</span><span class="isl-r">${tail}</span>`}
 function drawPill(){const w=$('#lp');if(!w)return;const h=pillHTML();if(w.dataset.h!==h){w.innerHTML=h;w.dataset.h=h}
- const need=Math.ceil(w.querySelector('.isl-c').scrollWidth+2*Math.max(w.querySelector('.isl-l').offsetWidth,w.querySelector('.isl-r').offsetWidth)+44),pw=Math.max(220,Math.min(440,need));
+ const need=Math.ceil(w.querySelector('.isl-c').scrollWidth+2*Math.max(w.querySelector('.isl-l').offsetWidth,w.querySelector('.isl-r').offsetWidth)+44),pw=Math.max(+(S.cfg.look||{}).islMinW||220,Math.min(440,need));
  if(Math.abs(pw-MINI.pw)>2){MINI.pw=pw;if(MINI.st==='pill')setShape()}}
 setInterval(()=>{if(MINI.on&&MINI.st==='pill')drawPill()},1000);
 // обложка: огромную строку data: превращаем в короткую blob-ссылку, а маленькую копию — в размытый фон и цвет волны
@@ -1582,8 +1628,11 @@ function mediaIn(d){if(!d||d.err)return;
  if(d.none){MED.d=null;coverSet(null)}else{if('cover' in d){if(!d.cover)coverSet(null);else coverPrep(d.cover).then(c=>{coverSet(c);if(MINI.on){drawPill();drawMed(true)}})}MED.d=d;MED.at=Date.now()}
  vizSync();if(!MINI.on)return;const m=$('#mini');m.classList.toggle('music',!!MED.d);m.classList.toggle('playing',!!(MED.d&&MED.d.playing));
  if(MINI.st==='pill')drawPill();else if(MINI.st==='open'&&MINI.tab==='home'){if(!!$('#imed')!==!!MED.d)drawBody();else drawMed()}}
-function coverSet(c){if(MED.cover)URL.revokeObjectURL(MED.cover);MED.cover=c?c.url:'';MED.blur=c?c.blur:'';const m=$('#mini');
- m.style.setProperty('--mc',c?c.color:'var(--ac)');m.style.setProperty('--covb',c?`url("${c.blur}")`:'none')}
+function coverSet(c){if(MED.cover)URL.revokeObjectURL(MED.cover);MED.cover=c?c.url:'';MED.blur=c?c.blur:'';MED.col=c?c.color:'';const m=$('#mini');
+ m.style.setProperty('--covb',c?`url("${c.blur}")`:'none');islMcApply();if((S.cfg.look||{}).islTone==='cover')islToneApply()}
+// цвет музыки в островке (визуализатор, время трека, обводка): из обложки, акцент темы или свой
+function islMcApply(){const L=S.cfg.look||{},m=$('#mini'),a=L.islAccent||'cover';if(!m)return;
+ m.style.setProperty('--mc',a==='theme'?'var(--ac)':a==='custom'?(L.islAccentC||'#ff7ad9'):(MED.col||'var(--ac)'));VIZ.colAt=0}
 const medPos=()=>{const m=MED.d;if(!m)return 0;return Math.min(m.end||0,m.pos+(m.playing?Date.now()-MED.at:0))};
 function drawMed(force){const box=$('#imed'),m=MED.d;if(!box||!m)return;const key=[m.title,m.artist,m.playing,m.end,MED.cover].join('|');
  if(!force&&box.dataset.k===key){const i=$('#imbar i');if(i&&m.end>0){i.style.width=(medPos()/m.end*100).toFixed(1)+'%';$('#impos').textContent=mmss(medPos())}return}box.dataset.k=key;
@@ -1595,7 +1644,7 @@ function drawMed(force){const box=$('#imed'),m=MED.d;if(!box||!m)return;const ke
 setInterval(()=>{if(MINI.st==='open'&&MED.d&&MED.d.playing&&MED.d.end>0&&$('#imbar')){$('#imbar i').style.width=(medPos()/MED.d.end*100).toFixed(1)+'%';$('#impos').textContent=mmss(medPos())}},500);
 /* ---------- аудиовизуализатор ----------
    Приложение слушает только плеер, где играет музыка (не игру и не Discord), и 60 раз в секунду присылает 24 полосы спектра (b),
-   удар баса (k) и громкость (e), всё 0–100. Ими двигаются полоски справа в плашке, полоса снизу плашки,
+   удар баса (k) и громкость (e), всё 0–100. Ими двигаются полоса снизу плашки (и полоски справа, если у трека нет длины),
    фон карточки трека, пульс обложки и свечение. Сглаживание — только здесь и одно: подъём сразу, спад
    по времени (а не по кадрам), иначе удар запаздывает. Имитирующая анимация — только в браузерной версии. */
 const vizWant=()=>!!(BK.viz&&MINI.on&&MED.d&&MED.d.playing&&(MINI.st==='pill'||MINI.st==='open'&&MINI.tab==='home'));
@@ -1603,8 +1652,10 @@ const vizWant=()=>!!(BK.viz&&MINI.on&&MED.d&&MED.d.playing&&(MINI.st==='pill'||M
 // в визуализатор не попадают; музыка переключилась на другой плеер — захват перезапускается на него
 function vizSync(){const w=vizWant(),app=w&&MED.d.app||'';if(w!==VIZ.on||app!==VIZ.app){VIZ.on=w;VIZ.app=app;try{BK.viz(w,app)}catch(e){}if(!w)vizLive(false)}}
 // класс висит на <html>: островок при каждой смене вида переписывает className у #mini, и класс на нём терялся
-function vizLive(on){document.documentElement.classList.toggle('hsviz',on);if(VIZ.live===on)return;VIZ.live=on;if(!on){VIZ.s.fill(0);VIZ.bs=0;VIZ.en=0;const m=$('#mini');if(m){m.style.removeProperty('--bass');m.style.removeProperty('--en')}document.querySelectorAll('#lp .iwave.eq i').forEach(el=>el.style.removeProperty('--vh'))}if(on&&!VIZ.raf){VIZ.lt=0;VIZ.raf=requestAnimationFrame(vizDraw)}}
-function vizIn(d){if(d.fail){vizLive(false);return}if(!VIZ.on||!Array.isArray(d.b))return;VIZ.b=d.b;VIZ.k=+d.k||0;VIZ.e=+d.e||0;VIZ.t=Date.now();vizLive(true)}
+function vizLive(on){document.documentElement.classList.toggle('hsviz',on);if(VIZ.live===on)return;VIZ.live=on;if(!on){VIZ.s.fill(0);VIZ.bs=0;VIZ.en=0;VIZ.w.fill(0);VIZ.ws.fill(0);VIZ.wt.fill(0);const m=$('#mini');if(m){m.style.removeProperty('--bass');m.style.removeProperty('--en')}document.querySelectorAll('#lp .iwave.eq i').forEach(el=>el.style.removeProperty('--vh'))}if(on&&!VIZ.raf){VIZ.lt=0;VIZ.raf=requestAnimationFrame(vizDraw)}}
+function vizIn(d){if(d.fail){vizLive(false);return}if(!VIZ.on||!Array.isArray(d.b))return;VIZ.b=d.b;VIZ.k=+d.k||0;VIZ.e=+d.e||0;
+ if(Array.isArray(d.w)){if(d.w.length!==VIZ.ws.length){VIZ.ws=new Array(d.w.length).fill(0);VIZ.wt=VIZ.ws.slice()}VIZ.w=d.w.map(v=>(+v||0)/100)}
+ VIZ.t=Date.now();vizLive(true)}
 setInterval(()=>{vizSync();if(VIZ.live&&Date.now()-VIZ.t>3000)vizLive(false)},600);
 // после перезагрузки страницы приложение могло остаться с включённым захватом — выключаем, vizSync включит, когда нужно
 if(BK.viz)try{BK.viz(false)}catch(e){}
@@ -1623,10 +1674,24 @@ function vizCanvas(c,mirror,gap,bold){const W=c.clientWidth,H=c.clientHeight;if(
   if(x.roundRect){x.beginPath();x.roundRect(px,py,bw,h,bw/2);x.fill()}else x.fillRect(px,py,bw,h);
   if(bold&&!mirror){pk[j]=Math.max(h,pk[j]-.7);if(pk[j]>h+3){x.globalAlpha=.9;x.fillRect(px,H-pk[j]-2,bw,2)}}}
  x.globalAlpha=1;x.shadowBlur=0}
+// осциллограф: линия формы звуковой волны (w от приложения). Края сходятся к середине, чтобы линия
+// не обрывалась у скруглений; бледный отстающий след — как послесвечение экрана настоящего прибора.
+// card — фон карточки трека (линия крупнее, чуть ниже середины), иначе полоса внизу плашки
+function vizOsc(c,card){const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const dpr=devicePixelRatio||1;
+ if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const x=c.getContext('2d'),col=VIZ.col||'#5fe3c0',n=VIZ.ws.length;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(n<2)return;
+ const cy=card?H*.55:H/2,amp=card?H*.4:H/2-1.5,pad=card?0:2;
+ const line=a=>{x.beginPath();for(let i=0;i<n;i++){const u=i/(n-1),y=cy-a[i]*amp*Math.pow(Math.sin(u*Math.PI),.6),px=pad+u*(W-2*pad);i?x.lineTo(px,y):x.moveTo(px,y)}};
+ x.lineJoin=x.lineCap='round';x.strokeStyle=col;
+ x.globalAlpha=.3;x.lineWidth=card?2.6:2;line(VIZ.wt);x.stroke();
+ x.globalAlpha=card?.9:1;x.lineWidth=card?1.8:1.5;x.shadowColor=col;x.shadowBlur=card?10:6;line(VIZ.ws);x.stroke();
+ x.globalAlpha=1;x.shadowBlur=0}
 function vizDraw(now){VIZ.raf=0;if(!VIZ.live)return;const s=VIZ.s,b=VIZ.b,bold=VIZB(),ga=bold?1:1.25;
  // спад по времени: одинаково на 60 и на 144 Гц; подъём — сразу, чтобы удар был виден в тот же кадр
  const dt=VIZ.lt?Math.min(.1,(now-VIZ.lt)/1000):1/60;VIZ.lt=now;const fall=tau=>Math.exp(-dt/tau),fb=fall(bold?.09:.14);
  for(let i=0;i<s.length;i++){const v=Math.pow(Math.min(1,(b[i]||0)/100),ga);s[i]=v>=s[i]?v:v+(s[i]-v)*fb}
+ // линия осциллографа догоняет данные за ~25 мс (не дрожит, но и не опаздывает), след — за ~120 мс
+ const osc=VIZO();if(osc){const aw=1-fall(.025),at=1-fall(.12),w=VIZ.w,ws=VIZ.ws,wt=VIZ.wt;for(let i=0;i<ws.length;i++){ws[i]+=((w[i]||0)-ws[i])*aw;wt[i]+=(ws[i]-wt[i])*at}}
  const m=$('#mini');if(m&&Date.now()-VIZ.colAt>500){VIZ.colAt=Date.now();VIZ.col=getComputedStyle(m).getPropertyValue('--mc').trim()||getComputedStyle(m).getPropertyValue('--ac').trim()}
  // бас и общая громкость — для пульса обложки и свечения под островком
  if(m){const k=Math.pow(Math.min(1,VIZ.k/100),2),e=Math.min(1,VIZ.e/100);// квадрат: фон баса почти не качает, удар — во всю силу
@@ -1634,8 +1699,8 @@ function vizDraw(now){VIZ.raf=0;if(!VIZ.live)return;const s=VIZ.s,b=VIZ.b,bold=V
   m.style.setProperty('--bass',VIZ.bs.toFixed(3));m.style.setProperty('--en',VIZ.en.toFixed(3))}
  if(MINI.st==='pill'){const g=[[0,4],[4,9],[9,15],[15,22]],top=bold?17:11;
   document.querySelectorAll('#lp .iwave.eq i').forEach((el,k)=>{const[a,z]=g[k]||g[0];let v=0;for(let i=a;i<z;i++)v=Math.max(v,s[i]);el.style.setProperty('--vh',(3+v*top).toFixed(1)+'px')});
-  const c=$('#isl .isl-viz');if(c)vizCanvas(c,true,bold?5:4,bold)}
- else if(MINI.st==='open'){const c=$('#imed .imviz');if(c)vizCanvas(c,false,bold?8:7,bold)}
+  const c=$('#isl .isl-viz');if(c)osc?vizOsc(c,false):vizCanvas(c,true,bold?5:4,bold)}
+ else if(MINI.st==='open'){const c=$('#imed .imviz');if(c)osc?vizOsc(c,true):vizCanvas(c,false,bold?8:7,bold)}
  VIZ.raf=requestAnimationFrame(vizDraw)}
 // пока играет музыка, громкость меняется только у её приложения (микшер Windows), иначе — общая
 async function volGet(a=''){if(!BK.volume)return;try{const r=await BK.volume(a,MED.d&&MED.d.app||'');if(r&&r.v>=0){MED.vol=r;if(a)MED.volAt=Date.now();drawVol();if(MINI.st==='pill')drawPill()}}catch(e){}}
@@ -1965,15 +2030,26 @@ let SNOW=null;
 function snowRun(on){let cv=$('#snowx');if(!on){if(SNOW){SNOW.stop();SNOW=null}if(cv)cv.remove();return}if(SNOW)return;
  if(!cv){cv=document.createElement('canvas');cv.id='snowx';cv.setAttribute('aria-hidden','true');$('#bgx').after(cv)}SNOW=fallRun(cv,true)}
 const holOn=()=>{const L=S.cfg.look||{},d=new Date(),m=d.getMonth(),dd=d.getDate();return L.hol==='on'||(L.hol||'auto')==='auto'&&(m===11||m===0&&dd<=15)};
+// цвет островка: «Как тема», «Чёрный» (оттенки темы, притушенные к чёрному), «Под обложку» (тёмный тон
+// обложки трека) и «Свой» (выбранный цвет, тоже притушенный — белый текст остаётся читаемым).
+// Тот же цвет получает приложение (island:bg) — им закрашено окно, пока страница не дорисовала.
+const hexOf=c=>{c=String(c||'').trim();let m=c.match(/^#?([0-9a-f]{6})$/i);if(m)return m[1].toLowerCase();m=c.match(/rgba?\((\d+)\D+(\d+)\D+(\d+)/i);return m?[m[1],m[2],m[3]].map(v=>Math.min(255,+v).toString(16).padStart(2,'0')).join(''):''};
+const hexDim=(h,k)=>h.match(/../g).map(v=>Math.round(parseInt(v,16)*k).toString(16).padStart(2,'0')).join('');
+function islToneApply(){const L=S.cfg.look,r=document.documentElement,st=r.style,t=THEMES[L.theme]||THEMES.graphite,tone=L.islTone||'theme',mx=(c,p,b)=>`color-mix(in srgb,${c} ${p}%,${b})`;
+ const ib=tone==='black'?'000000':tone==='cover'?(hexOf(MED.col)?hexDim(hexOf(MED.col),.24):'000000'):tone==='custom'?hexDim(hexOf(L.islBgC)||'3a5bd9',.32):t.bg.slice(1);
+ if(tone==='theme'){st.setProperty('--is',t.s3);st.setProperty('--is2',t.s2);st.setProperty('--is3',t.ln2)}
+ else if(tone==='black'){st.setProperty('--is',mx(t.s3,75,'#000'));st.setProperty('--is2',mx(t.s2,75,'#000'));st.setProperty('--is3',mx(t.ln2,80,'#000'))}
+ else{st.setProperty('--is',mx('#'+ib,93,'#fff'));st.setProperty('--is2',mx('#'+ib,89,'#fff'));st.setProperty('--is3',mx('#'+ib,83,'#fff'))}
+ st.setProperty('--ib','#'+ib);st.setProperty('--iln',mx(t.ln2,tone==='theme'?70:55,'transparent'));st.setProperty('--ik',RK());
+ if(BK.win&&r.dataset.islbg!==ib){r.dataset.islbg=ib;BK.win('island:bg:'+ib)}}
 function applyLook(){const L=S.cfg.look,r=document.documentElement,t=THEMES[L.theme]||THEMES.graphite,st=r.style;
  st.setProperty('--bg',t.bg);st.setProperty('--s1',`rgba(${t.s1},${L.glass/100})`);st.setProperty('--s2',t.s2);st.setProperty('--s3',t.s3);st.setProperty('--ln',t.ln);st.setProperty('--ln2',t.ln2);
  st.setProperty('--ac',L.accent);st.setProperty('--ac2',`color-mix(in srgb,${L.accent} 55%,#fff)`);st.setProperty('--acd',`color-mix(in srgb,${L.accent} 12%,transparent)`);
  st.setProperty('--r',{sharp:'8px',soft:'16px',round:'22px'}[L.radius]||'16px');
- // островок в стиле оформления: «Как тема» — цвета темы, «Чёрный» — те же оттенки, притушенные к чёрному
- const blk=L.islTone==='black',mx=(c,p,b)=>`color-mix(in srgb,${c} ${p}%,${b})`;
- st.setProperty('--ib',blk?'#000':t.bg);st.setProperty('--is',blk?mx(t.s3,75,'#000'):t.s3);st.setProperty('--is2',blk?mx(t.s2,75,'#000'):t.s2);
- st.setProperty('--is3',blk?mx(t.ln2,80,'#000'):t.ln2);st.setProperty('--iln',mx(t.ln2,blk?55:70,'transparent'));st.setProperty('--ik',RK());
- const ibg=blk?'000000':t.bg.slice(1);if(BK.win&&r.dataset.islbg!==ibg){r.dataset.islbg=ibg;BK.win('island:bg:'+ibg)}
+ islToneApply();islMcApply();
+ // наведение: через сколько мс раскрыть (0 — только по клику) и свернуть
+ const hv=({fast:120,slow:450,click:0}[L.islOpen]??120)+':'+({fast:300,normal:650,slow:1500}[L.islClose]||650);if(BK.win&&r.dataset.islhv!==hv){r.dataset.islhv=hv;BK.win('island:hover:'+hv)}
+ Object.assign(r.dataset,{islsize:L.islSize||'m',isledge:L.islEdge||'none',islcover:L.islCover||'square',islpulse:L.islPulse===false?'off':'on',islglow:L.islGlow===false?'off':'on'});
  if(MINI.on){lastDims=null;setShape()}
  r.dataset.bg=L.bg;r.dataset.motion=L.motion;r.dataset.islfx=L.islFx===false?'off':'on';r.dataset.spring=L.islSpring||'bouncy';r.dataset.isltone=L.islTone||'theme';r.dataset.islviz=L.islViz==='calm'?'calm':'bold';
  const ip=L.islPos||'center';if(BK.win&&r.dataset.islpos!==ip){r.dataset.islpos=ip;BK.win('island:pos:'+ip)}
@@ -1983,10 +2059,55 @@ function applyLook(){const L=S.cfg.look,r=document.documentElement,t=THEMES[L.th
  if(x.dataset.cur!==want+L.motion+L.accent){x.dataset.cur=want+L.motion+L.accent;starsRun(false);
   x.innerHTML=L.bg==='aurora'?'<i class="au"></i>':L.bg==='grid'?'<i class="gr"></i>':L.bg==='stars'||L.bg==='snow'?'<canvas></canvas>':L.bg==='media'&&MEDIA.url?(MEDIA.type.startsWith('video')?`<video src="${MEDIA.url}" autoplay muted loop playsinline></video>`:`<img src="${MEDIA.url}" alt="">`)+'<i class="dimx"></i>':'';
   if(L.bg==='stars')starsRun(L.motion!=='off');if(L.bg==='snow')starsRun(L.motion!=='off',true)}}
+// «Оформление → Островок»: готовые наборы, вид, цвета, плашка, визуализатор и поведение.
+// Наборы меняют только настройки островка; поверх «Классики», чтобы набор выглядел одинаково из любого состояния.
+const ISL_CLASSIC={islSize:'m',islCorner:'round',islMinW:220,islTone:'theme',islAccent:'cover',islEdge:'none',islCover:'square',islClock:'hm',islTrack:true,
+ islChVol:true,islChTmr:true,islChQ:true,islChAmn:true,islFx:true,islViz:'bold',islPulse:true,islGlow:true,islOpen:'fast',islClose:'normal',islSpring:'bouncy'};
+const ISL_PRESETS=[['classic','Классика','как задумано',{}],
+ ['min','Минимал','компактно, без свечения',{islSize:'s',islMinW:200,islTone:'black',islAccent:'theme',islCover:'round',islTrack:false,islViz:'calm',islPulse:false,islGlow:false,islSpring:'soft'}],
+ ['neon','Неон','контур светится в такт',{islTone:'black',islEdge:'neon',islCover:'round'}],
+ ['game','Для игр','раскрывается по клику',{islSize:'s',islTone:'black',islEdge:'thin',islViz:'calm',islPulse:false,islGlow:false,islOpen:'click',islClose:'fast'}],
+ ['big','Крупный','пластинка и осциллограф',{islSize:'l',islCorner:'soft',islMinW:280,islTone:'cover',islEdge:'accent',islCover:'vinyl',islClock:'hms',islViz:'osc'}]];
+function islLookHTML(L){const seg=(k,opts,def)=>`<div class="seg" data-lseg="${k}">${opts.map(([v,n])=>`<button class="${(L[k]||def)===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div>`,
+  f=(label,body,hint,full)=>`<div${full?' class="full"':''}><span class="l">${label}</span>${body}${hint?`<small class="hint" style="display:block;margin:6px 0 0">${hint}</small>`:''}</div>`,
+  chk=(k,n,h)=>`<div class="full"><label class="sw"><input type="checkbox" data-lc="${k}" ${L[k]!==false?'checked':''}><span>${n}${h?`<small class="hint" style="display:block;margin:0">${h}</small>`:''}</span></label></div>`,
+  col=(k,n)=>`<label class="icol"><input type="color" data-lcol="${k}" value="${esc(L[k])}" aria-label="${n}">${n}</label>`,
+  cur=ISL_PRESETS.find(([,,,p])=>Object.entries({...ISL_CLASSIC,...p}).every(([k,v])=>(L[k]??LOOK_DEF[k])===v));
+ return`<section class="card"><h3>Островок</h3><div class="grid">
+  <div class="full">${ispHTML(L)}<p class="hint" style="margin:8px 0 0">Превью меняется вместе с настройками ниже. Наведите на панель — анимация раскрытия повторится.</p></div>
+  <div class="full"><span class="l">Готовые наборы</span><div class="ipre">${ISL_PRESETS.map(([id,n,d])=>`<button data-ipre="${id}" class="${cur&&cur[0]===id?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>
+  <div class="isub">Вид</div>
+  ${f('Размер плашки',seg('islSize',[['s','Компактный'],['m','Обычный'],['l','Крупный']],'m'))}
+  ${f('Углы плашки',seg('islCorner',[['round','Круглые'],['soft','Мягкие'],['sharp','Строгие']],'round'))}
+  <div><label class="l" for="liminw">Наименьшая ширина: ${L.islMinW||220} px</label><input type="range" id="liminw" min="180" max="320" step="10" value="${L.islMinW||220}"><small class="hint" style="display:block;margin:6px 0 0">Шире плашка становится сама, если в ней много значков</small></div>
+  ${f('Положение',seg('islPos',[['left','Слева'],['center','По центру'],['right','Справа']],'center'),'У верхнего края монитора, где курсор')}
+  ${f('Анимация раскрытия',seg('islSpring',[['bouncy','Упругая'],['soft','Плавная']],'bouncy'))}
+  <div class="isub">Цвета</div>
+  ${f('Цвет островка',seg('islTone',[['theme','Как тема'],['black','Чёрный'],['cover','Под обложку'],['custom','Свой']],'theme')+(L.islTone==='custom'?col('islBgC','Оттенок'):''),L.islTone==='cover'?'Тёмный тон обложки играющего трека, без музыки — чёрный':L.islTone==='custom'?'Цвет притушен к тёмному, чтобы текст читался':'')}
+  ${f('Цвет музыки',seg('islAccent',[['cover','Из обложки'],['theme','Акцент темы'],['custom','Свой']],'cover')+(L.islAccent==='custom'?col('islAccentC','Цвет'):''),'Визуализатор, время трека и обводка')}
+  ${f('Обводка',seg('islEdge',[['none','Нет'],['thin','Тонкая'],['accent','Цветная'],['neon','Неон']],'none'),L.islEdge==='neon'?'Светится сильнее на ударах баса':'',true)}
+  <div class="isub">Плашка</div>
+  ${f('Часы',seg('islClock',[['hm','21:07'],['hms','21:07:45'],['off','Скрыть']],'hm'))}
+  ${f('Обложка трека',seg('islCover',[['square','Квадрат'],['round','Круг'],['vinyl','Пластинка']],'square'),L.islCover==='vinyl'?'Крутится, пока играет музыка':'')}
+  ${chk('islTrack','Сколько играет трек','Справа в плашке: 0:01, 0:02… Выключено — столбики эквалайзера')}
+  ${chk('islChVol','Громкость','Пока её меняют')}${chk('islChTmr','Таймер')}${chk('islChQ','Команды в очереди')}${chk('islChAmn','Новая амнистия')}
+  <div class="isub">Визуализатор</div>
+  ${chk('islFx','Визуализатор под островком','Пока играет трек, внизу островка бегут полосы под звук')}
+  ${f('Вид',seg('islViz',[['bold','Выразительный'],['calm','Спокойный'],['osc','Осциллограф']],'bold'),L.islViz==='osc'?'Линия настоящей формы звуковой волны вместо полос':L.islViz==='calm'?'Низкие полосы, без свечения и пульса':'Высокие полосы со свечением',true)}
+  ${L.islViz!=='calm'?chk('islPulse','Пульс обложки','Обложка вздрагивает на ударах баса')+chk('islGlow','Свечение снизу','Островок подсвечивается по громкости'):''}
+  <div class="isub">Поведение</div>
+  ${f('Раскрывать при наведении',seg('islOpen',[['fast','Сразу'],['slow','С задержкой'],['click','Только по клику']],'fast'),L.islOpen==='click'?`Раскрывается кликом или клавишей ${esc(toolKey()||'F7')} — не мешает в игре`:L.islOpen==='slow'?'Курсор должен задержаться на плашке почти полсекунды':'')}
+  ${f('Сворачивать, когда курсор ушёл',seg('islClose',[['fast','Быстро'],['normal','Обычно'],['slow','Не спеша']],'normal'))}
+ </div></section>`}
 // превью островка в настройках: положение, визуализатор и анимация раскрытия — как будет на экране
-function ispHTML(L){const pos=L.islPos||'center',bars=(n,seed)=>Array.from({length:n},(_,i)=>{const r=Math.abs(Math.sin((i+1)*seed));return`<i style="--k:${(.3+r*.7).toFixed(2)};--d:-${(r*.5).toFixed(2)}s"></i>`}).join('');
- return`<div class="isp pos-${pos} ${L.islFx!==false?'fx':''} ${L.islViz==='calm'?'':'bold'}" aria-hidden="true"><div class="isp-scr"><div class="isp-pill"><span class="isp-cov"></span><b>${clock()}</b><span class="isp-chip">№128</span><span class="isp-eq"><i></i><i></i><i></i><i></i></span><span class="isp-viz">${bars(26,12.9898)}</span></div><small>Плашка · играет музыка</small></div>
-  <div class="isp-scr" id="ispo"><div class="isp-open"><div class="isp-tabs"><i class="on"></i><i></i><i></i><i></i></div><div class="isp-grid"><i class="big"><span class="isp-viz2">${bars(16,78.233)}</span></i><i class="ac"></i><i></i><i></i><i></i></div></div><small>Панель</small></div></div>`}
+function ispHTML(L){const pos=L.islPos||'center',bars=(n,seed)=>Array.from({length:n},(_,i)=>{const r=Math.abs(Math.sin((i+1)*seed));return`<i style="--k:${(.3+r*.7).toFixed(2)};--d:-${(r*.5).toFixed(2)}s"></i>`}).join(''),
+  osc=L.islViz==='osc',wave=f=>`<svg class="isp-wv" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="${Array.from({length:61},(_,i)=>{const u=i/60,y=5-4.4*Math.pow(Math.sin(u*Math.PI),.6)*(.6*Math.sin(u*f*6.283)+.3*Math.sin(u*f*15.7+1)+.1*Math.sin(u*f*41));return(i?'L':'M')+(u*100).toFixed(1)+' '+y.toFixed(2)}).join('')}"/></svg>`;
+ const fx=L.islFx!==false,bold=L.islViz!=='calm',sz=L.islSize||'m',ph={s:[26,32,35],m:[30,36,40],l:[36,42,47]}[sz]||[30,36,40],
+  pr=Math.round(ph[fx?(bold?2:1):0]*(ISL_RK[L.islCorner]||.5)),acc=L.islAccent==='custom'?`--ac:${esc(L.islAccentC||'#ff7ad9')};`:'',
+  clk=L.islClock==='off'?'':`<b>${L.islClock==='hms'?new Date().toLocaleTimeString('ru'):clock()}</b>`,
+  cls=[`pos-${pos}`,fx?'fx':'',bold?'bold':'',`sz-${sz}`,`ed-${L.islEdge||'none'}`,`cv-${L.islCover||'square'}`,L.islPulse===false?'np':'',L.islGlow===false?'ng':''].filter(Boolean).join(' ');
+ return`<div class="isp ${cls}" style="--ipr:${pr}px;${acc}" aria-hidden="true"><div class="isp-scr"><div class="isp-pill"><span class="isp-cov"></span>${clk}${L.islChAmn!==false?'<span class="isp-chip">№128</span>':''}${L.islTrack!==false?'<span class="isp-tm">1:24</span>':'<span class="isp-eq"><i></i><i></i><i></i><i></i></span>'}<span class="isp-viz">${osc?wave(3):bars(26,12.9898)}</span></div><small>Плашка · играет музыка</small></div>
+  <div class="isp-scr" id="ispo"><div class="isp-open"><div class="isp-tabs"><i class="on"></i><i></i><i></i><i></i></div><div class="isp-grid"><i class="big"><span class="isp-viz2">${osc?wave(2):bars(16,78.233)}</span></i><i class="ac"></i><i></i><i></i><i></i></div></div><small>Панель</small></div></div>`}
 function lookUI(){const L=S.cfg.look,set=(k,v,re=true)=>{L[k]=v;save();applyLook();if(re)vSet()};
  if($('#ispo'))$('#ispo').onmouseenter=()=>{const o=$('#ispo .isp-open');if(!o)return;[o,...o.children].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''})};
  $$('[data-lt]').forEach(b=>b.onclick=()=>set('theme',b.dataset.lt));
@@ -1998,7 +2119,11 @@ function lookUI(){const L=S.cfg.look,set=(k,v,re=true)=>{L[k]=v;save();applyLook
  if($('#lmed'))$('#lmed').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*,video/mp4,video/webm';f.onchange=async()=>{const x=f.files[0];if(!x)return;if(x.size>60*1048576)return toast('Файл больше 60 МБ','er');
   try{await IDB.set('bg',{blob:x,name:x.name,type:x.type});await loadMedia();$('#bgx').dataset.cur='';applyLook();vSet();toast('Фон установлен','ok')}catch(e){toast('Не удалось сохранить файл','er')}};f.click()};
  if($('#lmedx'))$('#lmedx').onclick=async()=>{await IDB.del('bg');if(MEDIA.url)URL.revokeObjectURL(MEDIA.url);MEDIA.url='';MEDIA.name='';set('bg','blobs')};
- if($('#lifx'))$('#lifx').onchange=e=>{set('islFx',e.target.checked,false);const p=$('.isp');if(p)p.classList.toggle('fx',e.target.checked)};
+ $$('[data-lc]').forEach(i=>i.onchange=()=>set(i.dataset.lc,i.checked));
+ $$('[data-lcol]').forEach(i=>{i.oninput=()=>{L[i.dataset.lcol]=i.value;save();applyLook()};i.onchange=()=>vSet()});
+ if($('#liminw'))$('#liminw').oninput=e=>{L.islMinW=+e.target.value;e.target.previousElementSibling.textContent=`Наименьшая ширина: ${L.islMinW} px`;save();applyLook()};
+ $$('[data-ipre]').forEach(b=>b.onclick=()=>{const p=ISL_PRESETS.find(x=>x[0]===b.dataset.ipre);if(!p)return;const old={...L};Object.assign(L,ISL_CLASSIC,p[3]);save();applyLook();vSet();
+  toast(`Островок: набор «${p[1]}»`,'ok',()=>{S.cfg.look=old;save();applyLook();vSet()})});
  $$('[data-lh]').forEach(i=>i.onchange=()=>set(i.dataset.lh,i.checked,false));
  if($('#lhset'))$('#lhset').onclick=()=>{const old={...L};Object.assign(L,{theme:'winter',accent:'#7cc8ff',bg:'snow',hol:L.hol==='off'?'on':L.hol});save();applyLook();vSet();toast('Новогодний набор включён','ok',()=>{S.cfg.look=old;save();applyLook();vSet()})};
  $('#lkreset').onclick=()=>{const old={...L};S.cfg.look={...LOOK_DEF};save();applyLook();vSet();toast('Стандартное оформление возвращено','',()=>{S.cfg.look=old;save();applyLook();vSet()})}}
@@ -2057,7 +2182,7 @@ const fld=(t,[k,l,ty,d])=>{const id=`f-${k}`;let inp,extra='',star='';
  if(ty==='fracs')inp=`<select id="${id}">${opts('fracs').map(o=>`<option value="${esc(o)}">${esc(NM(o)!==o?`${NM(o)} · ${o}`:o)}</option>`).join('')}</select>`;
  else if(ty==='pun')inp=`<select id="${id}">${PUN.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select>`;
  else inp=`<input id="${id}" autocomplete="off" ${ty==='n'?'type="number" min="1" inputmode="numeric"':''} ${ty==='cases'||ty==='items'?`list="dl-${ty}" placeholder="${ty==='items'?'HighArmor или «тяжёлая броня»':'silver_case или «серебряный»'}"`:''} ${d?`value="${esc(d)}"`:''} ${ty==='pid'?'placeholder="104233 или 104233, 98812, 51002"':''}>`;
- if(ty==='name2')inp=`<input id="${id}" autocomplete="off" placeholder="Ivan Petrov" spellcheck="false">`;
+ if(ty==='name2')inp=`<input id="${id}" autocomplete="off" placeholder="Иван Петров" spellcheck="false">`;
  if(ty==='items'||ty==='cases'){const fk=ty;
   extra=`<div class="nm" id="nm-${k}"></div><div class="chips fav"><span>Избранное:</span>${S.fav[fk].map(x=>`<span class="chip pin x" data-fv="${esc(x)}" data-k="${k}" tabindex="0" title="${esc(x)}">${esc(NM(x))}<u data-unfav="${esc(x)}" data-fk="${fk}" title="Убрать из избранного">×</u></span>`).join('')}<button class="chip add" data-favadd="${fk}" data-k="${k}" title="Добавить в избранное">+${S.fav[fk].length?'':' Добавить'}</button></div>`}
  return`<div class="${ty==='r'||ty==='pid'?'full':''}"><div class="lr"><label class="l" for="${id}">${l}${ty==='pid'?' <em>— можно несколько</em>':''}</label>${star}</div>${inp}${extra}</div>`};
@@ -2104,8 +2229,8 @@ function make(strict){const t=T.find(x=>x.id===tab);
   return!L.length?{err:'Список пуст'}:bad?{err:'Строка без «/»: '+bad}:overLimit(L)?{err:`Лимит ${S.cfg.limit} кредитов: ${overLimit(L)}`}:{list:L}}
  const v=vals(t);const bad=[];
  t.f.forEach(([k,,ty])=>{let x=v[k];if(ty==='items'){x=resolveItem(x)||x;v[k]=x}if(ty==='cases'){x=resolveCase(x)||x;v[k]=x}
-  if(ty==='name2'){x=x.replace(/[_\s]+/g,' ').trim();v[k]=x}
-  const ok=ty==='name2'?/^[A-Za-z]{2,24} [A-Za-z]{2,24}$/.test(x):ty==='pid'?ids(x).length&&ids(x).every(p=>/^\d+$/.test(p)):ty==='pid1'?/^\d+$/.test(x):ty==='n'?/^\d+$/.test(x)&&+x>0:['word','cases','items'].includes(ty)?/^\S+$/.test(x):!!x;
+  if(ty==='name2'){x=nameRu(x.replace(/[_\s]+/g,' ').trim());v[k]=x}
+  const ok=ty==='name2'?(a=>a.length===2&&a.every(w=>NAME_OK.test(w)))(x.split(' ')):ty==='pid'?ids(x).length&&ids(x).every(p=>/^\d+$/.test(p)):ty==='pid1'?/^\d+$/.test(x):ty==='n'?/^\d+$/.test(x)&&+x>0:['word','cases','items'].includes(ty)?/^\S+$/.test(x):!!x;
   $('#f-'+k).classList.toggle('bad',!ok&&(!!$('#f-'+k).value||strict));if(!ok)bad.push(k)});
  t.f.forEach(([k,,ty])=>{if(ty==='items'||ty==='cases'){const e=$('#nm-'+k);if(e)e.textContent=v[k]&&NAMES[v[k]]?NAMES[v[k]]:v[k]&&!opts(ty).includes(v[k])?'Нет в справочнике — проверьте ID':''}});
  if(bad.length)return{err:'Проверьте выделенные поля'};
@@ -2342,14 +2467,7 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
  <section class="card"><h3>Фон</h3><div class="bgg">${BGS.map(([k,n,d])=>`<button class="bgo ${L.bg===k?'on':''}" data-lb="${k}"><span class="bgp bgp-${k}"></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   ${L.bg==='media'?`<div class="medbox"><div class="row"><button class="btn" id="lmed">${MEDIA.url?'Выбрать другой файл':'Выбрать картинку или видео'}</button>${MEDIA.url?`<span class="hint" style="margin:0">${esc(MEDIA.name||'')}</span><span class="sp"></span><button class="btn sm gh" id="lmedx">Убрать</button>`:'<span class="hint" style="margin:0">JPG, PNG, GIF, WEBP, MP4 или WEBM — до 60 МБ</span>'}</div>
    <div class="grid" style="margin-top:12px"><div><label class="l" for="ldim">Затемнение: ${L.dim}%</label><input type="range" id="ldim" min="0" max="90" value="${L.dim}"></div><div><label class="l" for="lblur">Размытие: ${L.blur} px</label><input type="range" id="lblur" min="0" max="30" value="${L.blur}"></div></div></div>`:''}</section>
- <section class="card"><h3>Островок</h3><div class="grid">
-  <div class="full">${ispHTML(L)}
-   <p class="hint" style="margin:8px 0 0">Превью меняется вместе с настройками ниже. Наведите на панель — анимация раскрытия повторится. Остальное островок берёт из оформления: тема, акцент, скругление, мотив фона.</p></div>
-  <div class="full"><label class="sw"><input type="checkbox" id="lifx" ${L.islFx?'checked':''}><span>Визуализатор под островком<small class="hint" style="display:block;margin:0">Пока играет трек, внизу островка бегут полосы под звук — в цвет обложки</small></span></label></div>
-  <div><span class="l">Положение</span><div class="seg" data-lseg="islPos">${[['left','Слева'],['center','По центру'],['right','Справа']].map(([v,n])=>`<button class="${(L.islPos||'center')===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div><small class="hint" style="display:block;margin:6px 0 0">У верхнего края монитора, где курсор</small></div>
-  <div><span class="l">Визуализатор</span><div class="seg" data-lseg="islViz">${[['bold','Выразительный'],['calm','Спокойный']].map(([v,n])=>`<button class="${(L.islViz||'bold')===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div><small class="hint" style="display:block;margin:6px 0 0">Выразительный: выше полосы, свечение и пульс обложки</small></div>
-  <div><span class="l">Анимация раскрытия</span><div class="seg" data-lseg="islSpring">${[['bouncy','Упругая'],['soft','Плавная']].map(([v,n])=>`<button class="${L.islSpring===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div>
-  <div><span class="l">Цвет островка</span><div class="seg" data-lseg="islTone">${[['theme','Как тема'],['black','Чёрный']].map(([v,n])=>`<button class="${L.islTone===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div></div></section>
+ ${islLookHTML(L)}
  <section class="card hol-card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Новогодняя версия</h3><span class="sp"></span>${holOn()?'<span class="bd ok">сейчас включена</span>':''}</div>
   <div class="grid"><div class="full"><span class="l">Когда включать</span><div class="seg" data-lseg="hol">${[['auto','Сама с 1 декабря по 15 января'],['on','Всегда'],['off','Выключена']].map(([v,n])=>`<button class="${L.hol===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div>
   ${[['holSnow','Снег в окне HunShade','Снежинки медленно падают поверх фона'],['holGarland','Гирлянда на островке','Огоньки по нижнему краю мигают по очереди'],['holCap','Снежинки на островке','Редкие снежинки медленно падают внутри островка']].map(([k,n,h])=>`<div class="full"><label class="sw"><input type="checkbox" data-lh="${k}" ${L[k]?'checked':''}><span>${n}<small class="hint" style="display:block;margin:0">${h}</small></span></label></div>`).join('')}
@@ -2437,7 +2555,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.14.5';
+const APP_VERSION='1.15.0';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
