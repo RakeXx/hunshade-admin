@@ -173,6 +173,16 @@ html.mini #ovr,html.mini #ig{display:none!important}
 .itabs button b{position:absolute;top:2px;right:3px;font-size:9.5px;background:var(--ac);color:#08090c;border-radius:8px;padding:0 4px}.itabs button:focus-visible{outline:2px solid var(--ac)}
 .btn-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:20px;background:rgba(255,255,255,.06);color:#9aa0ad;font-weight:700;font-size:13px;transition:background .2s,color .2s}
 .btn-chip.on{background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac2)}.btn-chip svg{width:15px;height:15px}
+.clipsw .isw{position:relative;width:26px;height:15px;border-radius:9px;background:rgba(255,255,255,.16);flex:none;transition:background .2s}
+.clipsw .isw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#cfd3db;transition:transform .25s var(--spring,ease),background .2s}
+.clipsw.on .isw{background:var(--ac)}.clipsw.on .isw::after{transform:translateX(11px);background:#000}
+.ibody.one.iq{grid-template-rows:auto minmax(0,1fr)}.ibody.iq .iql2{min-height:0}
+.iqk{gap:6px;padding:10px 12px}.iqrow{display:flex;gap:8px;align-items:stretch}
+.iqrow textarea{flex:1;min-width:0;height:58px;resize:none;border:0;border-radius:12px;padding:8px 11px;background:rgba(255,255,255,.04);color:#eef0f4;font:13px/1.45 var(--mono);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.iqrow textarea:focus{outline:none;box-shadow:inset 0 0 0 1px var(--ac)}.iqrow textarea::placeholder{color:#6f7480;font-family:inherit}
+.iqbtn{display:grid;gap:6px;align-content:stretch}.iqbtn .btn{justify-content:center;white-space:nowrap}
+.iqst{font-size:12px;color:#8a909c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iqst.ok{color:#64d99b}.iqst.er{color:#ff7b68}
+.iqst.shk{animation:iqshk .35s}@keyframes iqshk{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 #mini .ib{border-color:transparent;color:#9aa0ad}#mini .ib:hover{color:#fff;background:rgba(255,255,255,.06)}
 .ibody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
 .icard{min-height:0;overflow:auto;padding:14px;border-radius:18px;background:#14161c;display:grid;align-content:start;gap:10px}
@@ -274,9 +284,21 @@ html[data-islfx=off] .isl-wave{display:none}
 html.hsviz #mini .isl-wave{display:none}
 html.hsviz #mini.playing.st-pill .isl-viz{opacity:1}
 html[data-islfx=off] .isl-viz{display:none}
-html.hsviz #mini .iwave.eq i{animation:none;height:var(--vh,3px);transition:height .06s linear}
+html.hsviz #mini .iwave.eq i{animation:none;height:var(--vh,3px)}
+/* в приложении имитации нет: пока не пришёл звук, полоски стоят, а не притворяются */
+html.hsapp #mini .isl-wave{display:none}html.hsapp #mini .iwave.eq i{animation:none;height:var(--vh,3px)}
 .imviz{position:absolute;left:0;bottom:0;width:100%;height:40px;opacity:0;pointer-events:none;z-index:-1;transition:opacity .4s}
 html.hsviz #mini .imviz{opacity:.55}
+/* выразительный визуализатор: выше полосы, свечение снизу островка по громкости, обложка пульсирует в такт басу */
+html[data-islviz=bold] #mini.playing.st-pill #lp{bottom:14px}
+html[data-islviz=bold] .isl-viz{height:16px;bottom:1px}
+html[data-islviz=bold] #lp .iwave{height:20px;gap:2.5px}html[data-islviz=bold] #lp .iwave i{width:3px}
+#isl::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 95% at 50% 125%,var(--mc),transparent 72%);opacity:0;pointer-events:none;transition:opacity .1s linear}
+html.hsviz[data-islviz=bold]:not([data-islfx=off]) #mini.playing.st-pill #isl::before{opacity:calc(var(--en,0)*.6)}
+html.hsviz[data-islviz=bold]:not([data-islfx=off]) #mini.playing.st-open #isl::before{opacity:calc(var(--en,0)*.18)}
+html.hsviz[data-islviz=bold] #mini.playing #lp .pcov{transform:scale(calc(1 + var(--bass,0)*.24));transition:none}
+html.hsviz[data-islviz=bold] #mini .imc{transform:scale(calc(1 + var(--bass,0)*.05));transition:none}
+html[data-islviz=bold] .imviz{height:72px}html.hsviz[data-islviz=bold] #mini .imviz{opacity:.9}
 @media (prefers-reduced-motion:reduce){#mini *{animation:none!important}}
 #snowx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 .hol-card{background-image:radial-gradient(400px 120px at 100% 0,rgba(124,200,255,.10),transparent 70%)}
@@ -473,7 +495,33 @@ html[data-bg=grid] #mini #lo::before{-webkit-mask:linear-gradient(#000,transpare
 .isp-pill{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 6px;border-radius:0 0 15px 15px;background:var(--ib);color:#f2f3f5;font:700 12px/1 Manrope,sans-serif;white-space:nowrap}
 .isp-lg{display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:var(--ac);color:#0a0c10;font-weight:800;font-size:10px}
 .isp-chip{padding:2px 6px;border-radius:10px;background:color-mix(in srgb,var(--ac) 22%,var(--is));color:var(--ac2);font-size:10.5px}
-.isp-eq{display:flex;gap:2px;align-items:center;height:12px}.isp-eq i{width:2px;border-radius:2px;background:var(--ac);height:5px}.isp-eq i:nth-child(2){height:11px}.isp-eq i:nth-child(3){height:7px}
+.isp{--cx:50%;--spc:cubic-bezier(.3,1.25,.45,1)}html[data-spring=soft] .isp{--spc:cubic-bezier(.22,1,.36,1)}
+.isp.pos-left{--cx:31%}.isp.pos-right{--cx:69%}
+.isp.pos-left .isp-open,.isp.pos-right .isp-open{width:58%}
+.isp-pill,.isp-open{left:var(--cx)!important;transition:left .5s var(--spc)}
+.isp-cov{width:18px;height:18px;border-radius:6px;flex:none;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 35%,#000))}
+.isp.bold .isp-cov{animation:ispbass .46s ease-in-out infinite alternate}@keyframes ispbass{to{transform:scale(1.2)}}
+.isp-eq{display:flex;gap:2px;align-items:center;height:12px}.isp-eq i{width:2px;height:12px;border-radius:2px;background:var(--ac);transform:scaleY(.35);animation:ispeq .7s ease-in-out infinite alternate}
+.isp-eq i:nth-child(2){animation-delay:-.25s;animation-duration:.55s}.isp-eq i:nth-child(3){animation-delay:-.4s;animation-duration:.8s}.isp-eq i:nth-child(4){animation-delay:-.1s;animation-duration:.62s}
+.isp.bold .isp-eq{height:17px;gap:2.5px}.isp.bold .isp-eq i{width:2.5px;height:17px}
+@keyframes ispeq{to{transform:scaleY(1)}}
+.isp-pill{overflow:hidden;transition:height .4s var(--spc),left .5s var(--spc)}.isp.fx .isp-pill{height:36px;padding-bottom:6px}.isp.fx.bold .isp-pill{height:40px;padding-bottom:10px}
+.isp-pill::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 95% at 50% 125%,var(--ac),transparent 72%);opacity:0}
+.isp.fx.bold .isp-pill::before{animation:ispglow .46s ease-in-out infinite alternate}@keyframes ispglow{from{opacity:.15}to{opacity:.6}}
+.isp-pill{isolation:isolate}
+.isp-viz{position:absolute;left:14px;right:14px;bottom:2px;height:7px;display:none;align-items:center;justify-content:space-between}
+.isp.fx .isp-viz{display:flex}.isp.fx.bold .isp-viz{height:10px}
+.isp-viz i,.isp-viz2 i{flex:none;width:2px;height:100%;border-radius:2px;background:var(--ac);transform:scaleY(var(--k));animation:ispv .5s ease-in-out var(--d) infinite alternate}
+.isp.bold .isp-viz i{width:2.5px;box-shadow:0 0 5px var(--ac);background:linear-gradient(var(--ac),#fff,var(--ac))}
+@keyframes ispv{from{transform:scaleY(.15)}}
+.isp-viz2{position:absolute;left:8px;right:8px;bottom:6px;height:22px;display:none;align-items:flex-end;justify-content:space-between;opacity:.7}
+.isp.fx .isp-viz2{display:flex}.isp.fx.bold .isp-viz2{height:34px;opacity:1}
+.isp-viz2 i{width:4px;transform-origin:bottom}.isp.bold .isp-viz2 i{box-shadow:0 0 7px var(--ac);background:linear-gradient(0deg,var(--ac),rgba(255,255,255,.85))}
+.isp-grid i.big{position:relative;overflow:hidden}
+.isp-open{animation:ispgrow 1.1s var(--spc) both}
+@keyframes ispgrow{0%,18%{width:24%;height:28px;border-radius:0 0 14px 14px}}
+.isp-open>*{animation:ispin 1.1s ease both}@keyframes ispin{0%,45%{opacity:0}}
+html[data-motion=off] .isp *{animation:none!important}
 .isp-open{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1;width:82%;height:112px;padding:7px 9px 9px;border-radius:0 0 calc(18px*var(--ik)) calc(18px*var(--ik));background:var(--ib);display:grid;grid-template-rows:auto 1fr;gap:7px;overflow:hidden;isolation:isolate}
 .isp-open::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ideco,radial-gradient(260px 120px at 92% -20%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%))}
 .isp-tabs{display:flex;gap:3px;padding:3px;width:max-content;border-radius:calc(14px*var(--ik));background:var(--is);box-shadow:inset 0 0 0 1px var(--iln)}
@@ -969,7 +1017,7 @@ const ALIAS=[[/тяж\S*\s+(брон|армор)/,'HighArmor'],[/средн\S*\s
 
 /* ================= профили и хранилище ================= */
 const REC_DEF={fps:30,q:'mid',audio:true,cursor:true,hide:true,rlen:120,replay:false};
-const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motion:'full',zoom:100,density:'normal',radius:'soft',glass:72,islFx:true,islSpring:'bouncy',islTone:'theme',hol:'auto',holSnow:true,holGarland:true,holCap:true};
+const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motion:'full',zoom:100,density:'normal',radius:'soft',glass:72,islFx:true,islViz:'bold',islPos:'center',islSpring:'bouncy',islTone:'theme',hol:'auto',holSnow:true,holGarland:true,holCap:true};
 const DEF={chat:'t',send:'enter',panic:'esc',open:300,type:200,gap:900,start:3000,method:'paste',oneChat:false,direct:false,min:true,
  waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',guard:true,guardAct:'pause',limit:20000,confirmN:10,rate:20,
  verify:true,ocrPos:'tl',phrases:'не найден\nНеверный статик\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
@@ -1099,18 +1147,27 @@ function validateCmd(raw){const tok=fixSlash(String(raw).trim()).replace(/\s+/g,
   if(!okId||(f!=='frac'&&/^\d/.test(tok[i+1]||'')===false))return{ok:false,why:`${f==='case'?'кейс':f==='item'?'предмет':'фракция'} «${t}» — не похоже на ID`};out.push(t);i++}
  if(i<tok.length)return{ok:false,why:'лишние слова в конце'};
  return{ok:true,c:out.join(' ')}}
-// Разбор произвольного текста: чат, Discord, таблица, распознанная область экрана
-function captureParse(text,defR){const ok=[],bad=[];let skipped=0;
- String(text).split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,300).forEach(line=>{
+// Разбор произвольного текста: чат, Discord, таблица, распознанная область экрана.
+// Причина может стоять строкой ниже (Telegram: «/f_addmoney medics 50000000» ↵ «Обмен баллов гос») —
+// команды без причины ждут ближайшую строку-текст; пустая строка или заголовок сообщения их сбрасывает.
+const MSG_HEAD=/^(.{1,64},\s*)?\[\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}[^\]]*\]|^\[?\d{1,2}:\d{2}(:\d{2})?\]?$|^\S.{0,40}\s—\s(сегодня|вчера|\d{1,2}[.\/]\d{1,2})/i;
+function captureParse(text,defR){const ok=[],bad=[];let skipped=0,wait=[];
+ const flush=()=>{wait.forEach(part=>bad.push({line:part,why:'нет причины'}));wait=[]};
+ const L=String(text).split(/\r?\n/).map(l=>l.trim()).slice(0,400);
+ L.forEach(line=>{
+  if(!line||MSG_HEAD.test(line)){flush();if(line)skipped++;return}
   const f=fixSlash(line),m=f.match(new RegExp('\\/('+CMD_NAMES+')(?=\\s|$).*','i'));
-  if(m){m[0].split(/(?=\s\/[a-z_]{2,})/i).map(x=>x.trim()).filter(Boolean).forEach(part=>{const v=validateCmd(part);v.ok?ok.push(v.c):bad.push({line:part,why:v.why})});return}
+  if(m){m[0].split(/(?=\s\/[a-z_]{2,})/i).map(x=>x.trim()).filter(Boolean).forEach(part=>{const v=validateCmd(part);if(v.ok)ok.push(v.c);else if(v.why==='нет причины')wait.push(part);else bad.push({line:part,why:v.why})});return}
+  if(wait.length&&!/^\s*\//.test(f)){ // строка с ID игрока — это уже заявка, а не причина
+   const r=line.replace(/^(?:причина|reason)\s*[:—-]?\s*/i,'').replace(/^[«"'(]+|[»"')]+$/g,'').trim(),vs=/(^|\s)\d{4,7}(\s|$)/.test(f)?[]:wait.map(part=>validateCmd(part+' '+r));
+   if(r&&vs.length&&vs.every(v=>v.ok)){vs.forEach(v=>ok.push(v.c));wait=[];return}flush()}
   if(/^\s*\/[a-z_]+/i.test(f)&&!new RegExp('^\\s*\\/('+CMD_NAMES+')','i').test(f)){bad.push({line,why:`HunShade не знает команду ${f.trim().split(/\s/)[0]}`});return}
   if(/^\s*\/\S/.test(f)){bad.push({line,why:'HunShade не знает эту команду'});return}
   if(!/\d{3,}/.test(f.replace(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}/g,' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g,' '))){skipped++;return} // даты и время из Telegram/Discord — не ID // без ID игрока — это не заявка (ники, время, обычный текст)
   const p=parseLine(f,defR);if(!p||!p.cmds.length&&!p.bad.length){skipped++;return}
   if(p.bad.length)return bad.push({line,why:p.cmds.length?'часть заявки не распознана: '+p.bad.filter(b=>b!=='нет ID игрока').map(b=>'«'+b+'»').join(', '):p.bad[0]==='нет ID игрока'?'нет ID игрока':'не понял: '+p.bad.map(b=>'«'+b+'»').join(', ')});
   const vs=p.cmds.map(validateCmd),badv=vs.find(v=>!v.ok);if(badv)return bad.push({line,why:badv.why});vs.forEach(v=>ok.push(v.c))});
- return{ok,bad,skipped}}
+ flush();return{ok,bad,skipped}}
 function parseLine(raw,defR){let s=raw.replace(/\t/g,' ').trim();if(!s)return null;
  if(s.startsWith('/')||/^[|\\lI1]\s?[a-z_]{4,}\s/.test(s)){const v=validateCmd(s);return v.ok?{src:raw,cmds:[v.c],bad:[]}:{src:raw,cmds:[],bad:[v.why]}}
  let r=defR;const rm=s.match(/\(([^)]+)\)|причина\s*:?\s*(.+)$/i);if(rm){r=(rm[1]||rm[2]).trim();s=s.replace(rm[0],' ')}
@@ -1373,10 +1430,10 @@ document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.cl
 // F7 — плашка справа сверху поверх всех окон. На ней время, музыка, таймер, очередь, свежая амнистия.
 // Наведение (или упор курсора в верх экрана) раскрывает панель; события — скриншот, таймер,
 // напоминание — выезжают из плашки карточкой и сами складываются обратно.
-const MINI={on:false,st:'off',tab:'home',lastClip:'',q:'',addL:false,pw:0};
+const MINI={on:false,st:'off',tab:'home',lastClip:'',q:'',qk:'',addL:false,pw:0};
 const ISL=()=>{const d=S.isl||(S.isl={});if(!Array.isArray(d.hist))d.hist=[];if(!Array.isArray(d.links))d.links=[];if(!Array.isArray(d.rems))d.rems=[];if(typeof d.note!=='string')d.note='';return d};
 const MED={d:null,at:0,cover:'',vol:null,volAt:0};
-const VIZ={on:false,live:false,t:0,b:[],s:new Array(24).fill(0),raf:0,col:'',colAt:0};
+const VIZ={on:false,app:'',live:false,t:0,b:[],k:0,e:0,s:new Array(24).fill(0),raf:0,col:'',colAt:0,bs:0,en:0,lt:0};
 const CARDS=[];let CARD=null,cardT=0;
 const miniTabs=()=>{const on=S.cfg.tools||[];return[{id:'home',name:'Главная',icon:'home',mini:iHome},{id:'hist',name:'Буфер',icon:'clip',mini:iHist},
  ...(on.includes('amn')?[{id:'amn',name:'Амнистии',icon:'gavel',mini:mAmn}]:[]),{id:'queue',name:'Очередь',icon:'box',mini:mQueue},{id:'note',name:'Заметки',icon:'note',mini:iNote},{id:'text',name:'Текст',icon:'text',mini:iText},{id:'rec',name:'Запись',icon:'rec',mini:iRec}]};
@@ -1407,7 +1464,8 @@ function islEl(){let el=$('#isl');if(el)return el;const m=$('#mini');
  el=$('#isl');$('#lp').onclick=()=>BK.win('island:open');return el}
 // пока играет музыка, плашка чуть выше — внизу внутри неё бежит волна
 const RK=()=>({sharp:.55,soft:1,round:1.2}[(S.cfg.look||{}).radius]||1);
-const SHAPES={pill:()=>[MINI.pw||240,MED.d&&MED.d.playing?46:36,MED.d&&MED.d.playing?23:18],open:()=>[780,420,Math.round(32*RK())],card:()=>CARD?[CARD.w,CARD.h,Math.round(Math.min(30*RK(),CARD.h/2))]:[MINI.pw||240,36,18]};
+const VIZB=()=>(S.cfg.look||{}).islViz!=='calm';
+const SHAPES={pill:()=>{const p=MED.d&&MED.d.playing,h=p?(VIZB()?50:46):36;return[MINI.pw||240,h,h/2]},open:()=>[780,420,Math.round(32*RK())],card:()=>CARD?[CARD.w,CARD.h,Math.round(Math.min(30*RK(),CARD.h/2))]:[MINI.pw||240,36,18]};
 let lastDims=null;
 function shapeVars(w,h,r){const m=$('#mini');m.style.setProperty('--w',w+'px');m.style.setProperty('--h',h+'px');m.style.setProperty('--r',r+'px')}
 // окно обрезается точно по островку — приложение ведёт обрезку по той же кривой и за то же время, что и страница
@@ -1423,14 +1481,21 @@ function renderMini(){if(!MINI.on)return;islEl();
  drawPill();
  if(MINI.st==='open')drawOpen();
  setShape()}
-function drawOpen(){const w=$('#lo'),T=miniTabs(),t=T.find(x=>x.id===MINI.tab)||T[0];MINI.tab=t.id;const clipTool=(S.cfg.tools||[]).includes('clip');
+// «Команды из буфера» — включить/выключить одним кликом из любой вкладки островка
+const clipChip=(id='iclip')=>`<button class="btn-chip clipsw ${TOOLS.clip?'on':''}" id="${id}" role="switch" aria-checked="${TOOLS.clip}" title="${TOOLS.clip?'Включено: скопированные заявки и команды сами попадают в очередь. Клик — выключить':'Выключено. Клик — включить: скопированные (Ctrl+C) заявки и команды сами попадут в очередь'}">${ic('clip')}<span>Буфер → очередь</span><i class="isw" aria-hidden="true"></i></button>`;
+function clipToggle(){if(!BK.tools)return winOnly();const on=!TOOLS.clip;TOOLS.clip=on;islClipSync();BK.tools(on?'clip:on':'clip:off');
+ cardShow({title:on?'Буфер → очередь: включено':'Буфер → очередь: выключено',sub:on?'Копируйте заявки и команды (Ctrl+C) — они сами попадут в очередь':'Копирование больше не добавляет команды',icon:'clip',tone:on?'ok':'',ttl:2600,w:500})}
+// состояние переключателя пришло из приложения (F7-панель, меню у часов, островок) — обновить островок на месте
+function islClipSync(){if(!MINI.on)return;$$('#mini .clipsw').forEach(b=>{b.classList.toggle('on',TOOLS.clip);b.setAttribute('aria-checked',TOOLS.clip)});
+ $$('#mini .itile[data-it="clip"]').forEach(b=>{b.classList.toggle('on',TOOLS.clip);const s=b.querySelector('small');if(s)s.textContent=TOOLS.clip?'включено — копируйте':'выключено'});drawPill()}
+function drawOpen(){const w=$('#lo'),T=miniTabs(),t=T.find(x=>x.id===MINI.tab)||T[0];MINI.tab=t.id;
  w.innerHTML=`<div class="ihd"><nav class="itabs"><i class="tind" aria-hidden="true"></i>${T.map(x=>`<button class="${x.id===t.id?'on':''}" data-mt="${x.id}" title="${esc(x.name)}">${ic(x.icon)}<span>${esc(x.name)}</span>${x.id==='queue'&&S.queue.length?`<b>${S.queue.length}</b>`:''}</button>`).join('')}</nav><span class="sp"></span>
-  ${clipTool?`<button class="btn-chip ${TOOLS.clip?'on':''}" id="iclip" title="Скопированные заявки и команды сами попадают в очередь">${ic('cmd')}<span>Команды из буфера</span></button>`:''}
+  ${clipChip()}
   <button class="ib" id="mexp" title="Открыть HunShade целиком" aria-label="Открыть целиком"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button class="ib" id="mcls" title="Убрать островок до следующего ${esc(toolKey()||'F7')}" aria-label="Убрать островок">${ic('x')}</button></div>
  <div class="ibody" id="mbody"></div><div id="icin"></div>`;
  w.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{if(MINI.tab===b.dataset.mt)return;MINI.tab=b.dataset.mt;MINI.addL=false;
   w.querySelectorAll('[data-mt]').forEach(x=>x.classList.toggle('on',x===b));tabInd(true);drawBody();if(MINI.tab==='home')BK.kit&&BK.kit('media:poll')});
- if($('#iclip'))$('#iclip').onclick=()=>BK.tools?BK.tools(TOOLS.clip?'clip:off':'clip:on'):winOnly();
+ $('#iclip').onclick=clipToggle;
  $('#mexp').onclick=()=>BK.win('mini:expand');$('#mcls').onclick=()=>BK.win('mini:off');
  drawBody();requestAnimationFrame(()=>tabInd(false))}
 // подложка под активной вкладкой плавно переезжает
@@ -1473,7 +1538,12 @@ function islRun(){if(!MINI.on||!RUN)return;const d=runCard(),k=JSON.stringify([d
 function cardShow(c){c={w:440,h:72,ttl:5000,...c};
  if(!MINI.on){note(c.title,c.sub||'',c.tone==='er'?'er':'ok');return}
  if(MINI.st==='open'){inCard(c);return}
+ // срочная карточка (амнистия) не ждёт в очереди за скриншотами и подсказками — показывается сразу
+ if(c.urgent){CARDS.unshift(c);if(CARD&&MINI.st==='card'&&CARD.k!=='run'){clearTimeout(cardT);CARD=null;cardNext()}else if(!CARD)cardNext();return}
  CARDS.push(c);if(!CARD)cardNext()}
+// раскрыть панель прямо из карточки на нужной вкладке — без промежуточного сворачивания в плашку
+function cardOpen(tab){clearTimeout(cardT);clearTimeout(cardHovT);CARD=null;MINI.tab=tab;BK.win('island:open')}
+let cardHovT=0;
 function cardNext(){CARD=CARDS.shift();if(!CARD)return;if(MINI.st==='card'){renderMini();return}BK.win('island:card')}
 function cardDone(){clearTimeout(cardT);if(CARDS.length&&MINI.st==='card'){CARD=null;return cardNext()}if(MINI.st==='card')BK.win('island:pill');else CARD=null}
 const cardBody=c=>`${c.img?`<img class="icthumb" src="${c.img}" alt="">`:`<span class="icic ${c.tone||''}">${ic(c.icon||'bolt')}</span>`}<div class="ict"><b>${esc(c.title)}${c.count?`<em class="iccnt">${esc(c.count)}</em>`:''}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}${c.sub2?`<small class="dim">${esc(c.sub2)}</small>`:''}${c.prog!=null?`<span class="icprog"><i style="width:${(c.prog*100).toFixed(1)}%"></i></span>`:''}</div>
@@ -1481,7 +1551,9 @@ const cardBody=c=>`${c.img?`<img class="icthumb" src="${c.img}" alt="">`:`<span 
 function wireCard(root,c,done){root.querySelectorAll('[data-ca]').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=c.acts[+b.dataset.ca][1];if(!c.keep)done();f&&f()})}
 function drawCard(){const w=$('#lc'),c=CARD;w.innerHTML=`<div class="icv">${cardBody(c)}</div>`;w.style.setProperty('--cw',c.w+'px');w.style.setProperty('--ch',c.h+'px');wireCard(w,c,cardDone);
  clearTimeout(cardT);if(c.ttl)cardT=setTimeout(cardDone,c.ttl);
- w.onmouseenter=()=>clearTimeout(cardT);w.onmouseleave=()=>{if(c.ttl){clearTimeout(cardT);cardT=setTimeout(cardDone,1500)}}}
+ // у карточки с вкладкой (c.open) наведение раскрывает панель, как у плашки; у остальных — только держит карточку
+ w.onmouseenter=()=>{clearTimeout(cardT);clearTimeout(cardHovT);if(c.open)cardHovT=setTimeout(()=>{if(CARD===c&&MINI.st==='card')cardOpen(c.open)},150)};
+ w.onmouseleave=()=>{clearTimeout(cardHovT);if(c.ttl){clearTimeout(cardT);cardT=setTimeout(cardDone,1500)}}}
 // панель раскрыта — событие показывается в её углу
 function inCard(c){const box=$('#icin');if(!box)return;const el=document.createElement('div');el.className='icin';el.innerHTML=cardBody(c);box.appendChild(el);
  const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),260)};wireCard(el,c,close);if(c.ttl)setTimeout(close,c.ttl+1500)}
@@ -1522,32 +1594,48 @@ function drawMed(force){const box=$('#imed'),m=MED.d;if(!box||!m)return;const ke
  const bar=$('#imbar');if(bar)bar.onclick=e=>{const r=bar.getBoundingClientRect(),t=Math.round((e.clientX-r.left)/r.width*m.end);BK.kit&&BK.kit('media:seek '+t);m.pos=t;MED.at=Date.now();drawMed()}}
 setInterval(()=>{if(MINI.st==='open'&&MED.d&&MED.d.playing&&MED.d.end>0&&$('#imbar')){$('#imbar i').style.width=(medPos()/MED.d.end*100).toFixed(1)+'%';$('#impos').textContent=mmss(medPos())}},500);
 /* ---------- аудиовизуализатор ----------
-   Приложение слушает то, что играет в динамиках, и ~30 раз в секунду присылает 24 полосы спектра (0–100).
-   Ими двигаются полоски справа в плашке, полоса снизу плашки и фон карточки трека. Нет звука из приложения
-   (браузерная версия, нет устройства) — остаётся прежняя анимация. */
+   Приложение слушает только плеер, где играет музыка (не игру и не Discord), и 60 раз в секунду присылает 24 полосы спектра (b),
+   удар баса (k) и громкость (e), всё 0–100. Ими двигаются полоски справа в плашке, полоса снизу плашки,
+   фон карточки трека, пульс обложки и свечение. Сглаживание — только здесь и одно: подъём сразу, спад
+   по времени (а не по кадрам), иначе удар запаздывает. Имитирующая анимация — только в браузерной версии. */
 const vizWant=()=>!!(BK.viz&&MINI.on&&MED.d&&MED.d.playing&&(MINI.st==='pill'||MINI.st==='open'&&MINI.tab==='home'));
-function vizSync(){const w=vizWant();if(w!==VIZ.on){VIZ.on=w;try{BK.viz(w)}catch(e){}if(!w)vizLive(false)}}
+// приложению передаётся, чей звук слушать (идентификатор плеера из медиаконтролов): игра, Discord и системные звуки
+// в визуализатор не попадают; музыка переключилась на другой плеер — захват перезапускается на него
+function vizSync(){const w=vizWant(),app=w&&MED.d.app||'';if(w!==VIZ.on||app!==VIZ.app){VIZ.on=w;VIZ.app=app;try{BK.viz(w,app)}catch(e){}if(!w)vizLive(false)}}
 // класс висит на <html>: островок при каждой смене вида переписывает className у #mini, и класс на нём терялся
-function vizLive(on){document.documentElement.classList.toggle('hsviz',on);if(VIZ.live===on)return;VIZ.live=on;if(!on)VIZ.s.fill(0);if(on&&!VIZ.raf)VIZ.raf=requestAnimationFrame(vizDraw)}
-function vizIn(d){if(d.fail){vizLive(false);return}if(!VIZ.on||!Array.isArray(d.b))return;VIZ.b=d.b;VIZ.t=Date.now();vizLive(true)}
+function vizLive(on){document.documentElement.classList.toggle('hsviz',on);if(VIZ.live===on)return;VIZ.live=on;if(!on){VIZ.s.fill(0);VIZ.bs=0;VIZ.en=0;const m=$('#mini');if(m){m.style.removeProperty('--bass');m.style.removeProperty('--en')}document.querySelectorAll('#lp .iwave.eq i').forEach(el=>el.style.removeProperty('--vh'))}if(on&&!VIZ.raf){VIZ.lt=0;VIZ.raf=requestAnimationFrame(vizDraw)}}
+function vizIn(d){if(d.fail){vizLive(false);return}if(!VIZ.on||!Array.isArray(d.b))return;VIZ.b=d.b;VIZ.k=+d.k||0;VIZ.e=+d.e||0;VIZ.t=Date.now();vizLive(true)}
 setInterval(()=>{vizSync();if(VIZ.live&&Date.now()-VIZ.t>3000)vizLive(false)},600);
 // после перезагрузки страницы приложение могло остаться с включённым захватом — выключаем, vizSync включит, когда нужно
 if(BK.viz)try{BK.viz(false)}catch(e){}
-// полосы рисуются на холсте: mirror — от центра к краям (низы в середине), иначе слева направо
-function vizCanvas(c,mirror,gap){const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const dpr=devicePixelRatio||1;
+document.documentElement.classList.toggle('hsapp',!!BK.viz);
+// полосы рисуются на холсте: mirror — от центра к краям (низы в середине), иначе слева направо.
+// bold — выразительный режим: свечение, градиент, «шапки» пиков, которые медленно опускаются
+function vizCanvas(c,mirror,gap,bold){const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const dpr=devicePixelRatio||1;
  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
- const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.fillStyle=VIZ.col||'#5fe3c0';
- const s=VIZ.s,L=s.length-1,n=Math.max(4,Math.floor(W/gap)),bw=Math.max(1.5,gap*.55);
+ const x=c.getContext('2d'),col=VIZ.col||'#5fe3c0';x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+ const s=VIZ.s,L=s.length-1,n=Math.max(4,Math.floor(W/gap)),bw=Math.max(1.5,gap*(bold?.62:.55));
+ if(bold){const g=x.createLinearGradient(0,mirror?0:H,0,mirror?H:0);if(mirror){g.addColorStop(0,col);g.addColorStop(.5,'#fff');g.addColorStop(1,col)}else{g.addColorStop(0,col);g.addColorStop(1,'rgba(255,255,255,.85)')}
+  x.fillStyle=g;x.shadowColor=col;x.shadowBlur=mirror?6:10}else{x.fillStyle=col;x.shadowBlur=0}
+ const pk=c._pk&&c._pk.length===n?c._pk:(c._pk=new Array(n).fill(0));
  for(let j=0;j<n;j++){const t=mirror?Math.abs(j-(n-1)/2)/((n-1)/2):j/(n-1),f=t*L*.92,i=Math.floor(f),v=s[i]+(s[Math.min(L,i+1)]-s[i])*(f-i);
-  const h=Math.max(mirror?1.5:2,v*H);x.globalAlpha=mirror?1-t*.55:1;const px=j*W/n+(W/n-bw)/2,py=mirror?(H-h)/2:H-h;
-  if(x.roundRect){x.beginPath();x.roundRect(px,py,bw,h,bw/2);x.fill()}else x.fillRect(px,py,bw,h)}}
-function vizDraw(){VIZ.raf=0;if(!VIZ.live)return;const s=VIZ.s,b=VIZ.b;
- for(let i=0;i<s.length;i++){const v=(b[i]||0)/100;s[i]+=(v-s[i])*(v>s[i]?.5:.18)}
+  const h=Math.max(mirror?1.5:2,v*H);x.globalAlpha=mirror?1-t*(bold?.35:.55):1;const px=j*W/n+(W/n-bw)/2,py=mirror?(H-h)/2:H-h;
+  if(x.roundRect){x.beginPath();x.roundRect(px,py,bw,h,bw/2);x.fill()}else x.fillRect(px,py,bw,h);
+  if(bold&&!mirror){pk[j]=Math.max(h,pk[j]-.7);if(pk[j]>h+3){x.globalAlpha=.9;x.fillRect(px,H-pk[j]-2,bw,2)}}}
+ x.globalAlpha=1;x.shadowBlur=0}
+function vizDraw(now){VIZ.raf=0;if(!VIZ.live)return;const s=VIZ.s,b=VIZ.b,bold=VIZB(),ga=bold?1:1.25;
+ // спад по времени: одинаково на 60 и на 144 Гц; подъём — сразу, чтобы удар был виден в тот же кадр
+ const dt=VIZ.lt?Math.min(.1,(now-VIZ.lt)/1000):1/60;VIZ.lt=now;const fall=tau=>Math.exp(-dt/tau),fb=fall(bold?.09:.14);
+ for(let i=0;i<s.length;i++){const v=Math.pow(Math.min(1,(b[i]||0)/100),ga);s[i]=v>=s[i]?v:v+(s[i]-v)*fb}
  const m=$('#mini');if(m&&Date.now()-VIZ.colAt>500){VIZ.colAt=Date.now();VIZ.col=getComputedStyle(m).getPropertyValue('--mc').trim()||getComputedStyle(m).getPropertyValue('--ac').trim()}
- if(MINI.st==='pill'){const g=[[0,4],[4,9],[9,15],[15,22]];
-  document.querySelectorAll('#lp .iwave.eq i').forEach((el,k)=>{const[a,z]=g[k]||g[0];let v=0;for(let i=a;i<z;i++)v=Math.max(v,s[i]);el.style.setProperty('--vh',(3+v*11).toFixed(1)+'px')});
-  const c=$('#isl .isl-viz');if(c)vizCanvas(c,true,4)}
- else if(MINI.st==='open'){const c=$('#imed .imviz');if(c)vizCanvas(c,false,7)}
+ // бас и общая громкость — для пульса обложки и свечения под островком
+ if(m){const k=Math.pow(Math.min(1,VIZ.k/100),2),e=Math.min(1,VIZ.e/100);// квадрат: фон баса почти не качает, удар — во всю силу
+  VIZ.bs=k>=VIZ.bs?k:k+(VIZ.bs-k)*fall(.11);VIZ.en=e>=VIZ.en?e:e+(VIZ.en-e)*fall(.2);
+  m.style.setProperty('--bass',VIZ.bs.toFixed(3));m.style.setProperty('--en',VIZ.en.toFixed(3))}
+ if(MINI.st==='pill'){const g=[[0,4],[4,9],[9,15],[15,22]],top=bold?17:11;
+  document.querySelectorAll('#lp .iwave.eq i').forEach((el,k)=>{const[a,z]=g[k]||g[0];let v=0;for(let i=a;i<z;i++)v=Math.max(v,s[i]);el.style.setProperty('--vh',(3+v*top).toFixed(1)+'px')});
+  const c=$('#isl .isl-viz');if(c)vizCanvas(c,true,bold?5:4,bold)}
+ else if(MINI.st==='open'){const c=$('#imed .imviz');if(c)vizCanvas(c,false,bold?8:7,bold)}
  VIZ.raf=requestAnimationFrame(vizDraw)}
 // пока играет музыка, громкость меняется только у её приложения (микшер Windows), иначе — общая
 async function volGet(a=''){if(!BK.volume)return;try{const r=await BK.volume(a,MED.d&&MED.d.app||'');if(r&&r.v>=0){MED.vol=r;if(a)MED.volAt=Date.now();drawVol();if(MINI.st==='pill')drawPill()}}catch(e){}}
@@ -1566,7 +1654,7 @@ function iHome(){const b=$('#mbody'),Q=S.queue,cr=Q.reduce((a,q)=>a+credOf(q.c),
   :`<div class="icard"><div class="ich"><b>Очередь</b><span>${Q.length?`${Q.length} шт${cr?` · ${cr.toLocaleString('ru')} кр`:''}`:'пусто'}</span></div>
    <div class="iql">${Q.slice(0,3).map(q=>`<div><b>${esc(human(q.c)||q.c.split(' ')[0])}</b><code>${esc(q.c)}</code></div>`).join('')||'<p class="ihint">Сюда попадут команды из амнистий, буфера и выделенной области. Включите музыку — здесь появится плеер.</p>'}${Q.length>3?`<p class="ihint">и ещё ${Q.length-3}</p>`:''}</div>
    ${Q.length?`<button class="btn pri wide" id="irun">${ic('play')}Запустить в игре</button>`:''}</div>`;
- const tiles=[tile('shot','shot','Область','скриншот'),tile('full','screen','Весь экран','скриншот'),tile('ocr','ocr','Текст с экрана','в буфер обмена'),
+ const tiles=[tile('clip','clip','Буфер → очередь',TOOLS.clip?'включено — копируйте':'выключено',TOOLS.clip?'on':''),tile('shot','shot','Область','скриншот'),tile('full','screen','Весь экран','скриншот'),tile('ocr','ocr','Текст с экрана','в буфер обмена'),
   on.includes('snip')?tile('cmds','snip','Команды с экрана','в очередь'):'',tile('plain','eraser','Чистый текст','вставить без форматирования'),
   MED.d?tile('queue','box','Очередь',Q.length?`${Q.length} команд`:'пусто'):on.includes('amn')?tile('amn','gavel','Амнистия',AMN.cur?`№${esc(AMN.cur.num||'?')}`:'из буфера'):tile('full2','bolt','HunShade','открыть целиком')].filter(Boolean).slice(0,6);
  b.innerHTML=`<div class="ihl-left">${left}</div><div class="itiles">${tiles.join('')}</div><div class="ilinks" id="ilinks"></div>`;
@@ -1574,6 +1662,7 @@ function iHome(){const b=$('#mbody'),Q=S.queue,cr=Q.reduce((a,q)=>a+credOf(q.c),
  if($('#ivol')){const r=$('#ivol input');let tm=0;r.oninput=()=>{$('#ivol').style.setProperty('--p',r.value+'%');$('#ivol b').textContent=r.value;clearTimeout(tm);tm=setTimeout(()=>volGet('='+r.value),40)};$('#ivm').onclick=()=>volGet('mute')}
  if($('#irun'))$('#irun').onclick=()=>{BK.win('island:pill');startQueue()};
  $$('[data-it]').forEach(x=>x.onclick=async()=>{const k=x.dataset.it;
+  if(k==='clip')return clipToggle();
   if(['shot','full','ocr','cmds','plain'].includes(k)&&!NATIVE)return winOnly();
   if(k==='shot')BK.kit('snip:shot');else if(k==='full')BK.kit('shot:full');else if(k==='ocr')BK.kit('snip:text');else if(k==='cmds')BK.tools('snip');
   else if(k==='plain'){let t='';try{t=await BK.clipText()}catch(e){}if(!t)return toast('В буфере обмена нет текста','er');BK.paste(t)}
@@ -1771,8 +1860,8 @@ document.addEventListener('focusout',e=>{const to=e.relatedTarget;if(!MINI.on||!
 async function miniClipCheck(text){if(!MINI.on||!(S.cfg.tools||[]).includes('amn'))return;let t=text;
  if(t==null){if(!BK.clipText)return;try{t=await BK.clipText()}catch(e){}}
  if(!t||t===MINI.lastClip)return;MINI.lastClip=t;const a=parseAmnesty(t);if(a&&(!AMN.cur||a.num!==AMN.cur.num||a.pid!==AMN.cur.pid)){AMN.cur=a;AMN.pun=a.pun||'unban';
-  if(MINI.st==='open'){MINI.tab='amn';renderMini()}else{const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);cardShow({icon:'gavel',tone:prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok',title:`Амнистия №${a.num||'?'} · ${a.pid||'?'}`,sub:prev?`Уже обработана: ${prev.res}`:a.nums&&a.nums.length>1?'Нашлось несколько номеров — откройте и выберите нужный':!a.num?'Номер не найден — откройте и впишите его':[a.nick,a.reason].filter(Boolean).join(' · ')||'Наведите на островок, чтобы ответить',ttl:6000,
-   acts:[['Открыть',()=>{MINI.tab='amn';BK.win('island:open')}]]})}}}
+  if(MINI.st==='open'){MINI.tab='amn';renderMini()}else{const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);cardShow({icon:'gavel',tone:prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok',title:`Амнистия №${a.num||'?'} · ${a.pid||'?'}`,sub:prev?`Уже обработана: ${prev.res}`:a.nums&&a.nums.length>1?'Нашлось несколько номеров — откройте и выберите нужный':!a.num?'Номер не найден — откройте и впишите его':[a.nick,a.reason].filter(Boolean).join(' · ')||'Наведите на островок, чтобы ответить',ttl:6000,open:'amn',urgent:true,keep:true,
+   acts:[['Открыть',()=>cardOpen('amn')]]})}}}
 document.addEventListener('keydown',e=>{if(MINI.on&&e.key==='Escape'&&!document.querySelector('.ov.on,.fpop')){e.preventDefault();e.stopPropagation();if(MINI.st==='card')cardDone();else BK.win('island:pill')}},true);
 // островок вместо окна при запуске: решается, когда вход завершён (enter → островок)
 // или когда нужен человек — вход, заявка, обновление (gshow → окно)
@@ -1810,12 +1899,37 @@ function mClip(){const b=$('#mbody'),L=CAP.slice(0,5);
  <div class="icard ilist">${L.length?L.map(c=>`<div class="mcap"><span class="bd ${c.bad.length?(c.added.length?'demo':'err'):''}">${SRCN[c.src]}</span><span>+${c.added.length}${c.bad.length?` · не принято ${c.bad.length}`:''}</span><small>${new Date(c.t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<p class="ihint">Пока ничего не добавлено.</p>'}</div>`;
  $('#mclip').onchange=e=>BK.tools&&BK.tools(e.target.checked?'clip:on':'clip:off')}
 function mSnip(){BK.tools&&BK.tools('snip')}
-function mQueue(){const b=$('#mbody'),Q=S.queue;
- b.innerHTML=`<div class="icard iwide"><div class="ich"><b>${Q.length?`${Q.length} в очереди`:'Очередь пуста'}</b><span class="sp"></span>${Q.length?'<button class="btn sm gh" id="mqclr">Очистить</button>':''}${Q.length?'<button class="btn sm pri" id="mrun">Запустить в игре</button>':''}</div>
-  <div class="mql">${Q.map(q=>`<div class="mqi ${q.err?'err':''}"><span><b>${esc(human(q.c)||q.c.split(' ')[0])}</b><code>${esc(q.c)}</code></span><button class="ib" data-mqd="${q.id}" title="Убрать" aria-label="Убрать">${ic('x')}</button></div>`).join('')||'<p class="ihint">Команды из амнистий, буфера и области появятся здесь.</p>'}</div></div>`;
+// Вкладка «Очередь»: сверху — быстрая выдача (вписать или вставить команды прямо в островке), ниже — сама очередь
+function mQueue(){const b=$('#mbody'),Q=S.queue;b.className='ibody one iq';
+ b.innerHTML=`<div class="icard iqk"><div class="iqrow"><textarea id="mqin" rows="2" spellcheck="false" aria-label="Быстрая выдача" placeholder="Быстрая выдача: впишите или вставьте команды (можно несколько строк)&#10;/f_addmoney medics 50000000 Обмен баллов гос · 12345 — 100 кредитов">${esc(MINI.qk||'')}</textarea>
+  <div class="iqbtn"><button class="btn sm" id="mqadd" title="Добавить в очередь (Enter)">${ic('box')}В очередь</button><button class="btn sm pri" id="mqgo" title="Добавить и сразу выдать в игре (Ctrl+Enter)">${ic('play')}Выдать</button></div></div>
+  <small class="iqst" id="mqst"></small></div>
+ <div class="icard iql2"><div class="ich"><b>${Q.length?`${Q.length} в очереди`:'Очередь пуста'}</b><span class="sp"></span>${Q.length?'<button class="btn sm gh" id="mqclr">Очистить</button>':''}${Q.length?'<button class="btn sm pri" id="mrun">Запустить в игре</button>':''}</div>
+  <div class="mql">${Q.map(q=>`<div class="mqi ${q.err?'err':''}"><span><b>${esc(human(q.c)||q.c.split(' ')[0])}</b><code>${esc(q.c)}</code></span><button class="ib" data-mqd="${q.id}" title="Убрать" aria-label="Убрать">${ic('x')}</button></div>`).join('')||'<p class="ihint">Команды из быстрой выдачи, амнистий, буфера и области появятся здесь.</p>'}</div></div>`;
+ const inp=$('#mqin');inp.oninput=()=>{MINI.qk=inp.value;qkHint()};qkHint();
+ inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();qkAdd(e.ctrlKey)}else if(e.key==='Escape'){MINI.qk='';inp.value='';qkHint()}};
+ $('#mqadd').onclick=()=>qkAdd(false);$('#mqgo').onclick=()=>qkAdd(true);
  $$('[data-mqd]').forEach(x=>x.onclick=()=>{S.queue=S.queue.filter(q=>q.id!==x.dataset.mqd);save();rq();renderMini()});
  if($('#mqclr'))$('#mqclr').onclick=()=>{const old=S.queue.slice();S.queue=[];save();rq();renderMini();toast('Очередь очищена','',()=>{S.queue=old;save();rq();renderMini()})};
- if($('#mrun'))$('#mrun').onclick=()=>{BK.win('island:pill');startQueue()}}
+ if($('#mrun'))$('#mrun').onclick=()=>{BK.win('island:pill');BK.win('island:return');startQueue()}}
+// подсказка под полем: что готово и что не так — ещё до нажатия
+function qkHint(){const el=$('#mqst');if(!el)return;const t=(MINI.qk||'').trim();
+ if(!t){el.className='iqst';el.textContent='Enter — в очередь · Ctrl+Enter — сразу выдать · Shift+Enter — новая строка';return}
+ const r=captureParse(t,S.cfg.defR);
+ el.className='iqst '+(r.bad.length?'er':r.ok.length?'ok':'');
+ el.textContent=r.bad.length?`${r.ok.length?`Готово: ${r.ok.length} · `:''}${r.bad.length===1?'Ошибка':'Ошибок: '+r.bad.length} — ${r.bad[0].why}${r.ok.length+r.bad.length>1?` («${r.bad[0].line.slice(0,40)}»)`:''}`
+  :r.ok.length?`Готово: ${r.ok.length} ${r.ok.length===1?'команда':r.ok.length<5?'команды':'команд'} — ${r.ok[0]}${r.ok.length>1?' …':''}`:'Команд не найдено — нужна команда HunShade или заявка с ID игрока'}
+function qkAdd(go){const t=(MINI.qk||'').trim();if(!t)return $('#mqin')&&$('#mqin').focus();
+ if(!ME&&CL&&!CL.demo)return note('Войдите в HunShade','Без входа команды не добавляются','er');
+ const r=captureParse(t,S.cfg.defR);
+ if(r.bad.length||!r.ok.length){qkHint();snd('er');const el=$('#mqst');if(el){el.classList.toggle('shk',false);void el.offsetWidth;el.classList.add('shk')}return}
+ const have=new Set(S.queue.map(q=>q.c)),add=r.ok.filter(c=>!have.has(c)),dup=r.ok.length-add.length;
+ const items=add.map(c=>({id:uid(),c}));S.queue.push(...items);save();
+ CAP.unshift({id:uid(),t:Date.now(),src:'paste',added:items.map(q=>({qid:q.id,c:q.c})),bad:[],dup,skipped:r.skipped});if(CAP.length>40)CAP.length=40;
+ MINI.qk='';rq();
+ if(go&&S.queue.length){snd('go');BK.win('island:pill');BK.win('island:return');startQueue();return}
+ renderMini();setTimeout(()=>{const inp=$('#mqin');if(inp)inp.focus()});
+ if(add.length){snd('ok');note(`+${add.length} в очередь`,dup?`уже в очереди: ${dup}`:'Быстрая выдача',dup?'warn':'ok')}else note('Уже в очереди','Такие команды уже добавлены','warn')}
 
 /* ================= Оформление ================= */
 // Стандартный вид — «Графит», мятный акцент, плавающие пятна. Любые настройки — поверх, сброс одной кнопкой.
@@ -1861,14 +1975,20 @@ function applyLook(){const L=S.cfg.look,r=document.documentElement,t=THEMES[L.th
  st.setProperty('--is3',blk?mx(t.ln2,80,'#000'):t.ln2);st.setProperty('--iln',mx(t.ln2,blk?55:70,'transparent'));st.setProperty('--ik',RK());
  const ibg=blk?'000000':t.bg.slice(1);if(BK.win&&r.dataset.islbg!==ibg){r.dataset.islbg=ibg;BK.win('island:bg:'+ibg)}
  if(MINI.on){lastDims=null;setShape()}
- r.dataset.bg=L.bg;r.dataset.motion=L.motion;r.dataset.islfx=L.islFx===false?'off':'on';r.dataset.spring=L.islSpring||'bouncy';r.dataset.isltone=L.islTone||'theme';
+ r.dataset.bg=L.bg;r.dataset.motion=L.motion;r.dataset.islfx=L.islFx===false?'off':'on';r.dataset.spring=L.islSpring||'bouncy';r.dataset.isltone=L.islTone||'theme';r.dataset.islviz=L.islViz==='calm'?'calm':'bold';
+ const ip=L.islPos||'center';if(BK.win&&r.dataset.islpos!==ip){r.dataset.islpos=ip;BK.win('island:pos:'+ip)}
  const hol=holOn();r.classList.toggle('hol',hol);r.classList.toggle('hol-gar',hol&&L.holGarland!==false);r.classList.toggle('hol-cap',hol&&L.holCap!==false);snowRun(hol&&L.holSnow!==false&&L.motion!=='off');r.dataset.density=L.density;r.dataset.radius=L.radius;document.body.style.zoom=L.zoom===100?'':L.zoom/100;
  const x=$('#bgx');x.style.setProperty('--dim',L.dim/100);x.style.setProperty('--blur',L.blur+'px');
  const want=L.bg==='media'?(MEDIA.url?(MEDIA.type.startsWith('video')?'v:'+MEDIA.url:'i:'+MEDIA.url):''):L.bg;
  if(x.dataset.cur!==want+L.motion+L.accent){x.dataset.cur=want+L.motion+L.accent;starsRun(false);
   x.innerHTML=L.bg==='aurora'?'<i class="au"></i>':L.bg==='grid'?'<i class="gr"></i>':L.bg==='stars'||L.bg==='snow'?'<canvas></canvas>':L.bg==='media'&&MEDIA.url?(MEDIA.type.startsWith('video')?`<video src="${MEDIA.url}" autoplay muted loop playsinline></video>`:`<img src="${MEDIA.url}" alt="">`)+'<i class="dimx"></i>':'';
   if(L.bg==='stars')starsRun(L.motion!=='off');if(L.bg==='snow')starsRun(L.motion!=='off',true)}}
+// превью островка в настройках: положение, визуализатор и анимация раскрытия — как будет на экране
+function ispHTML(L){const pos=L.islPos||'center',bars=(n,seed)=>Array.from({length:n},(_,i)=>{const r=Math.abs(Math.sin((i+1)*seed));return`<i style="--k:${(.3+r*.7).toFixed(2)};--d:-${(r*.5).toFixed(2)}s"></i>`}).join('');
+ return`<div class="isp pos-${pos} ${L.islFx!==false?'fx':''} ${L.islViz==='calm'?'':'bold'}" aria-hidden="true"><div class="isp-scr"><div class="isp-pill"><span class="isp-cov"></span><b>${clock()}</b><span class="isp-chip">№128</span><span class="isp-eq"><i></i><i></i><i></i><i></i></span><span class="isp-viz">${bars(26,12.9898)}</span></div><small>Плашка · играет музыка</small></div>
+  <div class="isp-scr" id="ispo"><div class="isp-open"><div class="isp-tabs"><i class="on"></i><i></i><i></i><i></i></div><div class="isp-grid"><i class="big"><span class="isp-viz2">${bars(16,78.233)}</span></i><i class="ac"></i><i></i><i></i><i></i></div></div><small>Панель</small></div></div>`}
 function lookUI(){const L=S.cfg.look,set=(k,v,re=true)=>{L[k]=v;save();applyLook();if(re)vSet()};
+ if($('#ispo'))$('#ispo').onmouseenter=()=>{const o=$('#ispo .isp-open');if(!o)return;[o,...o.children].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''})};
  $$('[data-lt]').forEach(b=>b.onclick=()=>set('theme',b.dataset.lt));
  $$('[data-la]').forEach(b=>b.onclick=()=>set('accent',b.dataset.la));
  $('#lacc').oninput=e=>{L.accent=e.target.value;save();applyLook()};$('#lacc').onchange=()=>vSet();
@@ -1878,27 +1998,39 @@ function lookUI(){const L=S.cfg.look,set=(k,v,re=true)=>{L[k]=v;save();applyLook
  if($('#lmed'))$('#lmed').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*,video/mp4,video/webm';f.onchange=async()=>{const x=f.files[0];if(!x)return;if(x.size>60*1048576)return toast('Файл больше 60 МБ','er');
   try{await IDB.set('bg',{blob:x,name:x.name,type:x.type});await loadMedia();$('#bgx').dataset.cur='';applyLook();vSet();toast('Фон установлен','ok')}catch(e){toast('Не удалось сохранить файл','er')}};f.click()};
  if($('#lmedx'))$('#lmedx').onclick=async()=>{await IDB.del('bg');if(MEDIA.url)URL.revokeObjectURL(MEDIA.url);MEDIA.url='';MEDIA.name='';set('bg','blobs')};
- if($('#lifx'))$('#lifx').onchange=e=>set('islFx',e.target.checked,false);
+ if($('#lifx'))$('#lifx').onchange=e=>{set('islFx',e.target.checked,false);const p=$('.isp');if(p)p.classList.toggle('fx',e.target.checked)};
  $$('[data-lh]').forEach(i=>i.onchange=()=>set(i.dataset.lh,i.checked,false));
  if($('#lhset'))$('#lhset').onclick=()=>{const old={...L};Object.assign(L,{theme:'winter',accent:'#7cc8ff',bg:'snow',hol:L.hol==='off'?'on':L.hol});save();applyLook();vSet();toast('Новогодний набор включён','ok',()=>{S.cfg.look=old;save();applyLook();vSet()})};
  $('#lkreset').onclick=()=>{const old={...L};S.cfg.look={...LOOK_DEF};save();applyLook();vSet();toast('Стандартное оформление возвращено','',()=>{S.cfg.look=old;save();applyLook();vSet()})}}
 
 /* ================= Обновления ================= */
-const UPD={info:null};
+/* Новая версия приходит двумя путями:
+   1) владелец указывает её в панели — строка app_config приходит по уже открытому каналу Supabase (onConfig),
+      и проверка идёт в ту же секунду; лишних соединений нет;
+   2) запасной путь — опрос GitHub раз в 2 минуты: короткий запрос без тела (~5 КБ, около 150 КБ в час),
+      лимит API GitHub тратится, только когда вышла новая версия (updCheck в update.go). */
+const UPD={info:null,said:'',later:'',retry:0,rt:0};
 const updRepo=()=>{const m=String(CCFG&&CCFG.download_url||'').match(/github\.com\/([^/]+\/[^/#?]+)/i);return m?m[1]:''};
 async function updCheck(manual){if(!BK.updCheck)return;let r;try{r=await BK.updCheck(updRepo())}catch(e){r={err:'Не удалось проверить обновления'}}UPD.info=r;
- if(r.err){if(manual)toast(r.err,'er')}else if(cmpV(r.latest,APP_VERSION)>0)updBanner();else if(manual)toast(`Установлена последняя версия ${APP_VERSION}`,'ok');
+ if(r.err){if(manual)toast(r.err,'er')}else if(cmpV(r.latest,APP_VERSION)>0)updBanner(manual);else if(manual)toast(`Установлена последняя версия ${APP_VERSION}`,'ok');
+ // панель уже знает о новой версии, а GitHub ещё отдаёт старую (релиз только выкладывается) — переспросим через 30 с
+ const want=CCFG&&CCFG.latest_version;clearTimeout(UPD.rt);
+ if(!manual&&cmpV(want,APP_VERSION)>0&&(r.err||cmpV(r.latest,want)<0)&&UPD.retry<20){UPD.retry++;UPD.rt=setTimeout(()=>updCheck(false),30000)}else UPD.retry=0;
  if(view==='set'&&stab==='about')vSet()}
-function updBanner(){if(!UPD.info||$('#updb'))return;const d=document.createElement('div');d.id='updb';d.className='updb';
+function updBanner(manual){if(!UPD.info)return;const v=UPD.info.latest;
+ // сообщаем один раз на версию: в островке — карточкой, в свёрнутом окне — уведомлением Windows
+ if(UPD.said!==v){UPD.said=v;note(`Вышла новая версия HunShade ${v}`,'Откройте HunShade и нажмите «Обновить»','warn')}
+ if($('#updb')||(!manual&&UPD.later===v))return;const d=document.createElement('div');d.id='updb';d.className='updb';
  d.innerHTML=`${ic('bolt')}<span>Доступна новая версия HunShade <b>${esc(UPD.info.latest)}</b></span><button class="btn sm pri" id="updbGo">Обновить</button><button class="btn sm gh" id="updbX">Позже</button>`;
- const m=$('.mcol');m&&m.prepend(d);$('#updbGo').onclick=()=>updStart();$('#updbX').onclick=()=>d.remove()}
+ const m=$('.mcol');m&&m.prepend(d);$('#updbGo').onclick=()=>updStart();$('#updbX').onclick=()=>{UPD.later=v;d.remove()}}
 function updStart(){const i=UPD.info;if(!i||!i.url)return toast('Нет файла обновления','er');if(RUN)return toast('Дождитесь окончания выдачи','er');
  const o=$('#ovu');$('#uph').textContent=`Обновление до ${i.latest}`;$('#upt').textContent='Скачиваем…';$('#upb').style.width='0%';$('#upx').classList.add('hide');o.classList.add('on');BK.updInstall(i.url,i.size)}
 addEventListener('hs-upd',e=>{const d=e.detail;
  if(d.stage==='dl'){const p=d.total?Math.min(100,Math.round(d.got/d.total*100)):0;$('#upb').style.width=p+'%';$('#upt').textContent=`Скачиваем… ${p}% (${(d.got/1048576).toFixed(1)} из ${(d.total/1048576).toFixed(1)} МБ)`}
  if(d.stage==='install'){$('#upb').style.width='100%';$('#upt').textContent='Устанавливаем. HunShade закроется и через несколько секунд откроется уже обновлённым.'}
  if(d.stage==='fail'){$('#upt').textContent=d.msg||'Не удалось обновить';$('#upx').classList.remove('hide')}});
-let updTimer=null;function updAuto(){if(!BK.updCheck||S.cfg.upd===false||updTimer)return;setTimeout(()=>updCheck(false),5000);updTimer=setInterval(()=>{if(S.cfg.upd!==false)updCheck(false)},6*3600e3)}
+let updTimer=null;function updAuto(){if(!BK.updCheck||S.cfg.upd===false||updTimer)return;setTimeout(()=>updCheck(false),5000);updTimer=setInterval(()=>{if(S.cfg.upd!==false)updCheck(false)},120e3);
+ addEventListener('online',()=>{if(S.cfg.upd!==false)setTimeout(()=>updCheck(false),3000)})} // после сна или обрыва сети — сразу
 
 /* ================= Справочник в настройках ================= */
 function dictUI(){$$('[data-dkv]').forEach(b=>b.onclick=()=>{DK=b.dataset.dkv;vSet()});
@@ -2012,7 +2144,7 @@ function addCaptured(src,text){
  else note('Уже в очереди',`${SRCN[src]}: такие команды уже добавлены`,'warn');
  if(add.length)snd('ok');if(view==='imp')drawCap()}
 addEventListener('hs-capture',e=>{const d=e.detail;if(d.fail)return note('Не удалось распознать текст',d.fail,'er');addCaptured(d.src,d.text||'')});
-addEventListener('hs-tools',e=>{TOOLS.clip=!!e.detail.clip;syncToolsNative();if(view==='imp')vImp()});
+addEventListener('hs-tools',e=>{TOOLS.clip=!!e.detail.clip;syncToolsNative();islClipSync();if(view==='imp')vImp()});
 // Реестр инструментов. Новый инструмент — новая запись: он сам появится в разделе и на панели в игре.
 // native — выполняет приложение (буфер, выделение); иначе run() вызывается по событию hs-tool.
 const TOOL_REG=[
@@ -2211,9 +2343,11 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
   ${L.bg==='media'?`<div class="medbox"><div class="row"><button class="btn" id="lmed">${MEDIA.url?'Выбрать другой файл':'Выбрать картинку или видео'}</button>${MEDIA.url?`<span class="hint" style="margin:0">${esc(MEDIA.name||'')}</span><span class="sp"></span><button class="btn sm gh" id="lmedx">Убрать</button>`:'<span class="hint" style="margin:0">JPG, PNG, GIF, WEBP, MP4 или WEBM — до 60 МБ</span>'}</div>
    <div class="grid" style="margin-top:12px"><div><label class="l" for="ldim">Затемнение: ${L.dim}%</label><input type="range" id="ldim" min="0" max="90" value="${L.dim}"></div><div><label class="l" for="lblur">Размытие: ${L.blur} px</label><input type="range" id="lblur" min="0" max="30" value="${L.blur}"></div></div></div>`:''}</section>
  <section class="card"><h3>Островок</h3><div class="grid">
-  <div class="full"><div class="isp" aria-hidden="true"><div class="isp-scr"><div class="isp-pill"><span class="isp-lg">H</span><b>${clock()}</b><span class="isp-chip">№128</span><span class="isp-eq"><i></i><i></i><i></i></span></div><small>Плашка</small></div><div class="isp-scr"><div class="isp-open"><div class="isp-tabs"><i class="on"></i><i></i><i></i><i></i></div><div class="isp-grid"><i class="big"></i><i class="ac"></i><i></i><i></i><i></i></div></div><small>Панель</small></div></div>
-   <p class="hint" style="margin:8px 0 0">Островок берёт оформление приложения: цвета темы, акцент, скругление и мотив фона. Меняете тему — меняется и он.</p></div>
-  <div class="full"><label class="sw"><input type="checkbox" id="lifx" ${L.islFx?'checked':''}><span>Жидкая волна под островком<small class="hint" style="display:block;margin:0">Пока играет трек, нижний край островка волнуется в цвет обложки</small></span></label></div>
+  <div class="full">${ispHTML(L)}
+   <p class="hint" style="margin:8px 0 0">Превью меняется вместе с настройками ниже. Наведите на панель — анимация раскрытия повторится. Остальное островок берёт из оформления: тема, акцент, скругление, мотив фона.</p></div>
+  <div class="full"><label class="sw"><input type="checkbox" id="lifx" ${L.islFx?'checked':''}><span>Визуализатор под островком<small class="hint" style="display:block;margin:0">Пока играет трек, внизу островка бегут полосы под звук — в цвет обложки</small></span></label></div>
+  <div><span class="l">Положение</span><div class="seg" data-lseg="islPos">${[['left','Слева'],['center','По центру'],['right','Справа']].map(([v,n])=>`<button class="${(L.islPos||'center')===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div><small class="hint" style="display:block;margin:6px 0 0">У верхнего края монитора, где курсор</small></div>
+  <div><span class="l">Визуализатор</span><div class="seg" data-lseg="islViz">${[['bold','Выразительный'],['calm','Спокойный']].map(([v,n])=>`<button class="${(L.islViz||'bold')===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div><small class="hint" style="display:block;margin:6px 0 0">Выразительный: выше полосы, свечение и пульс обложки</small></div>
   <div><span class="l">Анимация раскрытия</span><div class="seg" data-lseg="islSpring">${[['bouncy','Упругая'],['soft','Плавная']].map(([v,n])=>`<button class="${L.islSpring===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div>
   <div><span class="l">Цвет островка</span><div class="seg" data-lseg="islTone">${[['theme','Как тема'],['black','Чёрный']].map(([v,n])=>`<button class="${L.islTone===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div></div></section>
  <section class="card hol-card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Новогодняя версия</h3><span class="sp"></span>${holOn()?'<span class="bd ok">сейчас включена</span>':''}</div>
@@ -2226,7 +2360,7 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
   <div><span class="l">Плотность</span><div class="seg" data-lseg="density">${[['normal','Обычная'],['compact','Компактная']].map(([v,n])=>`<button class="${L.density===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div>
   <div><span class="l">Скругление</span><div class="seg" data-lseg="radius">${[['sharp','Строгое'],['soft','Мягкое'],['round','Круглое']].map(([v,n])=>`<button class="${L.radius===v?'on':''}" data-v="${v}">${n}</button>`).join('')}</div></div>
   <div><label class="l" for="lglass">Непрозрачность панелей: ${L.glass}%</label><input type="range" id="lglass" min="35" max="100" value="${L.glass}"></div></div></section>`},
- main:()=>`<section class="card"><h3>Островок</h3><div class="grid"><div class="full">${sw('islAuto','HunShade живёт островком','При запуске и после закрытия окна HunShade превращается в островок по центру сверху экрана. Полное окно — кнопкой ⤢ на островке или значком у часов')}</div>
+ main:()=>`<section class="card"><h3>Островок</h3><div class="grid"><div class="full">${sw('islAuto','HunShade живёт островком','При запуске, а также когда окно HunShade сворачивают или закрывают, оно превращается в островок сверху экрана. Полное окно — кнопкой ⤢ на островке или значком у часов')}</div>
   <div class="full">${sw('clipHist','Запоминать историю буфера обмена','Последние 60 скопированных текстов — во вкладке «Буфер», вставляются снова в один клик. Пароли из менеджеров паролей не запоминаются, всё хранится только на этом компьютере')}</div></div>
   <div class="bgdemo"><span class="bgt">${ic('bell')}</span><div><b>Уведомления и ход выдачи — в островке</b><small>Вместо отдельного оверлея: прогресс выдачи, ошибки, напоминания и найденные амнистии выезжают из островка карточкой. ${esc(toolKey()||'F7')} раскрывает островок даже в игре.</small></div></div></section>
  <section class="card"><h3>Звук</h3><div class="grid"><div class="full">${sw('sound','Звуковые сигналы','Запуск и окончание выдачи, ошибка, напоминание')}</div>
@@ -2237,7 +2371,7 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
   <div class="bgdemo"><span class="bgt">${ic('bolt')}</span><div><b>Значок у часов</b><small>Клик — открыть окно. Правая кнопка — островок, выделение области, буфер обмена и «Выйти из HunShade».</small></div></div></section>
  <section class="card"><h3>Запуск вместе с Windows</h3><div class="grid"><div class="full"><label class="sw"><input type="checkbox" id="sauto" ${BK.autostart?'':'disabled'}><span>Запускать HunShade при входе в Windows<small class="hint" style="display:block;margin:0">${BK.autostart?'Запускается сразу в фоне, без окна и без запроса прав администратора — через Планировщик заданий':'Работает в приложении HunShade для Windows'}</small></span></label></div></div></section>`,
  about:()=>`${ME?`<section class="card"><h3>Аккаунт</h3><div class="who"><span class="av">${esc(ME.nick[0].toUpperCase())}</span><div><b>${esc(ME.nick)}</b><br><small>${esc(ROLE_RU[ME.role]||ME.role)} · сервер «${esc(srvNm())}»${cloudOn?' · онлайн':' · офлайн'}</small></div><button class="btn sm" id="acOut">Выйти из аккаунта</button></div></section>`:''}<section class="card"><div class="ico">${$('.lg svg').outerHTML}<div><h2 style="font-size:24px">HunShade</h2><p class="hint" style="margin:2px 0 0">Версия ${APP_VERSION}</p><p class="hint" style="margin:0">prod5 (Hunter and Shade)</p></div></div></section>
- <section class="card"><h3>Обновления</h3>${BK.updCheck?`<div class="grid"><div class="full">${sw('upd','Проверять обновления автоматически','При запуске и каждые 6 часов. Обновление ставится в один клик прямо из HunShade — без скачивания установщика вручную')}</div></div>
+ <section class="card"><h3>Обновления</h3>${BK.updCheck?`<div class="grid"><div class="full">${sw('upd','Проверять обновления автоматически','Сразу, как владелец укажет новую версию в панели, и раз в 2 минуты на GitHub (около 150 КБ в час). Обновление ставится в один клик прямо из HunShade — без скачивания установщика вручную')}</div></div>
   <div class="updbox"><div><b>${UPD.info&&!UPD.info.err&&cmpV(UPD.info.latest,APP_VERSION)>0?`Доступна версия ${esc(UPD.info.latest)}`:UPD.info&&UPD.info.err?esc(UPD.info.err):UPD.info?'Установлена последняя версия':'Обновления ещё не проверялись'}</b><small>Сейчас: ${APP_VERSION}</small></div><span class="sp"></span><button class="btn" id="updChk">Проверить сейчас</button>${UPD.info&&!UPD.info.err&&cmpV(UPD.info.latest,APP_VERSION)>0?`<button class="btn pri" id="updGo">Обновить до ${esc(UPD.info.latest)}</button>`:''}</div>
   ${UPD.info&&UPD.info.notes&&cmpV(UPD.info.latest,APP_VERSION)>0?`<pre class="updn">${esc(UPD.info.notes)}</pre>`:''}`:'<p class="hint" style="margin:0">Обновляется приложение HunShade для Windows — прямо из настроек.</p>'}</section>
 `};
@@ -2303,7 +2437,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.14.2';
+const APP_VERSION='1.14.5';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
@@ -2410,6 +2544,7 @@ function onProfile(p){TEAM[p.id]=p.nick;if(!ME||p.id!==ME.id)return;ME={...ME,..
  if(p.status!=='approved'){cloudOn=false;showStatus(p);return}
  if(revoked(ME,CCFG)){if(RUN)BK.cancel();cloudOn=false;CL.signOut().then(()=>showAuth('Владелец закрыл сессию — войдите снова.','inf'));return}prof();status()}
 function onConfig(c){if(!c||!c.id)return;CCFG=c;ann();if(cmpV(APP_VERSION,c.min_version)<0)return needUpdate(c);
+ if(BK.updCheck&&S.cfg.upd!==false&&cmpV(c.latest_version,APP_VERSION)>0&&cmpV(c.latest_version,UPD.info&&UPD.info.latest)>0)updCheck(false);
  if(ME&&revoked(ME,c)){if(RUN)BK.cancel();cloudOn=false;CL.signOut().then(()=>showAuth('Владелец закрыл сессию — войдите снова.','inf'))}}
 // Онлайн для панели: отметка раз в минуту и сразу при начале и конце выдачи
 function startPulse(){let last=null,t=0;setInterval(()=>{if(!cloudOn||!CL)return;const r=!!RUN;t+=5;if(r!==last||t>=60){last=r;t=0;CL.ping(r).catch(()=>{})}},5000);
