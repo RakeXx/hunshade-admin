@@ -251,6 +251,51 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 <script>
 {
+/* ================= Шаблоны ответов на амнистии (общие для приложения и сайта-панели) =================
+   [id, название, вид ok|no|wa, текст BBCode, короткое название для островка].
+   {должность} и {сервер} подставляет приложение. Владелец может заменить набор в панели:
+   app_config.amn_templates = [{id, n, k, t, s}] — тогда у всех админов он меняется сразу. */
+const AMN_TPL_DEF=[
+ ['ok1','Одобрено · первое серьёзное','ok',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]В связи с тем, что данное наказание является первым серьёзным, по вашей амнистии принято[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] положительное решение.[/SIZE][/COLOR][/B]
+
+[SIZE=18px][B]В дальнейшем прошу вас быть более бдительным и соблюдать правила проекта.[/B][/SIZE][COLOR=rgb(251, 160, 38)][SIZE=18px][B] [/B][/SIZE][/COLOR][/CENTER]`],
+ ['ok','Одобрено','ok',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]По вашей амнистии принято[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] положительное решение.[/SIZE][/COLOR][/B]
+
+[SIZE=18px][B]В дальнейшем прошу вас быть более бдительным и соблюдать правила проекта.[/B][/SIZE][COLOR=rgb(251, 160, 38)][SIZE=18px][B] [/B][/SIZE][/COLOR][/CENTER]`],
+ ['no','Отказано','no',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]Ваша амнистия получает[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] отрицательное решение.[/SIZE][/COLOR][/B][/CENTER]`],
+ ['never','Не подлежит амнистии','no',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+
+Рассмотрев представленную амнистию, выношу следующее решение:
+
+Данное наказание [COLOR=rgb(251, 160, 38)]не подлежит амнистии.[/COLOR][/SIZE][/B]
+
+[/CENTER]`],
+ ['exp','Срок наказания истёк','wa',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]Амнистия в данный момент [/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px]не может быть утверждена, [/SIZE][/COLOR][COLOR=rgb(255, 255, 255)][SIZE=18px]так как срок наказания уже истёк.[/SIZE][/COLOR][/B]
+
+[/CENTER]`]];
+const AMN_TPL_SHORT={ok1:'Одобрено · 1-е',never:'Не подлежит',exp:'Срок истёк'};
+const AMN_KINDS={ok:'Одобрено',no:'Отказ',wa:'Другое'};
+// Проверяет набор из базы: [] из [id,n,k,t,s] или null (тогда остаются встроенные)
+function amnTplNorm(v){if(!Array.isArray(v))return null;const seen=new Set(),out=[];
+ for(const x of v.slice(0,20)){if(!x||typeof x!=='object')continue;
+  const id=String(x.id||'').trim(),n=String(x.n||'').trim().slice(0,60),t=String(x.t||'').replace(/\r/g,'').slice(0,8000),k=AMN_KINDS[x.k]?x.k:'wa',sh=String(x.s||'').trim().slice(0,24);
+  if(!/^[a-z0-9_-]{1,24}$/i.test(id)||!n||!t.trim()||seen.has(id))continue;seen.add(id);out.push([id,n,k,t,sh])}
+ return out.length?out:null}
+const amnTplDef=()=>AMN_TPL_DEF.map(([id,n,k,t])=>[id,n,k,t,AMN_TPL_SHORT[id]||'']);
+const amnTplJson=a=>a.map(([id,n,k,t,sh])=>sh?{id,n,k,t,s:sh}:{id,n,k,t});
 /* ======== Настройки подключения ======== */
 const SUPABASE_URL='https://wbqcnkhpvzltiockdckp.supabase.co';
 const SUPABASE_KEY='sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip';
@@ -355,7 +400,7 @@ function demoApi(){const now=Date.now(),h=3600e3,uid=()=>Math.random().toString(
  issues.push({id:iid++,created_at:iso(now-2*h),user_id:'u3',server_id:1,cmd:'/addcredits 51002 18000 Донат',kind:'Донат',player_id:'51002',credits:18000,status:'ok',app_version:'1.1.0',voided:false});
  issues.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  const kits=[{id:'k1',server_id:1,name:'Стартовый пак',lines:'/giveitem {pid} SmallHealth 3 {r}\n/giveitem {pid} SmallArmor 1 {r}\n/gcase {pid} bronze_case 1 {r}',updated_by:'u1',updated_at:iso(now-2*24*h)},{id:'k2',server_id:1,name:'Компенсация за рейд',lines:'/addcredits {pid} 500 {r}\n/gcase {pid} silver_case 1 {r}',updated_by:'u2',updated_at:iso(now-5*h)}];
- const cfg={id:1,latest_version:'1.1.0',min_version:'1.0.4',download_url:'https://github.com/…/releases/latest',logout_all_after:null};
+ const cfg={id:1,latest_version:'1.1.0',min_version:'1.0.4',latest_sha256:null,amn_templates:null,download_url:'https://github.com/…/releases/latest',logout_all_after:null};
  let aid=4;const anns=[{id:3,text:'В субботу ивент: выдаём золотые кейсы по списку из Discord.',level:'warn',server_id:null,starts_at:iso(now-3*h),ends_at:iso(now+2*24*h),active:true,created_by:'u1',created_at:iso(now-3*h)},
   {id:2,text:'Плановые работы на сервере Сапфир в 04:00, выдачу не проводить.',level:'important',server_id:2,starts_at:iso(now+20*h),ends_at:iso(now+22*h),active:true,created_by:'u1',created_at:iso(now-h)},
   {id:1,text:'Обновите HunShade до 1.1.0.',level:'info',server_id:null,starts_at:iso(now-6*24*h),ends_at:iso(now-2*24*h),active:true,created_by:'u1',created_at:iso(now-6*24*h)}];
@@ -724,21 +769,53 @@ function drawCat(){if(!$('#ctab'))return;const q=low(cf.q.trim());
 
 /* ======== Управление: приложение, серверы, журнал действий ======== */
 function vSys(){
- $('#view').innerHTML=`<div class="hd"><div><h1>Управление</h1><p>Версии приложения, серверы и журнал всех действий в панели.</p></div></div>
- <div class="sgrid"><nav class="snav" aria-label="Управление">${[['cfg','Приложение'],['srv','Серверы'],['act','Журнал действий']].map(([k,v])=>`<button data-st="${k}" class="${sysTab===k?'on':''}">${v}</button>`).join('')}</nav><div id="sbody2"></div></div>`;
+ $('#view').innerHTML=`<div class="hd"><div><h1>Управление</h1><p>Версии приложения, шаблоны ответов, серверы и журнал всех действий в панели.</p></div></div>
+ <div class="sgrid"><nav class="snav" aria-label="Управление">${[['cfg','Приложение'],['tpl','Шаблоны амнистий'],['srv','Серверы'],['act','Журнал действий']].map(([k,v])=>`<button data-st="${k}" class="${sysTab===k?'on':''}">${v}</button>`).join('')}</nav><div id="sbody2"></div></div>`;
  $$('[data-st]').forEach(b=>b.onclick=()=>{sysTab=b.dataset.st;vSys()});
- ({cfg:sCfg,srv:sSrv,act:sAct})[sysTab]()}
+ ({cfg:sCfg,tpl:sTpl,srv:sSrv,act:sAct})[sysTab]()}
 function sCfg(){const c=S.cfg||{};const old=S.profiles.filter(p=>p.status==='approved'&&p.app_version&&cmpV(p.app_version,c.latest_version)<0);
  $('#sbody2').innerHTML=`<section class="card" style="margin:0"><h3>Версии HunShade</h3><div class="grid"><div><label class="l" for="cl">Последняя версия <em>— приложение предложит обновиться</em></label><input id="cl" value="${esc(c.latest_version||'')}" placeholder="1.1.0"></div>
   <div><label class="l" for="cm">Минимальная версия <em>— ниже не пустит</em></label><input id="cm" value="${esc(c.min_version||'')}" placeholder="1.1.0"></div>
+  <div class="full"><label class="l" for="csha">Контрольная сумма SHA-256 установщика последней версии <em>— без неё приложение не поставит обновление</em></label><input id="csha" value="${esc(c.latest_sha256||'')}" placeholder="64 знака: build.ps1 печатает её и сохраняет в HunShade-Setup-X.exe.sha256.txt" spellcheck="false" autocomplete="off" style="font-family:var(--mono)"></div>
   <div class="full"><label class="l" for="cu">Ссылка на скачивание установщика</label><input id="cu" value="${esc(c.download_url||'')}" placeholder="https://github.com/ваш-ник/hunshade-admin/releases/latest"></div></div>
   <p class="hint">${old.length?`На старой версии: ${old.map(p=>esc(p.nick)+' ('+esc(p.app_version)+')').join(', ')}`:'Все активные админы на последней версии.'}</p>
   <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn pri" id="csave">Сохранить</button></div></section>
  <section class="card" style="border-color:rgba(255,123,104,.3)"><h3>Выйти у всех</h3><p class="hint" style="margin:-6px 0 12px">Все админы, кроме вас, должны будут заново войти по паролю. Последний раз: ${c.logout_all_after?fmtT(c.logout_all_after):'никогда'}.</p><button class="btn dng" id="cout">Выйти у всех</button></section>`;
- $('#csave').onclick=async()=>{const v=s=>/^\d+\.\d+\.\d+$/.test(s);const p={latest_version:$('#cl').value.trim(),min_version:$('#cm').value.trim(),download_url:$('#cu').value.trim()||null};
+ $('#csave').onclick=async()=>{const v=s=>/^\d+\.\d+\.\d+$/.test(s);const p={latest_version:$('#cl').value.trim(),min_version:$('#cm').value.trim(),latest_sha256:$('#csha').value.trim().toLowerCase().replace(/^([0-9a-f]{64})\s.*$/,'$1')||null,download_url:$('#cu').value.trim()||null};
   if(!v(p.latest_version)||!v(p.min_version))return toast('Версия в формате 1.2.3','er');if(cmpV(p.min_version,p.latest_version)>0)return toast('Минимальная версия не может быть выше последней','er');if(p.download_url&&!/^https:\/\//.test(p.download_url))return toast('Ссылка должна начинаться с https://','er');
+  if(p.latest_sha256&&!/^[0-9a-f]{64}$/.test(p.latest_sha256))return toast('Контрольная сумма — 64 знака 0–9 и a–f','er');
+  if(!p.latest_sha256&&cmpV(p.latest_version,c.latest_version||'0.0.0')>0&&!(await ask('Без контрольной суммы?',`Админы увидят версию ${p.latest_version}, но HunShade 1.17+ не поставит её, пока вы не вставите SHA-256 установщика.`,'Сохранить так')))return;
+  if(p.latest_sha256&&p.latest_version!==c.latest_version&&p.latest_sha256===c.latest_sha256)return toast('Контрольная сумма осталась от прошлой версии — вставьте сумму нового установщика','er');
   if(await run(()=>api.saveConfig(p),'Сохранено')!==undefined){S.cfg={...S.cfg,...p};sCfg()}};
  $('#cout').onclick=async()=>{if(!(await ask('Выйти у всех?','Каждый админ при следующем действии в HunShade увидит окно входа.','Выйти у всех')))return;const t=new Date().toISOString();if(await run(()=>api.saveConfig({logout_all_after:t}),'Все сессии закрыты')!==undefined){S.cfg.logout_all_after=t;sCfg()}}}
+/* Шаблоны ответов на амнистии: общий набор для всех админов (app_config.amn_templates; null — встроенные из shared/amn-tpl.js) */
+let TPL=null;
+function sTpl(){const own=amnTplNorm(S.cfg&&S.cfg.amn_templates);if(!TPL)TPL=(own||amnTplDef()).map(x=>x.slice());
+ const kinds=Object.entries(AMN_KINDS);
+ $('#sbody2').innerHTML=`<section class="card" style="margin:0"><h3>Шаблоны ответов на амнистии</h3>
+  <p class="hint" style="margin:-6px 0 12px">${own?'Сейчас у всех админов ваш набор.':'Сейчас у всех встроенные шаблоны HunShade.'} После сохранения набор сразу приходит во все приложения. <b>{должность}</b> и <b>{сервер}</b> каждый админ подставляет свои. Шаблон с кодом <b>ok</b> идёт в кнопку «Одобрить и в очередь».</p>
+  ${TPL.map(([id,n,k,t,sh],i)=>`<div class="card" style="margin:0 0 12px;padding:14px" data-ti="${i}"><div class="grid">
+   <div><label class="l">Название</label><input data-tf="1" value="${esc(n)}" maxlength="60"></div>
+   <div><label class="l">Коротко для островка <em>— можно пусто</em></label><input data-tf="4" value="${esc(sh)}" maxlength="24"></div>
+   <div><label class="l">Код <em>— латиница, цифры</em></label><input data-tf="0" value="${esc(id)}" maxlength="24" spellcheck="false" style="font-family:var(--mono)"></div>
+   <div><label class="l">Вид</label><select data-tf="2">${kinds.map(([v,l])=>`<option value="${v}" ${v===k?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="full"><label class="l">Текст ответа (BBCode)</label><textarea data-tf="3" maxlength="8000" spellcheck="false">${esc(t)}</textarea></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm gh" data-tm="-1" ${i?'':'disabled'}>Выше</button><button class="btn sm gh" data-tm="1" ${i<TPL.length-1?'':'disabled'}>Ниже</button><span class="sp"></span><button class="btn sm dng" data-tx ${TPL.length>1?'':'disabled'}>Убрать</button></div></div>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn" id="tadd" ${TPL.length>=20?'disabled':''}>Добавить шаблон</button><button class="btn gh" id="tdef">Вернуть встроенные</button><span class="sp"></span><button class="btn gh" id="tundo">Отменить правки</button><button class="btn pri" id="tsave">Сохранить для всех</button></div></section>`;
+ const at=el=>+el.closest('[data-ti]').dataset.ti;
+ $$('[data-tf]').forEach(e=>e.oninput=e.onchange=()=>{TPL[at(e)][+e.dataset.tf]=e.value});
+ $$('[data-tm]').forEach(b=>b.onclick=()=>{const i=at(b),j=i+ +b.dataset.tm;[TPL[i],TPL[j]]=[TPL[j],TPL[i]];sTpl()});
+ $$('[data-tx]').forEach(b=>b.onclick=()=>{TPL.splice(at(b),1);sTpl()});
+ $('#tadd').onclick=()=>{let n=TPL.length+1;while(TPL.some(x=>x[0]==='t'+n))n++;TPL.push(['t'+n,'Новый шаблон','wa','','']);sTpl()};
+ $('#tundo').onclick=()=>{TPL=null;sTpl()};
+ $('#tdef').onclick=async()=>{if(!(await ask('Вернуть встроенные шаблоны?','У всех админов снова будут шаблоны, встроенные в HunShade. Ваш набор пропадёт.','Вернуть')))return;
+  if(await run(()=>api.saveConfig({amn_templates:null}),'Встроенные шаблоны возвращены')!==undefined){S.cfg={...S.cfg,amn_templates:null};TPL=null;sTpl()}};
+ $('#tsave').onclick=async()=>{const ids=new Set();
+  for(const [id,n,k,t] of TPL){const c=String(id).trim();if(!/^[a-z0-9_-]{1,24}$/i.test(c))return toast(`Код «${id}» — только латиница, цифры, _ и -`,'er');if(ids.has(c))return toast(`Код «${c}» повторяется`,'er');ids.add(c);
+   if(!String(n).trim())return toast('У каждого шаблона нужно название','er');if(!String(t).trim())return toast(`Шаблон «${n}» без текста`,'er')}
+  if(!TPL.some(x=>x[2]==='ok')&&!(await ask('Нет ни одного «Одобрено»','Кнопка «Одобрить и в очередь» возьмёт первый шаблон из списка.','Сохранить так')))return;
+  const v=amnTplJson(amnTplNorm(amnTplJson(TPL)));
+  if(await run(()=>api.saveConfig({amn_templates:v}),'Шаблоны сохранены — они уже у всех админов')!==undefined){S.cfg={...S.cfg,amn_templates:v};TPL=null;sTpl()}}}
 function sSrv(){
  $('#sbody2').innerHTML=`<section class="card" style="margin:0"><h3>Серверы</h3><p class="hint" style="margin:-6px 0 12px">Список, из которого выбирают при регистрации. Переименование не затрагивает журнал.</p><div class="scroll"><table><thead><tr><th>Сервер</th><th>Админов</th><th>Заявок</th><th></th></tr></thead><tbody>${S.servers.map(s=>`<tr><td><b style="font-weight:700">${esc(s.name)}</b></td><td>${S.profiles.filter(p=>p.server_id===s.id&&p.status==='approved').length}</td><td>${S.profiles.filter(p=>p.server_id===s.id&&p.status==='pending').length}</td><td style="text-align:right"><button class="btn sm gh" data-ren="${s.id}">Переименовать</button></td></tr>`).join('')}</tbody></table></div>
  <div class="row" style="margin-top:14px"><input id="sn" placeholder="Название нового сервера" style="flex:1 1 220px" aria-label="Название нового сервера"><button class="btn pri" id="sadd">Добавить</button></div></section>`;
@@ -760,7 +837,7 @@ function actText(a){const d=a.details||{},T=s=>esc(String(s??''));
   case'unvoid':return`Снята пометка «ошибочная»: <code>${T(d.cmd)}</code>`;
   case'kits_insert':return`Создан набор «${T(d.name)}»`;case'kits_update':return`Изменён набор «${T(d.name)}»`;case'kits_delete':return`Удалён набор «${T(d.name)}»`;
   case'announcements_insert':return`Опубликовано объявление: «${T(d.text)}»`;case'announcements_update':return`Изменено объявление: «${T(d.text)}»${d.active===false?' (выключено)':''}`;case'announcements_delete':return`Удалено объявление: «${T(d.text)}»`;
-  case'app_config_update':return d.logout_all?'<b>Выход у всех админов</b>':`Версии: последняя ${T(d.latest)}, минимальная ${T(d.min)}`;
+  case'app_config_update':return d.logout_all?'<b>Выход у всех админов</b>':d.tpl?'Шаблоны ответов на амнистии':`Версии: последняя ${T(d.latest)}, минимальная ${T(d.min)}${d.sha?`, SHA-256 ${T(d.sha)}…`:''}`;
   case'catalog_insert':case'catalog_update':return d.hidden?`Скрыт в справочнике: ${T(d.code)}`:`Справочник: ${T(d.code)} → «${T(d.name||NM(d.code))}»`;case'catalog_delete':return`Из справочника убрано: ${T(d.code)}`;
   case'servers_insert':return`Добавлен сервер «${T(d.name)}»`;case'servers_update':return`Сервер переименован в «${T(d.name)}»`;case'servers_delete':return`Удалён сервер «${T(d.name)}»`;
   default:return T(a.action)}}
