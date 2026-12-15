@@ -479,6 +479,9 @@ html.isl-card #toast{display:none}
    --iln тонкая обводка, --ik множитель скруглений (Острые / Мягкие / Круглые). */
 :root{--ib:#000;--is:#111214;--is2:#18191d;--is3:#26272c;--iln:rgba(255,255,255,.05);--ik:1}
 #mini #isl{background:var(--ib)}
+/* окно обрезано по островку, а обрезка и анимация страницы могут разойтись на кадр — тогда по краям
+   видно не светлую подложку окна, а цвет островка */
+html.mini #mini{background:var(--ib)}
 /* кастомизация (Оформление → Островок): размер плашки, обводка, форма обложки. Высоту и скругление
    плашки задаёт SHAPES.pill — по ним же приложение вырезает окно */
 html[data-islsize=s] #lp .iclk{font-size:12.5px}html[data-islsize=s] #lp .itime{font-size:11.5px}
@@ -3000,7 +3003,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.17.4';
+const APP_VERSION='1.17.5';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
