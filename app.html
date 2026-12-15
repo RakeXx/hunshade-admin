@@ -1304,7 +1304,7 @@ const LOOK_DEF={theme:'graphite',accent:'#5fe3c0',bg:'blobs',dim:45,blur:0,motio
  islSize:'m',islCorner:'round',islMinW:220,islBgC:'#3a5bd9',islAccent:'cover',islAccentC:'#ff7ad9',islEdge:'none',islNeonC:'cyber',islCover:'square',islClock:'hm',islTrack:true,
  islChVol:true,islChTmr:true,islChQ:true,islChAmn:true,islPulse:true,islGlow:true,islOpen:'fast',islClose:'normal',hol:'auto',holSnow:true,holSnowN:'normal',holGarC:'multi',holTop:true,holScene:true,holCount:true,holGarland:true,holCap:true};
 const DEF={chat:'t',send:'enter',panic:'esc',open:300,type:200,gap:1000,start:3000,method:'paste',oneChat:false,direct:false,min:true,
- waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',guard:true,guardAct:'pause',limit:20000,confirmN:10,
+ waitGame:true,win:'RAGE Multiplayer|Grand Theft Auto V',winExe:'',guard:true,guardAct:'pause',limit:20000,confirmN:10,
  verify:true,ocrPos:'tl',phrases:'не найден\nНеверный статик\nНеверное значение\nНеверный ID предмета\nНедостаточно прав',vDelay:700,failTo:'end',
  hkOn:true,hk:{run:'f8',pause:'f9',retry:'f10',ovl:'f11',tools:'f7',rec:'alt+f9',clip:'alt+f10'},rec:null,clipHist:true,islAuto:true,tools:['clip','snip','amn'],pinTabs:[],tray:true,qMini:false,look:null,
  ovl:true,ovlPos:'tr',ovlSize:'m',ovlOp:90,
@@ -1551,7 +1551,11 @@ $('#qretry').onclick=()=>retryFailed();
 
 /* ================= запуск ================= */
 let RUN=null;
-async function start(items,opt={}){
+// Пока идут проверки перед выдачей (повторы, лимит, подтверждение), RUN ещё не задан — без STARTING
+// второе нажатие F8 запустило бы вторую выдачу поверх первой
+let STARTING=false;
+async function start(items,opt={}){if(RUN||STARTING)return toast('Выдача уже идёт','er');STARTING=true;try{return await startGo(items,opt)}finally{STARTING=false}}
+async function startGo(items,opt={}){
  if(RUN)return toast('Выдача уже идёт','er');
  items=items.map(x=>typeof x==='string'?{c:x}:x);if(!items.length)return;
  if(cloudOn&&ME){const big0=overLimit(items.map(x=>x.c));if(big0)return toast(`Лимит ${S.cfg.limit} кредитов на команду: ${big0}`,'er');
@@ -1569,8 +1573,9 @@ async function start(items,opt={}){
  if(BK.mock)$('#rfocus').textContent=BK.focus?'Свернуть «игру»':'Открыть «игру»';ig();islRun()}
 function nx(i){$('#rnx').innerHTML=RUN.list.slice(i+1,i+4).map(c=>`<li>→ ${esc(c)}</li>`).join('')+(RUN.list.length>i+4?`<li>и ещё ${RUN.list.length-i-4}</li>`:'')}
 function cnt(){$('#rok').textContent=RUN.ok;$('#rer').textContent=RUN.er;$('#rleft').textContent=RUN.list.length-RUN.ok-RUN.er}
-async function needAdmin(){if(MINI.on)BK.win('mini:expand');else BK.win&&BK.win('show');
- const ch=await askOpts('Игра запущена от имени администратора','Windows не даёт обычным программам вводить текст в такую игру, поэтому HunShade ничего не отправил.\nЧтобы выдавать команды, HunShade тоже нужно перезапустить с правами администратора. Пока он с ними, кнопка рации Discord может не срабатывать, когда HunShade на экране.',[['cancel','Отмена','gh'],['always','Всегда запускать с правами',''],['run','Перезапустить с правами','pri']]);
+async function needAdmin(){if(S.cfg.elev&&BK.relaunchAdmin){toast('Игра запущена от администратора — перезапускаем HunShade с правами, затем запустите выдачу снова');if(!(await BK.relaunchAdmin()))toast('Перезапуск отменён в окне Windows','er');return}
+ if(MINI.on)BK.win('mini:expand');else BK.win&&BK.win('show');
+ const ch=await askOpts('Игра запущена от имени администратора','Windows не даёт обычным программам вводить текст в такую игру, поэтому HunShade ничего не отправил.\nЧтобы выдавать команды, HunShade тоже нужно перезапустить с правами администратора. Пока он с ними, кнопка рации Discord может не срабатывать, когда HunShade на экране. При следующем запуске HunShade снова будет обычным.',[['cancel','Отмена','gh'],['always','Всегда перезапускать сам',''],['run','Перезапустить с правами','pri']]);
  if(ch!=='run'&&ch!=='always')return;if(ch==='always'){S.cfg.elev=true;save()}if(!(await BK.relaunchAdmin()))toast('Перезапуск отменён в окне Windows','er')}
 function ig(st){const el=$('#ig');if(!RUN||!S.cfg.ovl){el.classList.add('hide');return}const R=RUN,c=S.cfg;
  el.className=`ig ig-${c.ovlPos} ${c.ovlSize==='s'?'s':c.ovlSize==='l'?'l':''} ${st==='wa'?'wa':''}`;el.style.opacity=c.ovlOp/100;
@@ -1578,8 +1583,11 @@ function ig(st){const el=$('#ig');if(!RUN||!S.cfg.ovl){el.classList.add('hide');
 let lastS=0;
 // журнал ограничен 3000 записями, но неотправленные на сервер не выбрасываются, пока не уйдут
 function logE(c,st,why){const e={id:uid(),ts:Date.now(),c,st,why,a:S.cfg.admin||'',sync:null,cloud:null};S.log.unshift(e);if(S.log.length>3000)S.log=S.log.filter((x,i)=>i<3000||x.cloud==='fail'||x.cloud==='wait');pushE(e);return e}
-function ev(e){if(e.ev==='needadmin'){needAdmin();return}if(!RUN)return;if(e.ev==='warn'){toast(e.msg,'er');return}const R=RUN,box=$('#rbox'),ring=$('#rring'),set=(h,s,cls='')=>{$('#rh').textContent=h;$('#rs').textContent=s;box.className='box rn '+cls};
- if(e.ev==='await'){set('Откройте игру',`Переключитесь в «${S.cfg.win}». Ввод начнётся через ${S.cfg.start/1000} с после этого.`,'wa');$('#rbig').textContent='—';if(BK.mock)$('#rfocus').textContent='Открыть «игру»'}
+// Игра обновилась (сменились версия, […] или Legacy/Enhanced) — приложение узнало её по процессу или нашло само: запоминаем
+function gameLearned(e){const old=S.cfg.win;if(e.exe)S.cfg.winExe=e.exe;if(e.auto||e.title&&!String(old).split('|').some(w=>w.trim()&&e.title.toLowerCase().includes(w.replace(/\[[^\]]*\]|\bv?\d+(?:\.\d+)+[a-z]?\b/gi,' ').replace(/\s+/g,' ').trim().toLowerCase())))S.cfg.win=e.title;save();status();
+ if(S.cfg.win!==old)toast(e.auto?`Нашёл игру сам: «${e.title}» — запомнил`:`Игра обновилась — окно теперь «${e.title}», запомнил`,'ok');if(view==='set')vSet()}
+function ev(e){if(e.ev==='needadmin'){needAdmin();return}if(e.ev==='gamewin'){gameLearned(e);return}if(!RUN)return;if(e.ev==='warn'){toast(e.msg,'er');return}const R=RUN,box=$('#rbox'),ring=$('#rring'),set=(h,s,cls='')=>{$('#rh').textContent=h;$('#rs').textContent=s;box.className='box rn '+cls};
+ if(e.ev==='await'){set('Откройте игру',`Переключитесь в «${S.cfg.win}». Ввод начнётся через ${S.cfg.start/1000} с после этого. Если игра обновилась и название сменилось — HunShade найдёт её сам.`,'wa');$('#rbig').textContent='—';if(BK.mock)$('#rfocus').textContent='Открыть «игру»'}
  if(e.ev==='tick'){const s=Math.ceil(e.left/1000);$('#rbig').textContent=s;ring.style.setProperty('--p',100-e.left/e.total*100);set('Игра найдена',`Открываем чат через ${(e.left/1000).toFixed(1)} с — не переключайтесь`);if(s!==lastS){lastS=s;snd('tick')}if(BK.mock)$('#rfocus').textContent='Свернуть «игру»'}
  if(e.ev==='wait')set('Окно игры не активно',`Ждём «${S.cfg.win}». Вернитесь в игру — ввод продолжится сам.`,'wa');
  if(e.ev==='paused')set('Пауза','Нажмите «Продолжить» или '+S.cfg.hk.pause.toUpperCase(),'wa');
@@ -1765,8 +1773,8 @@ addEventListener('hs-island',e=>{if('cur' in e.detail){document.documentElement.
  if(!miniTabs().some(t=>t.id===MINI.tab))MINI.tab='home';
  if(st==='open'){BK.kit&&BK.kit('media:poll');volGet()}
  if(st==='pill'&&CARD){CARD=null;clearTimeout(cardT)}
+ if(st==='pill'&&RUN){runKey='';islRun();return} // выдача — раньше накопившихся подсказок
  if(st==='pill'&&CARDS.length){cardNext();return}
- if(st==='pill'&&RUN){runKey='';cardShow(runCard());return}
  if(was==='off')islBirth();
  renderMini();miniClipCheck();vizSync()});
 const clock=()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
@@ -1863,12 +1871,22 @@ function runCard(){const R=RUN;if(!R)return null;const done=R.ok+R.er,tot=R.list
  return{k:'run',keep:true,ttl:0,w:520,h:82,icon:R.paused?'pause':'play',tone:wa?'warn':'ok',title:$('#rh').textContent||'Выдача',count:`${done}/${tot}`,
   sub:R.cur>=0&&!wa?R.list[R.cur]:$('#rs').textContent,sub2:R.er?`Ошибок: ${R.er} — вернутся в очередь`:'',prog:done/tot,
   acts:[[ic(R.paused?'play':'pause'),()=>togglePause(),'',R.paused?'Продолжить':'Пауза'],[ic('x'),()=>BK.cancel(),'','Остановить']]}}
+// Выдача важнее подсказок: «+N в очередь», скриншоты и тосты не задерживают её карточку. Временные карточки
+// из очереди убираются, показанная сейчас заменяется сразу. Карточки, которые ждут ответа (ttl 0: таймер,
+// напоминание) и срочные (амнистия), остаются — выдача покажется следом за ними.
 function islRun(){if(!MINI.on||!RUN)return;const d=runCard(),k=JSON.stringify([d.title,d.sub,d.sub2,d.count,d.icon,d.tone]);
  if(CARD&&CARD.k==='run'){if(k===runKey)return;runKey=k;Object.assign(CARD,d);if(MINI.st==='card')drawCard();return}
- if(MINI.st==='pill'&&!CARD&&!CARDS.length){runKey=k;cardShow(d)}}
+ if(MINI.st==='open')return;
+ for(let i=CARDS.length-1;i>=0;i--)if(CARDS[i].k==='run'||CARDS[i].ttl&&!CARDS[i].urgent)CARDS.splice(i,1);
+ runKey=k;
+ if(!CARD){cardShow(d);return}
+ if(CARD.ttl&&!CARD.urgent){clearTimeout(cardT);CARD=d;if(MINI.st==='card')renderMini();return}
+ CARDS.unshift(d)}
 function cardShow(c){c={w:440,h:72,ttl:5000,...c};
  if(!MINI.on){note(c.title,c.sub||'',c.tone==='er'?'er':'ok');return}
  if(MINI.st==='open'){inCard(c);return}
+ // карточка с тем же k (например «+N в очередь» из буфера) не встаёт в очередь, а обновляет прежнюю и продлевает показ
+ if(c.k&&c.k!=='run'){if(CARD&&CARD.k===c.k){Object.assign(CARD,c);if(MINI.st==='card')drawCard();return}const j=CARDS.findIndex(x=>x.k===c.k);if(j>-1){CARDS[j]=c;return}}
  // срочная карточка (амнистия) не ждёт в очереди за скриншотами и подсказками — показывается сразу
  if(c.urgent){CARDS.unshift(c);if(CARD&&MINI.st==='card'&&CARD.k!=='run'){clearTimeout(cardT);CARD=null;cardNext()}else if(!CARD)cardNext();return}
  CARDS.push(c);if(!CARD)cardNext()}
@@ -2608,6 +2626,10 @@ const SRCN={clip:'Буфер обмена',snip:'Область экрана',pa
 const NATIVE=!!BK.native,toolKey=()=>(S.cfg.hk.tools||'').toUpperCase();
 function note(t,sub,k){if(window.__islOn){cardShow({title:t,sub,icon:k==='er'?'x':k==='warn'?'bolt':'check',tone:k==='er'?'er':k==='warn'?'warn':'ok',ttl:4500});return}if(BK.note&&!document.hasFocus())BK.note(t,sub,k);else toast(sub?`${t} · ${sub}`:t,k==='er'?'er':k==='ok'?'ok':'')}
 // Всё, что пришло из буфера или области экрана: проверить, добавить годное, показать итог
+// Итог буфера в островке — одна карточка k:'cap': копирования подряд складываются («+5 в очередь»), а не встают друг за другом
+function capNote(t,sub,k,n){if(!window.__islOn)return note(t,sub,k);
+ const prev=CARD&&CARD.k==='cap'?CARD:CARDS.find(x=>x.k==='cap');if(n&&prev&&prev.n){n+=prev.n;t=`+${n} в очередь`}
+ cardShow({k:'cap',n:n||0,title:t,sub,icon:k==='er'?'x':k==='warn'?'bolt':'check',tone:k==='er'?'er':k==='warn'?'warn':'ok',ttl:4500})}
 function addCaptured(src,text){
  const am=parseAmnesty(text);if(am){amnLoad(am,src);return}
  if(!ME&&CL&&!CL.demo){note('Войдите в HunShade','Без входа команды не добавляются','er');return}
@@ -2617,9 +2639,9 @@ function addCaptured(src,text){
  const items=add.map(c=>({id:uid(),c}));S.queue.push(...items);save();rq();
  CAP.unshift({id:uid(),t:Date.now(),src,added:items.map(q=>({qid:q.id,c:q.c})),bad:r.bad,dup,skipped:r.skipped});if(CAP.length>40)CAP.length=40;
  const extra=[r.bad.length?`не принято строк: ${r.bad.length}`:'',dup?`уже в очереди: ${dup}`:''].filter(Boolean).join(', ');
- if(add.length)note(`+${add.length} в очередь`,`${SRCN[src]}${extra?' · '+extra:' · всё распознано'}`,r.bad.length?'warn':'ok');
- else if(r.bad.length)note('Команды не добавлены',`${SRCN[src]}: ${r.bad[0].why}`,'er');
- else note('Уже в очереди',`${SRCN[src]}: такие команды уже добавлены`,'warn');
+ if(add.length)capNote(`+${add.length} в очередь`,`${SRCN[src]}${extra?' · '+extra:' · всё распознано'}`,r.bad.length?'warn':'ok',add.length);
+ else if(r.bad.length)capNote('Команды не добавлены',`${SRCN[src]}: ${r.bad[0].why}`,'er');
+ else capNote('Уже в очереди',`${SRCN[src]}: такие команды уже добавлены`,'warn');
  if(add.length)snd('ok');if(view==='imp')drawCap()}
 addEventListener('hs-capture',e=>{const d=e.detail;if(d.fail)return note('Не удалось распознать текст',d.fail,'er');addCaptured(d.src,d.text||'')});
 addEventListener('hs-tools',e=>{TOOLS.clip=!!e.detail.clip;syncToolsNative();islClipSync();if(view==='imp')vImp()});
@@ -2790,7 +2812,7 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
   +sSec('Работа в фоне','HunShade может жить у часов и запускаться вместе с Windows',
    sw('tray','Крестик прячет HunShade к часам','Как Discord: окно открывается кликом по значку у часов, а F7, буфер обмена и выдача работают всё время')
    +sSwRow('id="sauto"',false,'Запускать вместе с Windows',BK.autostart?'Сразу в фоне, без окна и без запроса прав администратора — через Планировщик заданий':'Работает в приложении HunShade для Windows',!BK.autostart)
-   +sw('elev','Всегда запускать с правами администратора','Нужно, только если сама игра запущена от администратора — иначе HunShade не сможет вводить в неё команды. Без этого режима не мешает рации Discord')
+   +sw('elev','Сам перезапускаться с правами, если игра запущена от администратора','Без вопроса перед выдачей. При обычном запуске HunShade прав не берёт — иначе, пока его окно на экране, не работает рация Discord')
    +sNote('bolt','Значок у часов','Клик — открыть окно. Правая кнопка — островок, выделение области, буфер обмена и «Выйти из HunShade».')),
  island:()=>sSec('Общее','Островок — компактная панель у верхнего края экрана, поверх игры',
    sw('islAuto','HunShade живёт островком','При запуске, а также когда окно сворачивают или закрывают, оно превращается в островок. Полное окно — кнопкой ⤢ на островке или значком у часов')
@@ -2875,7 +2897,7 @@ function vSet(){if(!STABS.some(t=>t[0]===stab))stab={bg:'main',ovl:'main',backup
  if($('#sdet'))$('#sdet').onclick=()=>{$('#sdet').disabled=true;BK.detectWindow()};
  if($('#dsl'))dictUI();
  if($('[data-lt],[data-lseg],[data-lc],#ispo'))lookUI();
- if(BK.autostart&&$('#sauto')){BK.autostartGet().then(v=>{if($('#sauto'))$('#sauto').checked=!!v}).catch(()=>{});$('#sauto').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;const err=await BK.autostart(on,!!S.cfg.elev).catch(x=>String(x));e.target.disabled=false;if(err){e.target.checked=!on;toast('Не удалось изменить автозапуск — запустите HunShade от имени администратора','er')}else toast(on?'HunShade будет запускаться вместе с Windows':'Автозапуск выключен','ok')}}
+ if(BK.autostart&&$('#sauto')){BK.autostartGet().then(v=>{if($('#sauto'))$('#sauto').checked=!!v}).catch(()=>{});$('#sauto').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;const err=await BK.autostart(on,false).catch(x=>String(x));e.target.disabled=false;if(err){e.target.checked=!on;toast('Не удалось изменить автозапуск — запустите HunShade от имени администратора','er')}else toast(on?'HunShade будет запускаться вместе с Windows':'Автозапуск выключен','ok')}}
  if($('#acOut'))$('#acOut').onclick=()=>logout();
  if($('#bkSave'))$('#bkSave').onclick=()=>saveFile(`hunshade-backup-${new Date().toLocaleDateString('ru').replace(/\./g,'-')}.json`,JSON.stringify({app:'HunShade',type:'backup',v:2,date:new Date().toISOString(),db:DB},null,1));
  if($('#bkLoad'))$('#bkLoad').onclick=()=>pickFile('.json',async t=>{let d;try{d=JSON.parse(t)}catch(e){return toast('Файл повреждён','er')}
@@ -2917,7 +2939,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.17.1';
+const APP_VERSION='1.17.2';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
@@ -3103,7 +3125,7 @@ runRecover();prof();lists();status();rq();nlog();go('issue');boot();
 window.__hsToast=m=>toast(m,'er');
 addEventListener('hs-detect',e=>{const d=e.detail;if(d.left>0){toast(`Переключитесь в игру: ${d.left}…`);return}
  const b=$('#sdet');if(b)b.disabled=false;if(!d.title)return toast('Окно не определено: вы остались в HunShade','er');
- const t=d.title.trim();S.cfg.win=t;save();status();toast(`Окно игры: «${t}»`,'ok');if(view==='set')vSet()});
+ const t=(d.clean||d.title).trim();S.cfg.win=t;S.cfg.winExe=d.exe||'';save();status();toast(`Окно игры: «${t}»${d.clean&&d.clean!==d.title.trim()?' (без версии — переживёт обновление игры)':''}`,'ok');if(view==='set')vSet()});
 if(BK.native&&S.log.some(e=>e.st==='demo')){S.log=S.log.filter(e=>e.st!=='demo');save()}
 if(BK.win){
  document.body.insertAdjacentHTML('beforeend',`<div class="wctl"><button data-wc="min" title="Свернуть" aria-label="Свернуть"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button><button data-wc="max" title="Развернуть" aria-label="Развернуть"><svg class="mx" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2"/></svg><svg class="rs" viewBox="0 0 16 16"><rect x="3" y="5" width="8" height="8" rx="1.5"/><path d="M6 5V4.5A1.5 1.5 0 017.5 3h4A1.5 1.5 0 0113 4.5v4A1.5 1.5 0 0111.5 10H11"/></svg></button><button data-wc="close" class="x" title="Закрыть" aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>`+[10,11,12,13,14,15,16,17].map(h=>`<div class="rz rz-${h}" data-ht="${h}"></div>`).join(''));
@@ -3115,7 +3137,9 @@ if(BK.win){
   if(!e.target.closest('.top,.gate'))return;e.preventDefault();
   const now=Date.now();if(now-lastDown<350){lastDown=0;BK.win('max');return}lastDown=now;BK.win('drag')});
 }
-if(S.cfg.elev&&BK.relaunchAdmin&&BK.isAdmin)BK.isAdmin().then(a=>{if(!a)BK.relaunchAdmin()}).catch(()=>{});
+// Права администратора при запуске больше не берём: пока окно HunShade с ними на экране, Windows не отдаёт Discord
+// нажатия и рация молчит. Права нужны, только если сама игра запущена от администратора — это проверяется перед выдачей (needAdmin).
+if(BK.isAdmin&&BK.relaunchUser)BK.isAdmin().then(a=>{if(a)setTimeout(()=>toast('HunShade запущен с правами администратора — пока его окно на экране, рация Discord может не работать','er',()=>{if(RUN)return toast('Дождитесь окончания выдачи','er');BK.relaunchUser().then(ok=>{if(!ok)toast('Не удалось перезапустить — закройте HunShade и откройте снова','er')})},'Перезапустить обычным'),2500)}).catch(()=>{});
 if(!S.cfg.look)S.cfg.look={...LOOK_DEF};applyLook();loadMedia().then(()=>{if(S.cfg.look.bg==='media'){$('#bgx').dataset.cur='';applyLook()}});
 BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk});syncToolsNative();BK.tray&&BK.tray(S.cfg.tray!==false);islBoot();recBoot();
 addEventListener('hs-hotkey',e=>{const n=e.detail,c=S.cfg;if(!c.hkOn||!ME&&CL&&!CL.demo)return;
