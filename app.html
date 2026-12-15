@@ -1371,7 +1371,9 @@ function revLeft(rows){const by={},left={};
   if(!isRev(x.c)){left[x.id]=revAmt(x.c);(by[k]||(by[k]=[])).push(x);return}
   let m=revAmt(x.c);for(const o of [...(by[k]||[])].reverse()){if(m<=0)break;const d=Math.min(m,left[o.id]);left[o.id]-=d;m-=d}});
  return left}
-const ids=s=>[...new Set(String(s).split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))];
+// Статик часто пишут с чёрточкой: «728-907», «728 - 907», «728–907» — чёрточку убираем, цифры склеиваем (728907)
+const pidGlue=s=>String(s).replace(/(\d)\s*[-‐‑‒–—−]\s*(?=\d)/g,'$1');
+const ids=s=>[...new Set(pidGlue(s).split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))];
 const overLimit=L=>L.find(c=>credOf(c)>S.cfg.limit);
 function human(c){const a=c.trim().split(/\s+/),w=a[0];
  if(w==='/gcase'||w==='/giveitem')return`${NM(a[2])} × ${a[3]} → ${a[1]}`;
@@ -1422,7 +1424,7 @@ function pickRef(tok,i,list){ // справочное значение; допу
 const NAME_LA='ABCEHKMOPTXaceopxy',NAME_RU='АВСЕНКМОРТХасеорху';
 function nameRu(s){return String(s).split(' ').map(w=>/[А-Яа-яЁё]/.test(w)?[...w].map(c=>{const k=NAME_LA.indexOf(c);return k>-1?NAME_RU[k]:c}).join(''):w).join(' ')}
 const NAME_OK=/^(?=.{2,24}$)[А-ЯЁа-яё]+(?:-[А-ЯЁа-яё]+)?$/;
-function validateCmd(raw){const tok=fixSlash(String(raw).trim()).replace(/\s+/g,' ').split(' ');const name=(tok[0]||'').replace(/^\//,'').toLowerCase(),spec=CMDS[name];
+function validateCmd(raw){const tok=fixSlash(String(raw).trim()).replace(/\s+/g,' ').replace(/^(\/[A-Za-z_|\\]+ )(\d+)\s?[-‐‑‒–—−]\s?(\d+)(?=\s|$)/,'$1$2$3').split(' ');const name=(tok[0]||'').replace(/^\//,'').toLowerCase(),spec=CMDS[name];
  if(!tok[0]||!tok[0].startsWith('/')||!spec)return{ok:false,why:`HunShade не знает команду ${tok[0]||''}`.trim()};
  const out=['/'+name];let i=1;
  for(const f of spec){if(f==='r'){const r=tok.slice(i).join(' ').replace(/^(?:[|¦\\/—–-]+|[Il](?=\s+[А-Яа-яЁё]))\s*/,'').trim();if(!r)return{ok:false,why:'нет причины'};if(r.length>80)return{ok:false,why:'слишком длинная причина'};out.push(r);i=tok.length;break}
@@ -1459,7 +1461,7 @@ function captureParse(text,defR){const ok=[],bad=[];let skipped=0,wait=[];
   if(p.bad.length)return bad.push({line,why:p.cmds.length?'часть заявки не распознана: '+p.bad.filter(b=>b!=='нет ID игрока').map(b=>'«'+b+'»').join(', '):p.bad[0]==='нет ID игрока'?'нет ID игрока':'не понял: '+p.bad.map(b=>'«'+b+'»').join(', ')});
   const vs=p.cmds.map(validateCmd),badv=vs.find(v=>!v.ok);if(badv)return bad.push({line,why:badv.why});vs.forEach(v=>ok.push(v.c))});
  flush();return{ok,bad,skipped}}
-function parseLine(raw,defR){let s=raw.replace(/\t/g,' ').trim();if(!s)return null;
+function parseLine(raw,defR){let s=raw.replace(/\t/g,' ').replace(/(?<![\d.\/:-])(\d{2,4})\s?[-‐‑‒–—−]\s?(\d{3})(?![\d.\/:-])/g,'$1$2').trim();if(!s)return null;
  if(s.startsWith('/')||/^[|\\lI1]\s?[a-z_]{4,}\s/.test(s)){const v=validateCmd(s);return v.ok?{src:raw,cmds:[v.c],bad:[]}:{src:raw,cmds:[],bad:[v.why]}}
  let r=defR;const rm=s.match(/\(([^)]+)\)|причина\s*:?\s*(.+)$/i);if(rm){r=(rm[1]||rm[2]).trim();s=s.replace(rm[0],' ')}
  let pid='';const pm=s.match(/(?:id|айди|статик|static|#)\s*:?\s*(\d{3,7})/i)||s.match(/(?:^|\s)(\d{4,7})(?=\s|:|—|–|-|,|$)/);
@@ -1558,6 +1560,8 @@ async function start(items,opt={}){
  const list=items.map(x=>x.c),big=overLimit(list);if(big)return toast(`Лимит ${S.cfg.limit} кредитов на команду: ${big}`,'er');
  const cr=list.reduce((a,c)=>a+credOf(c),0);
  if(!opt.hotkey&&S.cfg.confirmN&&list.length>=S.cfg.confirmN&&!(await ask(`Выдать ${list.length} команд?`,`Займёт около ${est(list.length)}.${cr?`\nКредитов всего: ${cr.toLocaleString('ru')}.`:''}\nПосле запуска откройте окно «${S.cfg.win}» — ввод начнётся через ${S.cfg.start/1000} с.`,'Запустить')))return;
+ // команды не из очереди («Выдать сейчас», наборы) запоминаем до конца выдачи: если HunShade закроется посреди неё, они вернутся в очередь
+ items.forEach(x=>{if(!x.qid)x.rp=uid()});S.runPend={t:Date.now(),items:items.filter(x=>x.rp).map(x=>({id:x.rp,c:x.c}))};save();
  RUN={items,list,ok:0,er:0,cur:-1,paused:false,hotkey:!!opt.hotkey};snd('go');
  $('#ovr').classList.add('on');$('#rbox').className='box rn';$('#rpause').textContent='Пауза';$('#rdemo').classList.toggle('hide',!BK.mock);
  $('#rstop').textContent=`Остановить (${S.cfg.panic.toUpperCase()})`;$('#rring').style.setProperty('--p',0);$('#rbig').textContent='';
@@ -1572,7 +1576,8 @@ function ig(st){const el=$('#ig');if(!RUN||!S.cfg.ovl){el.classList.add('hide');
  el.className=`ig ig-${c.ovlPos} ${c.ovlSize==='s'?'s':c.ovlSize==='l'?'l':''} ${st==='wa'?'wa':''}`;el.style.opacity=c.ovlOp/100;
  const done=R.ok+R.er;el.innerHTML=`<div class="h"><span class="dot ${st==='wa'?'':'ok'}"></span>HunShade<b>${done}/${R.list.length}</b></div><code>${esc(R.cur>=0?R.list[R.cur]:R.list[0])}</code><small>${esc($('#rh').textContent)}${R.er?` · ошибок ${R.er}`:''}</small><i style="--w:${done/R.list.length*100}%"></i>`}
 let lastS=0;
-function logE(c,st,why){const e={id:uid(),ts:Date.now(),c,st,why,a:S.cfg.admin||'',sync:null,cloud:null};S.log.unshift(e);if(S.log.length>3000)S.log.length=3000;pushE(e);return e}
+// журнал ограничен 3000 записями, но неотправленные на сервер не выбрасываются, пока не уйдут
+function logE(c,st,why){const e={id:uid(),ts:Date.now(),c,st,why,a:S.cfg.admin||'',sync:null,cloud:null};S.log.unshift(e);if(S.log.length>3000)S.log=S.log.filter((x,i)=>i<3000||x.cloud==='fail'||x.cloud==='wait');pushE(e);return e}
 function ev(e){if(e.ev==='needadmin'){needAdmin();return}if(!RUN)return;if(e.ev==='warn'){toast(e.msg,'er');return}const R=RUN,box=$('#rbox'),ring=$('#rring'),set=(h,s,cls='')=>{$('#rh').textContent=h;$('#rs').textContent=s;box.className='box rn '+cls};
  if(e.ev==='await'){set('Откройте игру',`Переключитесь в «${S.cfg.win}». Ввод начнётся через ${S.cfg.start/1000} с после этого.`,'wa');$('#rbig').textContent='—';if(BK.mock)$('#rfocus').textContent='Открыть «игру»'}
  if(e.ev==='tick'){const s=Math.ceil(e.left/1000);$('#rbig').textContent=s;ring.style.setProperty('--p',100-e.left/e.total*100);set('Игра найдена',`Открываем чат через ${(e.left/1000).toFixed(1)} с — не переключайтесь`);if(s!==lastS){lastS=s;snd('tick')}if(BK.mock)$('#rfocus').textContent='Свернуть «игру»'}
@@ -1581,11 +1586,12 @@ function ev(e){if(e.ev==='needadmin'){needAdmin();return}if(!RUN)return;if(e.ev=
  if(e.ev==='guardstop')toast('Окно игры потеряло фокус — выдача остановлена','er');
  if(e.ev==='cmd'){R.cur=e.i;$('#rbig').textContent=`${e.i+1}/${e.total}`;set('Вводим команды',BK.mock?'Симуляция: в exe здесь идёт ввод в чат игры':'Не трогайте клавиатуру и мышь');$('#rcur').textContent=R.list[e.i];nx(e.i);snd('click')}
  if(e.ev==='verify')$('#rs').textContent='Проверяем ответ сервера на экране…';
+ if((e.ev==='sent'||e.ev==='fail')&&S.runPend){const it=R.items[e.i];if(it&&it.rp)S.runPend.items=S.runPend.items.filter(x=>x.id!==it.rp)}
  if(e.ev==='sent'){R.ok++;const it=R.items[e.i];logE(it.c,BK.mock?'demo':'ok');if(it.qid){const k=S.queue.findIndex(q=>q.id===it.qid);if(k>-1)S.queue.splice(k,1)}save();rq();nlog();ring.style.setProperty('--p',(R.ok+R.er)/R.list.length*100);cnt()}
  if(e.ev==='fail'){R.er++;const it=R.items[e.i];logE(it.c,'err',e.why);snd('er');
   let q=it.qid&&S.queue.find(x=>x.id===it.qid);if(q)S.queue.splice(S.queue.indexOf(q),1);else q={id:uid(),c:it.c,tries:0};
   q.err=e.why;q.tries=(q.tries||0)+1;S.cfg.failTo==='start'?S.queue.unshift(q):S.queue.push(q);save();rq();nlog();cnt();$('#rs').textContent='Сервер ответил: «'+e.why+'» — команда возвращена в очередь'}
- if(e.ev==='done'){RUN=null;$('#ovr').classList.remove('on');ig();
+ if(e.ev==='done'){RUN=null;S.runPend=null;save();$('#ovr').classList.remove('on');ig();
   const tot=R.list.length;
   if(MINI.on){const bad=e.failed||e.sent<tot,dc={icon:e.failed?'x':e.sent<tot?'pause':'check',tone:e.failed?'er':bad?'warn':'ok',w:480,h:72,ttl:7000,
     title:e.failed?`Выдано ${e.sent} из ${tot}`:e.sent===tot?`Готово: выдано ${e.sent}`:`Остановлено: выдано ${e.sent} из ${tot}`,sub:e.failed?`Ошибок: ${e.failed} — команды возвращены в очередь`:e.sent===tot?'Все команды введены в игре':'Остальные команды остались в очереди',
@@ -1593,6 +1599,11 @@ function ev(e){if(e.ev==='needadmin'){needAdmin();return}if(!RUN)return;if(e.ev=
    if(CARD&&CARD.k==='run'){CARDS.unshift(dc);cardDone()}else cardShow(dc);if(view==='log')render();return}
   toast(e.failed?`Выдано ${e.sent} из ${tot}. Ошибок: ${e.failed} — возвращены в очередь`:e.sent===tot?`Готово: выдано ${e.sent} из ${tot}`:`Остановлено: выдано ${e.sent} из ${tot}`,e.failed||e.sent<tot?'er':'ok',e.failed?()=>retryFailed():null,'Повторить');if(view==='log')render();return}
  ig(box.classList.contains('wa')?'wa':'');islRun()}
+// Прошлый запуск закрылся посреди выдачи: что уже есть в журнале — выдано, остальное возвращаем в начало очереди с пометкой
+function runRecover(){const p=S.runPend;if(!p||!Array.isArray(p.items)){S.runPend=null;return}S.runPend=null;
+ const done={};S.log.forEach(e=>{if(e.ts>=p.t&&e.st==='ok')done[e.c]=(done[e.c]||0)+1});
+ const back=p.items.filter(x=>{if(done[x.c]){done[x.c]--;return false}return!S.queue.some(q=>q.c===x.c&&q.rec)}).map(x=>({id:uid(),c:x.c,rec:1,err:'Выдача прервалась — проверьте в игре, не выдано ли'}));
+ if(back.length){S.queue.unshift(...back);setTimeout(()=>toast(`Прошлая выдача прервалась: ${back.length} ${back.length===1?'команда возвращена':'команд возвращено'} в очередь — проверьте их перед повтором`,'er'),1500)}save()}
 $('#rstop').onclick=()=>BK.cancel();
 const togglePause=()=>{if(!RUN)return;RUN.paused=!RUN.paused;BK.pause(RUN.paused);$('#rpause').textContent=RUN.paused?'Продолжить':'Пауза'};
 $('#rpause').onclick=togglePause;
@@ -1614,11 +1625,11 @@ function layoutQ(){const a=$('.app');if(!a)return;a.classList.toggle('noq',view=
 function render(){layoutQ();({issue:vIssue,imp:vImp,kits:vKits,log:vLog,set:vSet})[view]();const v=$('#view');annPlace();v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}
 function annPlace(){const an=$('#ann'),m=$('.mcol');if(an&&m&&an.parentNode!==m)m.prepend(an)}
 
-/* ================= Пульт амнистий ================= */
-// Пост амнистии с форума → номер, статик, ник, пункт; команда снятия наказания и ответ в BBCode
-const AMN={cur:null,pun:'unban'};
-const AMN_PUN=[['unban','Разбан'],['unmute','Размут'],['unwarn','Снять варн'],['unpacifist','Снять пацифист']];
-const AMN_TPL=[
+/* ================= Шаблоны ответов на амнистии (общие для приложения и сайта-панели) =================
+   [id, название, вид ok|no|wa, текст BBCode, короткое название для островка].
+   {должность} и {сервер} подставляет приложение. Владелец может заменить набор в панели:
+   app_config.amn_templates = [{id, n, k, t, s}] — тогда у всех админов он меняется сразу. */
+const AMN_TPL_DEF=[
  ['ok1','Одобрено · первое серьёзное','ok',`[CENTER][B][SIZE=18px]Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
 Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
 
@@ -1649,6 +1660,28 @@ const AMN_TPL=[
 [COLOR=rgb(255, 255, 255)][SIZE=18px]Амнистия в данный момент [/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px]не может быть утверждена, [/SIZE][/COLOR][COLOR=rgb(255, 255, 255)][SIZE=18px]так как срок наказания уже истёк.[/SIZE][/COLOR][/B]
 
 [/CENTER]`]];
+const AMN_TPL_SHORT={ok1:'Одобрено · 1-е',never:'Не подлежит',exp:'Срок истёк'};
+const AMN_KINDS={ok:'Одобрено',no:'Отказ',wa:'Другое'};
+// Проверяет набор из базы: [] из [id,n,k,t,s] или null (тогда остаются встроенные)
+function amnTplNorm(v){if(!Array.isArray(v))return null;const seen=new Set(),out=[];
+ for(const x of v.slice(0,20)){if(!x||typeof x!=='object')continue;
+  const id=String(x.id||'').trim(),n=String(x.n||'').trim().slice(0,60),t=String(x.t||'').replace(/\r/g,'').slice(0,8000),k=AMN_KINDS[x.k]?x.k:'wa',sh=String(x.s||'').trim().slice(0,24);
+  if(!/^[a-z0-9_-]{1,24}$/i.test(id)||!n||!t.trim()||seen.has(id))continue;seen.add(id);out.push([id,n,k,t,sh])}
+ return out.length?out:null}
+const amnTplDef=()=>AMN_TPL_DEF.map(([id,n,k,t])=>[id,n,k,t,AMN_TPL_SHORT[id]||'']);
+const amnTplJson=a=>a.map(([id,n,k,t,sh])=>sh?{id,n,k,t,s:sh}:{id,n,k,t});
+/* ================= Пульт амнистий ================= */
+// Пост амнистии с форума → номер, статик, ник, пункт; команда снятия наказания и ответ в BBCode
+const AMN={cur:null,pun:'unban'};
+const AMN_PUN=[['unban','Разбан'],['unmute','Размут'],['unwarn','Снять варн'],['unpacifist','Снять пацифист']];
+// Шаблоны ответов: встроенные (shared/amn-tpl.js) или общий набор владельца из app_config; последний набор помним для работы без сети
+let AMN_TPL=amnTplDef();
+function amnTplApply(c){const v=amnTplNorm(c&&c.amn_templates);const key=JSON.stringify(v);if(key===amnTplApply.k)return;amnTplApply.k=key;
+ AMN_TPL=v||amnTplDef();try{v?localStorage.setItem('hs_amn_tpl',JSON.stringify(c.amn_templates)):localStorage.removeItem('hs_amn_tpl')}catch(e){}
+ if(MINI.on)renderMini();else if(view==='imp'&&itab==='amn')tAmn()}
+try{const v=amnTplNorm(JSON.parse(localStorage.getItem('hs_amn_tpl')||'null'));if(v){AMN_TPL=v;amnTplApply.k=JSON.stringify(v)}}catch(e){}
+// «Одобрено» для кнопки «Одобрить и в очередь» и для примера ответа
+const amnTplOk=()=>AMN_TPL.find(x=>x[0]==='ok')||AMN_TPL.find(x=>x[2]==='ok')||AMN_TPL[0];
 const digits=v=>String(v||'').replace(/\D/g,'');
 function parseAmnesty(text){const t=String(text||'').replace(/\r/g,'');if(!/Ваш\s+(?:игровой\s+)?(?:статический\s+)?ID|ID\s+нарушител/i.test(t))return null; // только форма амнистии, а не готовая команда
  const lines=t.split('\n').map(l=>l.replace(/ /g,' ').trim());
@@ -1680,7 +1713,7 @@ const amnCmd=()=>{const a=AMN.cur;return a&&a.pid&&a.num?`/${AMN.pun} ${a.pid} �
 function bbPreview(b){let h=esc(b);h=h.replace(/\[B\]/gi,'<b>').replace(/\[\/B\]/gi,'</b>').replace(/\[CENTER\]/gi,'<div style="text-align:center">').replace(/\[\/CENTER\]/gi,'</div>')
  .replace(/\[COLOR=(rgb\(\s*\d+,\s*\d+,\s*\d+\s*\)|#[0-9a-f]{3,6})\]/gi,'<span style="color:$1">').replace(/\[\/COLOR\]/gi,'</span>').replace(/\[SIZE=\d+px\]/gi,'<span>').replace(/\[\/SIZE\]/gi,'</span>');return h.replace(/\n/g,'<br>')}
 function amnHist(res){const a=AMN.cur;if(!a)return;S.amnHist=(S.amnHist||[]).filter(h=>h.num!==a.num||!a.num);S.amnHist.unshift({num:a.num,pid:a.pid,nick:a.nick,res,t:Date.now()});S.amnHist.length=Math.min(S.amnHist.length,60);save()}
-async function amnCopy(id){const tp=AMN_TPL.find(x=>x[0]===id);const txt=amnFill(tp[3]);let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+async function amnCopy(id){const tp=AMN_TPL.find(x=>x[0]===id);if(!tp)return toast('Этого шаблона больше нет — владелец обновил набор','er');const txt=amnFill(tp[3]);let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
  if(!ok&&BK.clipSet){ok=await BK.clipSet(txt)}amnHist(tp[1]);toast(ok?`Ответ «${tp[1]}» скопирован — вставьте его на форуме (Ctrl+V)`:'Не удалось скопировать ответ',ok?'ok':'er');if(MINI.on)renderMini();else tAmn()}
 function amnQueue(now){const c=amnCmd();if(!c)return toast('Укажите номер амнистии и статик','er');const v=validateCmd(c);if(!v.ok)return toast('Команда не прошла проверку: '+v.why,'er');
  if(S.queue.some(q=>q.c===v.c))return toast('Эта команда уже в очереди','er');if(now)return start([v.c]);enqueue([v.c],'· амнистия')}
@@ -1699,17 +1732,17 @@ function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h
   <p class="hint">«Одобрить и в очередь» добавит команду и скопирует ответ «Одобрено» — останется вставить его на форуме.</p></section>`
  :`<section class="card"><div class="qe" style="padding:34px 10px">${ic('gavel')}<br>Здесь появится амнистия: номер, статик, пункт правил.<br>Скопируйте пост на форуме и нажмите «Вставить из буфера».</div></section>`}
  <section class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Ответ на форум</h3><span class="sp"></span><span class="hint" style="margin:0">нажмите — текст в BBCode скопируется</span></div>
-  <div class="amt">${AMN_TPL.map(([id,n,k])=>`<button class="amb ${k}" data-tp="${id}">${n}</button>`).join('')}</div>
+  <div class="amt">${AMN_TPL.map(([id,n,k])=>`<button class="amb ${k}" data-tp="${id}">${esc(n)}</button>`).join('')}</div>
   <div class="grid" style="margin-top:14px"><div><label class="l" for="arole">Должность</label><input id="arole" value="${esc(S.cfg.amnRole||'Главный Администратор')}"></div><div><label class="l" for="asrv">Сервер</label><input id="asrv" value="${esc(S.cfg.amnServer||srvNm()||'')}" placeholder="Кутузовский"></div></div>
-  <details class="amp"><summary>Как выглядит ответ</summary><div class="bbp" id="abbp">${bbPreview(amnFill(AMN_TPL[1][3]))}</div></details></section>
+  <details class="amp"><summary>Как выглядит ответ</summary><div class="bbp" id="abbp">${bbPreview(amnFill(amnTplOk()[3]))}</div></details></section>
  ${hist.length?`<section class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Обработанные</h3><span class="sp"></span><button class="btn sm gh" id="ahc">Очистить</button></div><div class="amhl">${hist.slice(0,15).map(h=>`<div><b>№${esc(h.num||'—')}</b><span>${esc(h.nick||'')} · ${esc(h.pid||'')}</span><span class="bd">${esc(h.res)}</span><small>${new Date(h.t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}</div></section>`:''}`;
  $('#apaste').onclick=()=>amnFromClip(false);
  const upd=()=>{if($('#acmd'))$('#acmd').textContent=amnCmd()||'Укажите номер амнистии и статик'};
  if(a){amnAltWire($('#ibody'),tAmn);$('#anum').oninput=e=>{a.num=digits(e.target.value);upd()};$('#apid').oninput=e=>{a.pid=digits(e.target.value);upd()};
   if($('#aoff'))$('#aoff').onclick=()=>{a.pid=a.offId;tAmn()};if($('#alink'))$('#alink').onclick=()=>BK.openUrl?BK.openUrl(a.link):window.open(a.link,'_blank');
   $$('#apun [data-p]').forEach(b=>b.onclick=()=>{AMN.pun=b.dataset.p;$$('#apun button').forEach(x=>x.classList.toggle('on',x===b));upd()});
-  $('#aq').onclick=()=>amnQueue(false);$('#anow').onclick=()=>amnQueue(true);$('#aok').onclick=async()=>{const n=S.queue.length;amnQueue(false);if(S.queue.length>n)await amnCopy('ok')}}
- $$('[data-tp]').forEach(b=>{b.onclick=()=>amnCopy(b.dataset.tp);b.onmouseenter=()=>{$('#abbp').innerHTML=bbPreview(amnFill(AMN_TPL.find(x=>x[0]===b.dataset.tp)[3]))}});
+  $('#aq').onclick=()=>amnQueue(false);$('#anow').onclick=()=>amnQueue(true);$('#aok').onclick=async()=>{const n=S.queue.length;amnQueue(false);if(S.queue.length>n)await amnCopy(amnTplOk()[0])}}
+ $$('[data-tp]').forEach(b=>{b.onclick=()=>amnCopy(b.dataset.tp);b.onmouseenter=()=>{const tp=AMN_TPL.find(x=>x[0]===b.dataset.tp);if(tp)$('#abbp').innerHTML=bbPreview(amnFill(tp[3]))}});
  $('#arole').onchange=e=>{S.cfg.amnRole=e.target.value.trim();save()};$('#asrv').onchange=e=>{S.cfg.amnServer=e.target.value.trim();save()};
  if($('#ahc'))$('#ahc').onclick=()=>{S.amnHist=[];save();tAmn()}}
 document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.closest('input,textarea'))return;const a=parseAmnesty(e.clipboardData.getData('text'));if(a){e.preventDefault();amnLoad(a,'paste')}else toast('Это не похоже на пост амнистии','er')});
@@ -2202,14 +2235,14 @@ function mAmn(){const a=AMN.cur,b=$('#mbody'),prev=a&&a.num&&(S.amnHist||[]).fin
   <div class="seg mseg" id="mpun">${AMN_PUN.map(([k])=>`<button class="${AMN.pun===k?'on':''}" data-p="${k}">${{unban:'Разбан',unmute:'Размут',unwarn:'Варн',unpacifist:'Пацифист'}[k]}</button>`).join('')}</div>
   <code class="mcmd" id="mcmd">${esc(amnCmd()||'Укажите номер и статик')}</code>
   <div class="mfoot"><button class="btn sm" id="mq">В очередь</button><button class="btn sm" id="mnow">Выдать сейчас</button></div></div>
- <div class="itiles">${AMN_TPL.map(([id,n,k])=>`<button class="itile dec ${k}" data-md="${id}" title="${esc(n)}"><i></i><span><b>${esc({ok1:'Одобрено · 1-е',never:'Не подлежит',exp:'Срок истёк'}[id]||n)}</b><small>${k==='ok'&&auto?'ответ + в очередь':'ответ в буфер'}</small></span></button>`).join('')}
+ <div class="itiles">${AMN_TPL.map(([id,n,k,,sh])=>`<button class="itile dec ${k}" data-md="${id}" title="${esc(n)}"><i></i><span><b>${esc(sh||n)}</b><small>${k==='ok'&&auto?'ответ + в очередь':'ответ в буфер'}</small></span></button>`).join('')}
   <button class="itile ${auto?'on':''}" id="mauto">${ic('check')}<span><b>Авто-очередь</b><small>${auto?'при одобрении':'выключена'}</small></span></button></div>`;
  const upd=()=>{$('#mcmd').textContent=amnCmd()||'Укажите номер и статик'};
  amnAltWire($('#mbody'),mAmn);$('#mnum').oninput=e=>{a.num=digits(e.target.value);upd()};$('#mpid').oninput=e=>{a.pid=digits(e.target.value);upd()};
  if($('#moff'))$('#moff').onclick=()=>{a.pid=a.offId;mAmn()};$('#mnext').onclick=()=>{AMN.cur=null;mAmn()};
  $$('#mpun [data-p]').forEach(x=>x.onclick=()=>{AMN.pun=x.dataset.p;$$('#mpun button').forEach(y=>y.classList.toggle('on',y===x));upd()});
  $('#mauto').onclick=()=>{S.cfg.amnAuto=!auto;save();mAmn()};
- $$('[data-md]').forEach(x=>x.onclick=async()=>{const tp=AMN_TPL.find(t=>t[0]===x.dataset.md);if(tp[2]==='ok'&&auto){const n=S.queue.length;amnQueue(false);if(S.queue.length===n&&!S.queue.some(q=>q.c===amnCmd()))return}await amnCopy(tp[0])});
+ $$('[data-md]').forEach(x=>x.onclick=async()=>{const tp=AMN_TPL.find(t=>t[0]===x.dataset.md);if(!tp)return;if(tp[2]==='ok'&&auto){const n=S.queue.length;amnQueue(false);if(S.queue.length===n&&!S.queue.some(q=>q.c===amnCmd()))return}await amnCopy(tp[0])});
  $('#mq').onclick=()=>{amnQueue(false);renderMini()};$('#mnow').onclick=()=>{BK.win('island:pill');amnQueue(true)}}
 function mClip(){const b=$('#mbody'),L=CAP.slice(0,5);
  b.innerHTML=`<div class="icard"><label class="sw" style="padding:0"><input type="checkbox" id="mclip" ${TOOLS.clip?'checked':''}><span><b>Следить за буфером обмена</b><small class="hint" style="display:block;margin:0">${TOOLS.clip?'Копируйте заявки и команды — они сами попадут в очередь':'Выключено — включите и копируйте заявки из Discord или Telegram'}</small></span></label></div>
@@ -2465,8 +2498,11 @@ function updBanner(manual){if(!UPD.info)return;const v=UPD.info.latest;
  if($('#updb')||(!manual&&UPD.later===v))return;const d=document.createElement('div');d.id='updb';d.className='updb';
  d.innerHTML=`${ic('bolt')}<span>Доступна новая версия HunShade <b>${esc(UPD.info.latest)}</b></span><button class="btn sm pri" id="updbGo">Обновить</button><button class="btn sm gh" id="updbX">Позже</button>`;
  const m=$('.mcol');m&&m.prepend(d);$('#updbGo').onclick=()=>updStart();$('#updbX').onclick=()=>{UPD.later=v;d.remove()}}
+// SHA-256 установщика владелец указывает в панели вместе с версией; без неё или для другой версии файл не ставится (update.go)
+const updSha=v=>CCFG&&CCFG.latest_version===v&&/^[0-9a-f]{64}$/i.test(String(CCFG.latest_sha256||'').trim())?String(CCFG.latest_sha256).trim():'';
 function updStart(){const i=UPD.info;if(!i||!i.url)return toast('Нет файла обновления','er');if(RUN)return toast('Дождитесь окончания выдачи','er');
- const o=$('#ovu');$('#uph').textContent=`Обновление до ${i.latest}`;$('#upt').textContent='Скачиваем…';$('#upb').style.width='0%';$('#upx').classList.add('hide');o.classList.add('on');BK.updInstall(i.url,i.size)}
+ const sha=updSha(i.latest);if(!sha)return toast(`Версия ${i.latest} ещё не подтверждена владельцем (нет контрольной суммы) — попробуйте чуть позже`,'er');
+ const o=$('#ovu');$('#uph').textContent=`Обновление до ${i.latest}`;$('#upt').textContent='Скачиваем…';$('#upb').style.width='0%';$('#upx').classList.add('hide');o.classList.add('on');BK.updInstall(i.url,i.size,sha)}
 addEventListener('hs-upd',e=>{const d=e.detail;
  if(d.stage==='dl'){const p=d.total?Math.min(100,Math.round(d.got/d.total*100)):0;$('#upb').style.width=p+'%';$('#upt').textContent=`Скачиваем… ${p}% (${(d.got/1048576).toFixed(1)} из ${(d.total/1048576).toFixed(1)} МБ)`}
  if(d.stage==='install'){$('#upb').style.width='100%';$('#upt').textContent='Устанавливаем. HunShade закроется и через несколько секунд откроется уже обновлённым.'}
@@ -2547,7 +2583,7 @@ function make(strict){const t=T.find(x=>x.id===tab);
  const v=vals(t);const bad=[];
  t.f.forEach(([k,,ty])=>{let x=v[k];if(ty==='items'){x=resolveItem(x)||x;v[k]=x}if(ty==='cases'){x=resolveCase(x)||x;v[k]=x}
   if(ty==='name2'){x=nameRu(x.replace(/[_\s]+/g,' ').trim());v[k]=x}
-  const ok=ty==='name2'?(a=>a.length===2&&a.every(w=>NAME_OK.test(w)))(x.split(' ')):ty==='pid'?ids(x).length&&ids(x).every(p=>/^\d+$/.test(p)):ty==='pid1'?/^\d+$/.test(x):ty==='n'?/^\d+$/.test(x)&&+x>0:['word','cases','items'].includes(ty)?/^\S+$/.test(x):!!x;
+  const ok=ty==='name2'?(a=>a.length===2&&a.every(w=>NAME_OK.test(w)))(x.split(' ')):ty==='pid'?ids(x).length&&ids(x).every(p=>/^\d+$/.test(p)):ty==='pid1'?/^\d+$/.test(x=v[k]=pidGlue(x).trim()):ty==='n'?/^\d+$/.test(x)&&+x>0:['word','cases','items'].includes(ty)?/^\S+$/.test(x):!!x;
   $('#f-'+k).classList.toggle('bad',!ok&&(!!$('#f-'+k).value||strict));if(!ok)bad.push(k)});
  t.f.forEach(([k,,ty])=>{if(ty==='items'||ty==='cases'){const e=$('#nm-'+k);if(e)e.textContent=v[k]&&NAMES[v[k]]?NAMES[v[k]]:v[k]&&!opts(ty).includes(v[k])?'Нет в справочнике — проверьте ID':''}});
  if(bad.length)return{err:'Проверьте выделенные поля'};
@@ -2881,7 +2917,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.16.1';
+const APP_VERSION='1.17.1';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
@@ -2964,7 +3000,7 @@ function showStatus(m){if(RUN)BK.cancel();const T={pending:['Заявка на �
 async function logout(){if(RUN)return toast('Дождитесь окончания выдачи','er');await CL.signOut();ME=null;cloudOn=false;CJ=[];CK=[];try{localStorage.removeItem('hunshade-me')}catch(e){}status();showAuth('Вы вышли из аккаунта','inf')}
 async function boot(quiet){if(!quiet)gshow('gLoad');
  if(!CL){try{CL=CDEMO?cloudDemo():cloudReal()}catch(e){CL=cloudDemo()}$('#gdemo').classList.toggle('hide',!CL.demo)}
- let cfg=null;try{cfg=await CL.config();CCFG=cfg}catch(e){}
+ let cfg=null;try{cfg=await CL.config();CCFG=cfg;amnTplApply(cfg)}catch(e){}
  if(cfg&&cmpV(APP_VERSION,cfg.min_version)<0)return needUpdate(cfg);
  let s=null;try{s=await CL.session()}catch(e){}
  if(!s)return showAuth(cfg?'':'Нет связи с сервером. Проверьте интернет и нажмите «Войти» ещё раз.');
@@ -2979,7 +3015,8 @@ async function afterLogin(s){signAt=Date.parse(s.user.last_sign_in_at||'')||Date
 function enter(offline){clearTimeout(pollT);$('#gate').classList.add('hide');cloudOn=!offline;islGate(true);
  S.cfg.admin=ME.nick;save();prof();ann();status();rq();
  if(!offline){CL.ping(!!RUN);loadAnns();loadCloud();if(!subbed){subbed=true;startPulse();CL.subscribe({anns:loadAnns,catalog:loadCatalog,issue:onIssue,issueUpd:r=>{const i=CJ.findIndex(x=>x.id===r.id);if(i>-1){CJ[i]=r;if(view==='log')drawLog&&drawLog()}},profile:onProfile,config:onConfig,kits:()=>CL.kits().then(k=>{CK=k;if(view==='kits')vKits()}).catch(()=>{}),state:st=>{RT=st==='SUBSCRIBED'?'ok':st;status()}});setInterval(()=>{if(cloudOn)flushOut()},180000)}flushOut()}
- toast(offline?'Нет связи с сервером: работаем офлайн, журнал отправится позже':`Вы вошли как ${ME.nick}`,offline?'er':'ok');render();if(!offline)updAuto()}
+ const back=NET.back;NET.back=false;netSchedule();if(back&&offline)return; // повторная попытка не удалась — тихо остаёмся офлайн
+ toast(back?'Связь с сервером восстановлена — журнал отправляется':offline?'Нет связи с сервером: работаем офлайн, журнал отправится позже':`Вы вошли как ${ME.nick}`,offline?'er':'ok');render();if(!offline)updAuto()}
 async function loadCatalog(){if(!CL||!CL.catalog)return;const r=await CL.catalog().catch(()=>null);if(!r)return;CATC=r;try{localStorage.setItem('hunshade-cat',JSON.stringify(r))}catch(e){}lists();if(view==='set'&&stab==='dict')vSet()}
 async function loadCloud(){loadCatalog();try{const[t,r,k]=await Promise.all([CL.team(),CL.recent(),CL.kits()]);TEAM=Object.fromEntries(t.map(x=>[x.id,x.nick]));CJ=r;CK=k;S.log.forEach(e=>{if(CJ.some(x=>x.client_id===e.id))e.cloud='ok'});save();nlog();status();if(['log','kits'].includes(view))render()}catch(e){toast('Общий журнал не загрузился: '+cerr(e),'er')}}
 function onIssue(r){if(CJ.some(x=>x.id===r.id))return;CJ.unshift(r);if(CJ.length>2000)CJ.length=2000;const e=S.log.find(x=>x.id===r.client_id);if(e)e.cloud='ok';
@@ -2987,7 +3024,7 @@ function onIssue(r){if(CJ.some(x=>x.id===r.id))return;CJ.unshift(r);if(CJ.length
 function onProfile(p){TEAM[p.id]=p.nick;if(!ME||p.id!==ME.id)return;ME={...ME,...p};cacheMe(ME);
  if(p.status!=='approved'){cloudOn=false;showStatus(p);return}
  if(revoked(ME,CCFG)){if(RUN)BK.cancel();cloudOn=false;CL.signOut().then(()=>showAuth('Владелец закрыл сессию — войдите снова.','inf'));return}prof();status()}
-function onConfig(c){if(!c||!c.id)return;CCFG=c;ann();if(cmpV(APP_VERSION,c.min_version)<0)return needUpdate(c);
+function onConfig(c){if(!c||!c.id)return;CCFG=c;ann();amnTplApply(c);if(cmpV(APP_VERSION,c.min_version)<0)return needUpdate(c);
  if(BK.updCheck&&S.cfg.upd!==false&&cmpV(c.latest_version,APP_VERSION)>0&&cmpV(c.latest_version,UPD.info&&UPD.info.latest)>0)updCheck(false);
  if(ME&&revoked(ME,c)){if(RUN)BK.cancel();cloudOn=false;CL.signOut().then(()=>showAuth('Владелец закрыл сессию — войдите снова.','inf'))}}
 // Онлайн для панели: отметка раз в минуту и сразу при начале и конце выдачи
@@ -3007,9 +3044,19 @@ function ann(){const el=$('#ann');let hid=[];try{hid=JSON.parse(localStorage.get
  el.querySelectorAll('[data-annx]').forEach(b=>b.onclick=()=>{hid.push(b.dataset.annx);try{localStorage.setItem('hunshade-ann2',JSON.stringify(hid.slice(-50)))}catch(e){}ann()})}
 function pushE(e){if(!CL||!ME)return;if(BK.mock&&!CL.demo){e.cloud='skip';return}e.cloud='wait';
  CL.push({client_id:e.id,created_at:new Date(e.ts).toISOString(),server_id:ME.server_id,cmd:e.c,kind:KIND(e.c),player_id:pidOf(e.c)||null,credits:e.st==='err'?0:credOf(e.c),status:e.st==='err'?'err':'ok',error:e.why||null,app_version:APP_VERSION})
-  .then(()=>{e.cloud='ok'}).catch(()=>{e.cloud='fail'}).finally(()=>{save();status();if(view==='log'&&drawLog)drawLog()})}
+  .then(()=>{e.cloud='ok'}).catch(()=>{e.cloud='fail'}).finally(()=>{save();status();netSchedule();if(view==='log'&&drawLog)drawLog()})}
 function flushOut(){if(!cloudOn)return;S.log.filter(e=>e.cloud==='fail'||e.cloud==='wait').forEach(pushE)}
-addEventListener('online',()=>{if(ME&&!cloudOn)boot(true);else flushOut()});
+/* Работа без сети. Пока сервер недоступен, HunShade работает офлайн (enter(true)) и сам пробует вернуться:
+   через 15 с, 30 с, 1 мин… до 2 мин — даже если Windows не присылает событие online (упал сервер, а не интернет).
+   Неудачная попытка не выкидывает на окно входа. Записи журнала, которые не ушли, переотправляются через 30 с … 5 мин;
+   на сервере client_id уникален, поэтому повтор не создаёт дублей. */
+const NET={t:0,n:0,at:0,busy:false,back:false};
+function netSchedule(){if(!ME||NET.t)return;const unsent=S.log.some(e=>e.cloud==='fail');if(cloudOn&&!unsent){NET.n=0;return}
+ const d=Math.min(cloudOn?300e3:120e3,(cloudOn?30e3:15e3)*2**Math.min(NET.n,5));NET.at=Date.now()+d;NET.t=setTimeout(netTry,d)}
+async function netTry(){NET.t=0;if(NET.busy||!ME)return;NET.busy=true;NET.n++;try{if(cloudOn)flushOut();else await reconnect()}finally{NET.busy=false;netSchedule()}}
+async function reconnect(){if(cloudOn||!CL||!ME)return;let cfg,s;try{cfg=await CL.config();s=await CL.session()}catch(e){return}if(!cfg||!s)return;
+ CCFG=cfg;amnTplApply(cfg);if(cmpV(APP_VERSION,cfg.min_version)<0)return needUpdate(cfg);NET.back=true;NET.n=0;await afterLogin(s)}
+addEventListener('online',()=>{if(!ME)return;clearTimeout(NET.t);NET.t=0;NET.n=0;setTimeout(()=>cloudOn?flushOut():reconnect().finally(netSchedule),1500)});
 const dkey=c=>{const a=String(c).trim().split(/\s+/),w=a[0];if(w==='/gcase'||w==='/giveitem')return[w,a[1],a[2]].join(' ');if(/^\/un/.test(w))return[w,a[1],a.at(-1)].join(' ');if(['/addcredits','/changename','/wizardreset'].includes(w))return[w,a[1]].join(' ');return null};
 function askOpts(title,text,btns){return new Promise(res=>{$('#dh').textContent=title;$('#dp').textContent=text;const a=$('#da');a.innerHTML='';
  const done=v=>{$('#ovd').classList.remove('on');document.removeEventListener('keydown',kd);res(v)};const kd=e=>{if(e.key==='Escape')done('cancel')};document.addEventListener('keydown',kd);
@@ -3032,7 +3079,7 @@ function status(){const c=S.cfg;
  $('#dgd').className='dot '+(c.guard||c.waitGame?'ok':'no');$('#tgd').textContent=c.guard||c.waitGame?`Игра: «${c.win}»`:'Защита фокуса выкл.';
  $('#dhk').className='dot '+(c.hkOn?'ok':'no');$('#thk').textContent=c.hkOn?`Клавиши: ${c.hk.run.toUpperCase()} запуск`:'Горячие клавиши выкл.';
  const f=S.log.filter(x=>x.cloud==='fail').length;
- $('#pfdot').className=$('#dsy').className='dot '+(!ME?'no':!cloudOn||f?'er':RT==='ok'?'ok':'');$('#tsy').textContent=!ME?'Не выполнен вход':!cloudOn?'Нет связи с сервером':f?`Не отправлено: ${f}`:`Сервер «${srvNm()}» · ${RT==='ok'?'онлайн':'подключение…'}`;
+ $('#pfdot').className=$('#dsy').className='dot '+(!ME?'no':!cloudOn||f?'er':RT==='ok'?'ok':'');$('#tsy').textContent=!ME?'Не выполнен вход':!cloudOn?`Нет связи с сервером · работаем офлайн${f?`, ждут отправки: ${f}`:''}`:f?`Не отправлено: ${f} · повторим сами`:`Сервер «${srvNm()}» · ${RT==='ok'?'онлайн':'подключение…'}`;
  if(ME){$('#tadm').textContent=`${ME.nick} · ${ROLE_RU[ME.role]||''}`}}
 document.addEventListener('keydown',e=>{
  const k=combo(e);if(!k)return;const c=S.cfg,inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.activeElement.readOnly;
@@ -3051,7 +3098,7 @@ document.addEventListener('keydown',e=>{
 $$('.wb button').forEach(b=>b.onclick=()=>BK[b.dataset.w]?BK[b.dataset.w]():toast('Кнопки окна заработают в exe'));
 BK.isAdmin().then(a=>{$('#dadm').className='dot '+(a?'ok':BK.mock?'':'er');$('#tadm').textContent=a?'Права администратора есть':BK.mock?'Права: проверит exe':'Нужен запуск от администратора'});
 if(!BK.mock)$('#demoPill').classList.add('hide');
-prof();lists();status();rq();nlog();go('issue');boot();
+runRecover();prof();lists();status();rq();nlog();go('issue');boot();
 
 window.__hsToast=m=>toast(m,'er');
 addEventListener('hs-detect',e=>{const d=e.detail;if(d.left>0){toast(`Переключитесь в игру: ${d.left}…`);return}
