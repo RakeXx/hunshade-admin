@@ -1710,7 +1710,7 @@ function parseAmnesty(text){const t=String(text||'').replace(/\r/g,'');if(!/Ва
  return{num,nums:cand.map(c=>c.n),pun,pid,offId,nick:field(/^[-–•\s]*Ваш\s+игровой\s+ник\S*\s*:?/i),reason:field(/^[-–•\s]*Причина\s+выдачи(?:\s+наказания)?\s*:?/i).replace(/^наказания:?\s*/i,''),
   date:field(/^[-–•\s]*Дата\s+и\s+время\s+выдачи(?:\s+наказания)?\s*:?/i).replace(/^наказания:?\s*/i,''),desc:field(/^[-–•\s]*(?:Краткое\s+)?Описание\s+ситуации\s*:?/i),
   link:(t.match(/https?:\/\/\S+/)||[''])[0],solved:/РЕШЕНО/.test(t),t:Date.now()}}
-function amnLoad(a,src){AMN.cur=a;AMN.pun=a.pun||"unban";const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);
+function amnLoad(a,src){AMN.cur=a;AMN.pun=a.pun||"unban";amnAutoLogs(a);const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);
  const tag=`Амнистия №${a.num||'?'} · статик ${a.pid||'?'}`;
  // в островке — карточка, которая раскрывает вкладку «Амнистии» (amnCard), а не простое уведомление
  if(MINI.on)amnCard(a);else note(tag,prev?`Уже обработана ${new Date(prev.t).toLocaleDateString('ru')}: ${prev.res}`:a.nums&&a.nums.length>1?`Нашлось несколько номеров — проверьте, что выбран №${a.num}`:!a.num?'Номер не найден — впишите его вручную':'Открыта в пульте амнистий',prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok');
@@ -1723,9 +1723,39 @@ const amnFill=tpl=>tpl.replaceAll('{должность}',S.cfg.amnRole||'Гла�
 // Логи наказаний игрока — дашборд Grafana «Нарушения» (RMRP Logs) сразу на статике, за 30 дней;
 // сервер в логах — настройка «Сервер в логах» (amnLogSrv, по умолчанию prod5)
 const AMN_LOGS='https://grafana.api-rmka.dev/d/8ac9874b-8a9e-4b69-b089-724f5c35caeb/narushenija';
-function amnLogs(pid){pid=digits(pid);if(!pid)return toast('Укажите статик','er');
- const u=`${AMN_LOGS}?orgId=1&from=now-30d&to=now&timezone=Europe%2FMoscow&var-SERVER_ID=${encodeURIComponent(S.cfg.amnLogSrv||'prod5')}&var-USER_ID=${pid}&var-TYPE=%24__all`;
+// Логи — в одной вкладке браузера: её переключает расширение HunShade (browserext.go, папка native/browserext; одно
+// для Chrome, Edge, Яндекса, Opera, Brave, Vivaldi и Firefox). show — показать вкладку (кнопка «Логи»); без show вкладка
+// меняется в фоне, не отвлекая (новая амнистия). Расширения нет — кнопка открывает ссылку, как раньше, а фоном ничего не делаем.
+const amnLogsUrl=pid=>`${AMN_LOGS}?orgId=1&from=now-30d&to=now&timezone=Europe%2FMoscow&var-SERVER_ID=${encodeURIComponent(S.cfg.amnLogSrv||'prod5')}&var-USER_ID=${digits(pid)}&var-TYPE=%24__all`;
+const EXT={alive:false,browser:'',inst:null};
+async function amnLogs(pid,show=true){pid=digits(pid);if(!pid){if(show)toast('Укажите статик','er');return}
+ const u=amnLogsUrl(pid);
+ if(BK.ext){const r=await BK.ext('send:'+JSON.stringify({k:'logs',url:u,match:'/d/8ac9874b',show})).catch(()=>null);EXT.alive=!!(r&&r.alive);
+  if(EXT.alive){if(show&&MINI.on&&MINI.st==='open')BK.win('island:pill');return}}
+ if(!show)return;
  if(BK.openUrl)BK.openUrl(u);else window.open(u,'_blank');if(MINI.on&&MINI.st==='open')BK.win('island:pill')}
+// новая амнистия — вкладка логов сама переходит на этого игрока (настройка amnLogsAuto, по умолчанию включена)
+function amnAutoLogs(a){if(S.cfg.amnLogsAuto===false||!a||!a.pid||!BK.ext||amnAutoLogs.k===a.pid)return;amnAutoLogs.k=a.pid;amnLogs(a.pid,false)}
+addEventListener('hs-kit',e=>{const d=e.detail;if(d.k!=='ext')return;EXT.alive=!!d.alive;if(d.browser)EXT.browser=d.browser;if(view==='imp'&&itab==='amn')tAmn()});
+// Блок «Логи в одной вкладке» в пульте: состояние расширения и подключение браузера в пару кликов
+const BRN={Edge:'Microsoft Edge',Yandex:'Яндекс Браузер',Chrome:'Google Chrome',Opera:'Opera',Brave:'Brave',Vivaldi:'Vivaldi',Firefox:'Firefox'};
+function extHTML(){if(!BK.ext)return'';const I=EXT.inst;
+ return`<section class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Логи в одной вкладке браузера</h3><span class="sp"></span><span class="bd ${EXT.alive?'ok':''}" id="extst">${EXT.alive?`подключено${EXT.browser?' · '+esc(BRN[EXT.browser]||EXT.browser):''}`:'не подключено'}</span></div>
+  <p class="hint" style="margin:0 0 10px">Кнопка «Логи» и каждая новая амнистия переключают одну и ту же вкладку с логами на нужного игрока — новые вкладки не копятся. Для этого в браузер ставится расширение HunShade: Chrome, Edge, Яндекс Браузер, Opera, Brave, Vivaldi или Firefox.</p>
+  <label class="rsw"><span><b>Сразу показывать логи нового игрока</b><small>Скопировали амнистию — вкладка логов в фоне переходит на этого игрока, не отвлекая от игры и форума</small></span><input type="checkbox" id="alauto" ${S.cfg.amnLogsAuto===false?'':'checked'} aria-label="Сразу показывать логи нового игрока"></label>
+  ${EXT.alive?'':`<div class="row" style="margin-top:10px"><button class="btn ${I?'':'pri'}" id="extInst">Подключить браузер</button></div>`}
+  ${!EXT.alive&&I?(I.err?`<div class="amw">${ic('bolt')}${esc(I.err)}</div>`:`<ol class="steps" style="margin-top:10px">
+   <li>Откройте страницу расширений браузера: ${I.browsers.length?I.browsers.map((b,i)=>`<button class="btn sm ${b.def?'pri':''}" data-xb="${i}">${esc(b.name)}</button>`).join(' '):'в браузере — меню → Расширения'}</li>
+   <li>Chrome, Edge, Яндекс, Opera, Brave, Vivaldi: включите «Режим разработчика» → «Загрузить распакованное» → в окне выбора папки нажмите Ctrl+V (путь уже в буфере) → «Выбор папки».</li>
+   <li>Firefox: «Загрузить временное дополнение» → откройте файл manifest.json из этой папки. Firefox держит такое дополнение до своего перезапуска.</li>
+   <li>Готово — здесь появится «подключено». Папка расширения: <code>${esc(I.dir)}</code> <button class="btn sm gh" id="extDir">Показать</button> <button class="btn sm gh" id="extCopy">Копировать путь</button></li></ol>
+   <p class="hint">Если страница расширений не открылась по кнопке — наберите её адрес в браузере: ${[...new Set(I.browsers.map(b=>b.page))].map(p=>`<code>${esc(p)}</code>`).join(', ')||'<code>chrome://extensions</code>'}.</p>`):''}</section>`}
+function extWire(){if(!BK.ext)return;$('#alauto').onchange=e=>{S.cfg.amnLogsAuto=e.target.checked;save()};
+ if($('#extInst'))$('#extInst').onclick=async()=>{EXT.inst=await BK.ext('install').catch(()=>({err:'Не удалось подготовить расширение'}));EXT.inst.browsers=EXT.inst.browsers||[];tAmn();if(!EXT.inst.err)toast('Путь к папке расширения скопирован — следуйте шагам ниже','ok')};
+ $$('[data-xb]').forEach(b=>b.onclick=()=>{const x=EXT.inst.browsers[+b.dataset.xb];BK.ext('page:'+x.exe)});
+ if($('#extDir'))$('#extDir').onclick=()=>BK.ext('folder');
+ if($('#extCopy'))$('#extCopy').onclick=async()=>{const ok=BK.clipSet&&await BK.clipSet(EXT.inst.dir);toast(ok?'Путь скопирован':'Не удалось скопировать',ok?'ok':'er')};
+ BK.ext('status').then(r=>{if(!r||!!r.alive===EXT.alive)return;EXT.alive=!!r.alive;EXT.browser=r.browser||'';if(view==='imp'&&itab==='amn')tAmn()}).catch(()=>{})}
 // Заголовок темы после ответа: «Амнистия №6573» ляжет в буфер сам, как только ответ вставят (clipnext в kit.go)
 const amnTitle=()=>AMN.cur&&AMN.cur.num?`Амнистия №${AMN.cur.num}`:'';
 addEventListener('hs-kit',e=>{const d=e.detail;if(d.k==='clipnext')note('Заголовок темы — в буфере',`«${d.text}» — вставьте его при правке темы (Ctrl+V)`,'ok')});
@@ -1757,6 +1787,7 @@ function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h
   <div class="grid" style="margin-top:14px"><div><label class="l" for="arole">Должность</label><input id="arole" value="${esc(S.cfg.amnRole||'Главный Администратор')}"></div><div><label class="l" for="asrv">Сервер</label><input id="asrv" value="${esc(S.cfg.amnServer||srvNm()||'')}" placeholder="Кутузовский"></div>
   <div><label class="l" for="alsrv">Сервер в логах</label><input id="alsrv" value="${esc(S.cfg.amnLogSrv||'prod5')}" placeholder="prod5"></div></div>
   <details class="amp"><summary>Как выглядит ответ</summary><div class="bbp" id="abbp">${bbPreview(amnFill(amnTplOk()[3]))}</div></details></section>
+ ${extHTML()}
  ${hist.length?`<section class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Обработанные</h3><span class="sp"></span><button class="btn sm gh" id="ahc">Очистить</button></div><div class="amhl">${hist.slice(0,15).map(h=>`<div><b>№${esc(h.num||'—')}</b><span>${esc(h.nick||'')} · ${esc(h.pid||'')}</span><span class="bd">${esc(h.res)}</span><small>${new Date(h.t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}</div></section>`:''}`;
  $('#apaste').onclick=()=>amnFromClip(false);
  const upd=()=>{if($('#acmd'))$('#acmd').textContent=amnCmd()||'Укажите номер амнистии и статик'};
@@ -1766,7 +1797,7 @@ function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h
   $('#aq').onclick=()=>amnQueue(false);$('#alogs').onclick=()=>amnLogs(a.pid);$('#anow').onclick=()=>amnQueue(true);$('#aok').onclick=async()=>{const n=S.queue.length;amnQueue(false);if(S.queue.length>n)await amnCopy(amnTplOk()[0])}}
  $$('[data-tp]').forEach(b=>{b.onclick=()=>amnCopy(b.dataset.tp);b.onmouseenter=()=>{const tp=AMN_TPL.find(x=>x[0]===b.dataset.tp);if(tp)$('#abbp').innerHTML=bbPreview(amnFill(tp[3]))}});
  $('#arole').onchange=e=>{S.cfg.amnRole=e.target.value.trim();save()};$('#asrv').onchange=e=>{S.cfg.amnServer=e.target.value.trim();save()};$('#alsrv').onchange=e=>{S.cfg.amnLogSrv=e.target.value.trim()||'prod5';save()};
- if($('#ahc'))$('#ahc').onclick=()=>{S.amnHist=[];save();tAmn()}}
+ if($('#ahc'))$('#ahc').onclick=()=>{S.amnHist=[];save();tAmn()};extWire()}
 document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.closest('input,textarea'))return;const a=parseAmnesty(e.clipboardData.getData('text'));if(a){e.preventDefault();amnLoad(a,'paste')}else toast('Это не похоже на пост амнистии','er')});
 
 /* ================= Островок поверх всех приложений (F7) ================= */
@@ -2246,7 +2277,7 @@ document.addEventListener('focusout',e=>{const to=e.relatedTarget;if(!MINI.on||!
 async function miniClipCheck(text){if(!MINI.on||!(S.cfg.tools||[]).includes('amn'))return;let t=text;
  if(t==null){if(!BK.clipText)return;try{t=await BK.clipText()}catch(e){}}
  if(!t||t===MINI.lastClip)return;MINI.lastClip=t;const a=parseAmnesty(t);if(a&&(!AMN.cur||a.num!==AMN.cur.num||a.pid!==AMN.cur.pid)){AMN.cur=a;AMN.pun=a.pun||'unban';
-  amnCard(a)}}
+  amnAutoLogs(a);amnCard(a)}}
 // Карточка найденной амнистии — одна на пост (k:'amn'): копирование того же поста ещё раз (буфер + «Буфер → очередь»,
 // повторный Ctrl+C) не выкатывает её снова. Наведение или клик раскрывают панель на вкладке «Амнистии».
 function amnCard(a){if(MINI.st==='open'){MINI.tab='amn';renderMini();return}
@@ -2969,7 +3000,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.17.3';
+const APP_VERSION='1.17.4';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
