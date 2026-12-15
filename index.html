@@ -150,6 +150,8 @@ td.n{white-space:nowrap;color:var(--mu)}
 .kit{all:unset;display:block;cursor:pointer;padding:12px 14px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.025);margin-bottom:6px;width:100%;box-sizing:border-box;transition:border-color .15s}
 .kit:hover{border-color:var(--ln2)}.kit.on{border-color:rgba(95,227,192,.45);background:var(--acd)}.kit b{display:block;font-weight:700}.kit small{color:var(--mu)}
 .kit:focus-visible{outline:2px solid var(--ac)}
+.kvars{display:grid;gap:8px}.kv{display:grid;grid-template-columns:auto minmax(0,1.2fr) 120px minmax(0,1fr);gap:8px;align-items:center}.kv code{font:12.5px var(--mono);color:var(--ac);min-width:64px}
+.kpv{font:12.5px/1.6 var(--mono);background:rgba(0,0,0,.3);border:1px solid var(--ln);border-radius:11px;padding:10px 12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;color:var(--mu)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{all:unset;cursor:pointer;padding:6px 12px;border-radius:20px;border:1px solid var(--ln2);font-size:12.5px;font-weight:700;color:var(--mu)}
@@ -960,6 +962,82 @@ const HS_CATALOG={items:[
 ['bikers','Байкеры'],
 ['soutsyndicate','Южный синдикат'],
 ]};
+/* ================= Наборы: переменные и раскрытие в команды (общие для приложения и сайта-панели) =================
+   Набор: {name, lines, meta}. В строках команд:
+     {pid} — ID игрока: строка повторяется для каждого игрока;
+     {f}   — фракция: строка повторяется для каждой выбранной фракции;
+     {r}   — причина;
+     {слово} — своя переменная: поле при выдаче (подпись, тип и значение по умолчанию — в meta.v).
+   meta: {d: описание, r: причина по умолчанию, fr: [фракции, из которых выбирают; пусто — любые],
+          fd: [фракции, отмеченные сразу], v: {ключ: {l: подпись, t: text|n|items|cases, d: по умолчанию}}} */
+const KIT_STD=['pid','f','r'];
+const KIT_VT={text:'Текст',n:'Число',items:'Предмет',cases:'Кейс'};
+const kitRe=()=>/\{([a-zа-яё0-9_]{1,24})\}/gi;
+const kitLines=k=>String(k&&k.lines||'').split('\n').map(s=>s.trim()).filter(Boolean);
+function kitMeta(k){const m=k&&k.meta&&typeof k.meta==='object'?k.meta:{};
+ const arr=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x):[];
+ const v={};if(m.v&&typeof m.v==='object')for(const[key,x]of Object.entries(m.v))if(x&&typeof x==='object')v[key]={l:String(x.l||''),t:KIT_VT[x.t]?x.t:'text',d:String(x.d??'')};
+ return{d:String(m.d||''),r:String(m.r||''),fr:arr(m.fr),fd:arr(m.fd),v}}
+// какие переменные есть в командах: {pid,f,r} и список своих (в порядке появления)
+function kitVars(k){const all=new Set,own=[];kitLines(k).forEach(l=>{for(const m of l.matchAll(kitRe())){const n=m[1].toLowerCase();all.add(n);if(!KIT_STD.includes(n)&&!own.includes(n))own.push(n)}});
+ return{pid:all.has('pid'),f:all.has('f'),r:all.has('r'),own}}
+// meta без лишнего: свои переменные — только те, что есть в командах; фракции «сразу» — только из разрешённых
+function kitMetaClean(k,m){const V=kitVars(k),v={};V.own.forEach(n=>{const x=m.v[n];if(x&&(x.l||x.d||x.t!=='text'))v[n]=x});
+ const fd=m.fr.length?m.fd.filter(f=>m.fr.includes(f)):m.fd,o={};
+ if(m.d.trim())o.d=m.d.trim().slice(0,300);if(m.r.trim())o.r=m.r.trim().slice(0,120);if(V.f&&m.fr.length)o.fr=m.fr;if(V.f&&fd.length)o.fd=fd;if(Object.keys(v).length)o.v=v;return o}
+const kitVarLabel=(m,n)=>(m.v[n]&&m.v[n].l)||n;
+/* Раскрыть набор в команды. x: {pids:[], fr:[], r:'', vals:{ключ:значение}}, keep — оставить незаполненное как есть (для предпросмотра).
+   Порядок: сначала строки без {pid} (со {f} — по разу на фракцию), затем для каждого игрока его строки. */
+function kitExpand(k,x,keep){const L=kitLines(k),V=kitVars(k),m=kitMeta(k),pids=x.pids||[],fr=x.fr||[],errs=[];
+ const vals={};V.own.forEach(n=>{const v=String((x.vals||{})[n]??'').trim()||(m.v[n]?m.v[n].d:'');if(v)vals[n]=v;else errs.push(`Заполните «${kitVarLabel(m,n)}»`)});
+ const r=String(x.r||'').trim()||m.r;
+ if(V.pid&&!pids.length)errs.push('Введите ID игроков');if(V.f&&!fr.length)errs.push('Выберите фракции');if(V.r&&!r)errs.push('Укажите причину — она нужна для {r}');
+ const sub=(l,p,f)=>l.replace(kitRe(),(all,n)=>{n=n.toLowerCase();const v=n==='pid'?p:n==='f'?f:n==='r'?r:vals[n];return v||(keep?all:'')});
+ const out=[],each=(l,p)=>/\{f\}/i.test(l)?(fr.length?fr:keep?['{f}']:[]).forEach(f=>out.push(sub(l,p,f))):out.push(sub(l,p,''));
+ L.filter(l=>!/\{pid\}/i.test(l)).forEach(l=>each(l,''));
+ (pids.length?pids:keep&&V.pid?['{pid}']:[]).forEach(p=>L.filter(l=>/\{pid\}/i.test(l)).forEach(l=>each(l,p)));
+ return{cmds:out,errs,V,m}}
+/* ================= Команды для фракций (общие для приложения и сайта-панели) =================
+   s — поля для проверки (frac — фракция, item — предмет, ref — ID поставки/ограбления/техники,
+       n — количество, qty — количество лута, money — сумма, r — причина);
+   d — что делает (как в подсказке игры); t — заготовка строки для наборов, v — типы её полей. */
+const FCMDS={
+ f_additem:{s:['frac','item','n','r'],d:'Добавить предмет фракции',t:'/f_additem {f} {предмет} {кол} {r}',v:{предмет:'items',кол:'n'}},
+ f_reduceitem:{s:['frac','item','n','r'],d:'Изъять предмет у фракции',t:'/f_reduceitem {f} {предмет} {кол} {r}',v:{предмет:'items',кол:'n'}},
+ f_addmoney:{s:['frac','money','r'],d:'Добавить деньги фракции',t:'/f_addmoney {f} {сумма} {r}',v:{сумма:'n'}},
+ f_reducemoney:{s:['frac','money','r'],d:'Списать деньги у фракции',t:'/f_reducemoney {f} {сумма} {r}',v:{сумма:'n'}},
+ f_addsupply:{s:['frac','ref','qty','r'],d:'Выдать поставку на склад фракции',t:'/f_addsupply {f} {поставка} {кол} {r}',v:{кол:'n'}},
+ f_reducesupply:{s:['frac','ref','qty','r'],d:'Изъять поставку со склада фракции',t:'/f_reducesupply {f} {поставка} {кол} {r}',v:{кол:'n'}},
+ f_addrobbery:{s:['frac','ref','qty','r'],d:'Выдать ограбление на склад фракции',t:'/f_addrobbery {f} {ограбление} {кол} {r}',v:{кол:'n'}},
+ f_reducerobbery:{s:['frac','ref','qty','r'],d:'Изъять ограбление со склада фракции',t:'/f_reducerobbery {f} {ограбление} {кол} {r}',v:{кол:'n'}},
+ f_addwarvehicle:{s:['frac','ref','r'],d:'Выдать военную технику на склад фракции',t:'/f_addwarvehicle {f} {техника} {r}',v:{}},
+ f_reducewarvehicle:{s:['frac','ref','r'],d:'Изъять военную технику со склада фракции',t:'/f_reducewarvehicle {f} {техника} {r}',v:{}},
+ f_arrestmoney:{s:['frac','r'],d:'Заблокировать счёт фракции/семьи',t:'/f_arrestmoney {f} {r}',v:{}},
+ f_unarrestmoney:{s:['frac','r'],d:'Разблокировать счёт фракции/семьи',t:'/f_unarrestmoney {f} {r}',v:{}},
+ f_arreststorage:{s:['frac','r'],d:'Заблокировать склады фракции/семьи',t:'/f_arreststorage {f} {r}',v:{}},
+ f_unarreststorage:{s:['frac','r'],d:'Разблокировать склады фракции/семьи',t:'/f_unarreststorage {f} {r}',v:{}}};
+// Меню «Команда фракции» для редактора наборов и что дописать в meta.v при вставке заготовки
+const fcmdOptions=()=>'<option value="">Команда фракции…</option>'+Object.entries(FCMDS).map(([k,x])=>`<option value="${k}">/${k} — ${x.d}</option>`).join('');
+const FCMD_L={предмет:'Предмет',кол:'Количество',сумма:'Сумма',поставка:'ID поставки',ограбление:'ID ограбления',техника:'ID техники'};
+function fcmdVars(name,v){const x=FCMDS[name];if(!x)return v;(x.t.match(/\{([^}]+)\}/g)||[]).map(s=>s.slice(1,-1)).filter(n=>FCMD_L[n]&&!v[n]).forEach(n=>v[n]={l:FCMD_L[n],t:x.v[n]||'text',d:''});return v}
+// Человеческое описание фракционной команды (a — слова команды); NM — название из справочника
+function fHuman(a,NM){const w=String(a[0]||'').replace(/^\//,''),fr=`«${NM(a[1])}»`,q=x=>(+x||0).toLocaleString('ru');
+ switch(w){
+  case'f_additem':return`${NM(a[2])} × ${a[3]} на склад ${fr}`;
+  case'f_reduceitem':return`${NM(a[2])} × ${a[3]} со склада ${fr}`;
+  case'f_addmoney':return`${q(a[2])} в бюджет ${fr}`;
+  case'f_reducemoney':return`${q(a[2])} из бюджета ${fr}`;
+  case'f_addsupply':return`Поставка ${a[2]} +${q(a[3])} на склад ${fr}`;
+  case'f_reducesupply':return`Поставка ${a[2]} −${q(a[3])} со склада ${fr}`;
+  case'f_addrobbery':return`Ограбление ${a[2]} +${q(a[3])} для ${fr}`;
+  case'f_reducerobbery':return`Ограбление ${a[2]} −${q(a[3])} у ${fr}`;
+  case'f_addwarvehicle':return`Техника ${a[2]} на склад ${fr}`;
+  case'f_reducewarvehicle':return`Техника ${a[2]} со склада ${fr}`;
+  case'f_arrestmoney':return`Счёт ${fr} заблокирован`;
+  case'f_unarrestmoney':return`Счёт ${fr} разблокирован`;
+  case'f_arreststorage':return`Склады ${fr} заблокированы`;
+  case'f_unarreststorage':return`Склады ${fr} разблокированы`}
+ return''}
 /* ======== Настройки подключения ======== */
 const SUPABASE_URL='https://wbqcnkhpvzltiockdckp.supabase.co';
 const SUPABASE_KEY='sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip';
@@ -974,17 +1052,12 @@ const NAMES_OLD={ivent_gold_case:'Золотой ивент-кейс',silver_cas
 const KIND=c=>{const w=(String(c).match(/^\/(\S+)/)||[])[1]||'';return w==='gcase'?'Кейс':w==='addcredits'?'Донат':w==='giveitem'?'Предмет':/^(removecase|reduceitem|reducecredits)$/.test(w)?'Изъятие':w.startsWith('f_')?'Фракция':w==='changename'?'Ник':w==='wizardreset'?'Пол':/^un/.test(w)?'Амнистия':'Команда'};
 const KINDS=['Кейс','Донат','Предмет','Изъятие','Фракция','Ник','Пол','Амнистия','Команда'];
 function human(c){const a=String(c).trim().split(/\s+/),w=a[0];
+ if(w.startsWith('/f_')){const h=fHuman(a,NM);if(h)return h}
  if(w==='/gcase'||w==='/giveitem')return`${NM(a[2])} × ${a[3]} → ${a[1]}`;
  if(w==='/addcredits')return`${(+a[2]||0).toLocaleString('ru')} кредитов → ${a[1]}`;
- if(w==='/f_additem')return`${NM(a[2])} × ${a[3]} на склад «${NM(a[1])}»`;
- if(w==='/f_reduceitem')return`${NM(a[2])} × ${a[3]} со склада «${NM(a[1])}»`;
- if(w==='/f_addmoney')return`${(+a[2]||0).toLocaleString('ru')} в бюджет «${NM(a[1])}»`;
  if(w==='/changename')return`Ник ${a[2]} ${a[3]} → ${a[1]}`;
- if(w==='/f_addrobbery')return`Ограбление ${a[2]} +${(+a[3]||0).toLocaleString('ru')} для «${NM(a[1])}»`;
  if(w==='/removecase'||w==='/reduceitem')return`Изъятие: ${NM(a[2])} × ${a[3]} у ${a[1]}`;
- if(w==='/reducecredits')return`Изъятие: ${(+a[2]||0).toLocaleString('ru')} кредитов у ${a[1]}`;
- if(w==='/f_reducemoney')return`${(+a[2]||0).toLocaleString('ru')} из бюджета «${NM(a[1])}»`;
- if(w==='/f_reducerobbery')return`Ограбление ${a[2]} −${(+a[3]||0).toLocaleString('ru')} у «${NM(a[1])}»`;return''}
+ if(w==='/reducecredits')return`Изъятие: ${(+a[2]||0).toLocaleString('ru')} кредитов у ${a[1]}`;return''}
 const ROLE={owner:'Владелец',senior:'Старший',admin:'Админ'},STAT={pending:'На рассмотрении',approved:'Активен',rejected:'Отклонён',blocked:'Заблокирован'};
 const LEVEL={info:'Обычное',warn:'Важное',important:'Срочное'};
 const nickEmail=n=>{const[u,d]=EMAIL_BOX.split('@');return`${u}+${low(n).trim()}@${d}`};
@@ -1035,7 +1108,7 @@ function realApi(){const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_K
   async allIssues(){return paged(()=>sb.from('issues').select('*').order('id'),1e6)},
   async voidIssue(id,voided,note){const d=ok(await sb.from('issues').update({voided,void_note:note||null}).eq('id',id).select());if(!d.length)throw new Error('Нет прав')},
   async kits(){return ok(await sb.from('kits').select('*').order('name'))},
-  async saveKit(k){if(k.id){const d=ok(await sb.from('kits').update({name:k.name,lines:k.lines,server_id:k.server_id,updated_at:new Date().toISOString()}).eq('id',k.id).select());if(!d.length)throw new Error('Нет прав');return d[0]}return ok(await sb.from('kits').insert({name:k.name,lines:k.lines,server_id:k.server_id}).select().single())},
+  async saveKit(k){if(k.id){const d=ok(await sb.from('kits').update({name:k.name,lines:k.lines,meta:k.meta,server_id:k.server_id,updated_at:new Date().toISOString()}).eq('id',k.id).select());if(!d.length)throw new Error('Нет прав');return d[0]}return ok(await sb.from('kits').insert({name:k.name,lines:k.lines,meta:k.meta,server_id:k.server_id}).select().single())},
   async delKit(id){ok(await sb.from('kits').delete().eq('id',id))},
   async config(){return ok(await sb.from('app_config').select('*').eq('id',1).single())},
   async saveConfig(p){const d=ok(await sb.from('app_config').update({...p,updated_at:new Date().toISOString()}).eq('id',1).select());if(!d.length)throw new Error('Нет прав')},
@@ -1059,7 +1132,7 @@ function demoApi(){const now=Date.now(),h=3600e3,uid=()=>Math.random().toString(
   issues.push({id:iid++,created_at:iso(t),user_id:u,server_id:u==='u4'?2:1,cmd,kind:k,player_id:k==='Фракция'?null:p,credits:(cmd.match(/^\/addcredits \S+ (\d+)/)||[,0])[1]*1,status:err?'err':'ok',error:err?'Неверный статик':null,app_version:'1.1.0',voided:i===9,void_note:i===9?'Дубль':null})}
  issues.push({id:iid++,created_at:iso(now-2*h),user_id:'u3',server_id:1,cmd:'/addcredits 51002 18000 Донат',kind:'Донат',player_id:'51002',credits:18000,status:'ok',app_version:'1.1.0',voided:false});
  issues.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- const kits=[{id:'k1',server_id:1,name:'Стартовый пак',lines:'/giveitem {pid} SmallHealth 3 {r}\n/giveitem {pid} SmallArmor 1 {r}\n/gcase {pid} bronze_case 1 {r}',updated_by:'u1',updated_at:iso(now-2*24*h)},{id:'k2',server_id:1,name:'Компенсация за рейд',lines:'/addcredits {pid} 500 {r}\n/gcase {pid} silver_case 1 {r}',updated_by:'u2',updated_at:iso(now-5*h)}];
+ const kits=[{id:'kf',server_id:1,name:'Склад фракции: аптечки',lines:'/f_additem {f} MediumHealth {кол} {r}',meta:{d:'Пополнить склады выбранных фракций',r:'Пополнение склада',fr:['police','army','medics','fsbu'],fd:['medics'],v:{'кол':{l:'Количество',t:'n',d:'50'}}},updated_by:'u1',updated_at:iso(now-3*h)},{id:'k1',server_id:1,name:'Стартовый пак',lines:'/giveitem {pid} SmallHealth 3 {r}\n/giveitem {pid} SmallArmor 1 {r}\n/gcase {pid} bronze_case 1 {r}',updated_by:'u1',updated_at:iso(now-2*24*h)},{id:'k2',server_id:1,name:'Компенсация за рейд',lines:'/addcredits {pid} 500 {r}\n/gcase {pid} silver_case 1 {r}',updated_by:'u2',updated_at:iso(now-5*h)}];
  const cfg={id:1,latest_version:'1.1.0',min_version:'1.0.4',latest_sha256:null,amn_templates:null,download_url:'https://github.com/…/releases/latest',logout_all_after:null};
  let aid=4;const anns=[{id:3,text:'В субботу ивент: выдаём золотые кейсы по списку из Discord.',level:'warn',server_id:null,starts_at:iso(now-3*h),ends_at:iso(now+2*24*h),active:true,created_by:'u1',created_at:iso(now-3*h)},
   {id:2,text:'Плановые работы на сервере Сапфир в 04:00, выдачу не проводить.',level:'important',server_id:2,starts_at:iso(now+20*h),ends_at:iso(now+22*h),active:true,created_by:'u1',created_at:iso(now-h)},
@@ -1326,16 +1399,46 @@ async function vStat(){const D=+sf.days,from=new Date(new Date().setHours(0,0,0,
 
 /* ======== Наборы ======== */
 let kSel=null;
-function vKits(){const L=S.kits;if(kSel!=='new'&&!L.find(k=>k.id===kSel))kSel=L[0]?L[0].id:'new';const k=kSel==='new'?{name:'',lines:'',server_id:ME.server_id}:L.find(x=>x.id===kSel);
- $('#view').innerHTML=`<div class="hd"><div><h1>Общие наборы</h1><p>Наборы сервера сами появляются у всех его админов в HunShade.</p></div><button class="btn" id="knew">Новый набор</button></div>
- <div class="kl"><div>${L.map(x=>`<button class="kit ${x.id===kSel?'on':''}" data-k="${x.id}"><b>${esc(x.name)}</b><small>${esc(srvName(x.server_id))}, ${x.lines.split('\n').filter(s=>s.trim()).length} команд, ${esc(nick(x.updated_by))}</small></button>`).join('')||'<p class="hint">Наборов пока нет.</p>'}</div>
- <section class="card"><div class="grid"><div><label class="l" for="kn">Название</label><input id="kn" value="${esc(k.name)}" maxlength="60"></div><div><label class="l" for="ks">Сервер</label><select id="ks" ${isOwner()?'':'disabled'}>${S.servers.map(s=>`<option value="${s.id}" ${s.id===k.server_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
- <div class="full"><label class="l" for="kc">Команды <em>— по одной в строке; {pid} — ID игрока, {r} — причина</em></label><textarea id="kc">${esc(k.lines)}</textarea></div></div>
- <div class="row" style="margin-top:14px">${k.id?`<button class="btn dng sm" id="kdel">Удалить</button>`:''}<span class="sp"></span><button class="btn pri" id="ksave">Сохранить</button></div></section></div>`;
+function vKits(){const L=S.kits;if(kSel!=='new'&&!L.find(k=>k.id===kSel))kSel=L[0]?L[0].id:'new';
+ const src=kSel==='new'?{name:'',lines:'',server_id:ME.server_id}:L.find(x=>x.id===kSel);
+ const k={...src,meta:kitMeta(src)};// черновик: правки не трогают список, пока не нажато «Сохранить»
+ $('#view').innerHTML=`<div class="hd"><div><h1>Общие наборы</h1><p>Наборы сервера сами появляются у всех его админов в HunShade. В командах: {pid} — ID игрока, {f} — фракция, {r} — причина, {слово} — своё поле.</p></div><button class="btn" id="knew">Новый набор</button></div>
+ <div class="kl"><div>${L.map(x=>{const V=kitVars(x),d=kitMeta(x).d;return`<button class="kit ${x.id===kSel?'on':''}" data-k="${x.id}"><b>${esc(x.name)}</b>${d?`<small style="display:block">${esc(d)}</small>`:''}<small>${esc(srvName(x.server_id))}, ${kitLines(x).length} команд${V.f?', фракции':''}${V.own.length?', полей: '+V.own.length:''}, ${esc(nick(x.updated_by))}</small></button>`}).join('')||'<p class="hint">Наборов пока нет.</p>'}</div>
+ <div><section class="card"><div class="grid"><div><label class="l" for="kn">Название</label><input id="kn" value="${esc(k.name)}" maxlength="60"></div><div><label class="l" for="ks">Сервер</label><select id="ks" ${isOwner()?'':'disabled'}>${S.servers.map(s=>`<option value="${s.id}" ${s.id===k.server_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+ <div class="full"><label class="l" for="kd">Описание <em>— видно админам в списке наборов</em></label><input id="kd" maxlength="300" value="${esc(k.meta.d)}" placeholder="Для кого и когда выдавать"></div>
+ <div class="full"><label class="l" for="kc">Команды <em>— по одной в строке</em></label><textarea id="kc">${esc(k.lines)}</textarea>
+  <div class="pills" style="margin-top:8px"><button type="button" class="pill" data-ins="{pid}">{pid} — игрок</button><button type="button" class="pill" data-ins="{f}">{f} — фракция</button><button type="button" class="pill" data-ins="{r}">{r} — причина</button><button type="button" class="pill" data-ins="+">{…} — своё поле</button><select id="kfc" style="width:auto;padding:5px 10px;font-size:12.5px" aria-label="Вставить команду фракции">${fcmdOptions()}</select></div>
+  <p class="hint">Строка с {pid} повторяется для каждого игрока, с {f} — для каждой выбранной при выдаче фракции, остальные выполняются один раз.</p></div>
+ <div class="full"><label class="l" for="kdr">Причина по умолчанию <em>— если админ оставит поле пустым</em></label><input id="kdr" maxlength="120" value="${esc(k.meta.r)}" placeholder="Компенсация"></div>
+ <div class="full" id="kcfg"></div></div>
+ <div class="full" style="margin-top:14px"><label class="l">Как будет выглядеть <em>— пример для двух игроков</em></label><pre class="kpv" id="kpv"></pre></div>
+ <div class="row" style="margin-top:14px">${k.id?`<button class="btn dng sm" id="kdel">Удалить</button>`:''}<span class="sp"></span><button class="btn pri" id="ksave">Сохранить</button></div></section></div></div>`;
+ const all=APP_BUILT.fracs.concat(CAT.filter(r=>r.kind==='fracs'&&!r.hidden).map(r=>r.code)).filter((x,i,a)=>a.indexOf(x)===i&&!CAT.some(r=>r.kind==='fracs'&&r.code===x&&r.hidden));
+ const pill=(f,on,a)=>`<button type="button" class="pill ${on?'on':''}" ${a}="${esc(f)}" title="${esc(f)}">${esc(NM(f))}</button>`;
+ let sig='';
+ const drawCfg=()=>{const V=kitVars(k),m=k.meta;sig=JSON.stringify(V);const av=m.fr.length?m.fr:all;
+  $('#kcfg').innerHTML=(V.f?`<label class="l" style="margin-top:4px">Из каких фракций выбирать <em>— ничего не отмечено = из всех</em></label><div class="pills">${all.map(f=>pill(f,m.fr.includes(f),'data-fr')).join('')}</div>
+   <label class="l" style="margin-top:12px">Отмечены сразу <em>— админу останется только нажать «Выдать»</em></label><div class="pills">${av.map(f=>pill(f,m.fd.includes(f),'data-fd')).join('')}</div>`:'')
+  +(V.own.length?`<label class="l" style="margin-top:12px">Свои поля <em>— админ заполняет их при выдаче</em></label><div class="kvars">${V.own.map(n=>{const x=m.v[n]||{l:'',t:'text',d:''};return`<div class="kv"><code>{${esc(n)}}</code>
+    <input data-vl="${esc(n)}" maxlength="40" value="${esc(x.l)}" placeholder="Подпись: ${esc(n)}" aria-label="Подпись поля ${esc(n)}">
+    <select data-vt="${esc(n)}" aria-label="Тип поля ${esc(n)}">${Object.entries(KIT_VT).map(([t,l])=>`<option value="${t}" ${x.t===t?'selected':''}>${l}</option>`).join('')}</select>
+    <input data-vd="${esc(n)}" maxlength="80" value="${esc(x.d)}" placeholder="По умолчанию" aria-label="Значение по умолчанию ${esc(n)}"></div>`}).join('')}</div>`:'');
+  $$('[data-fr]').forEach(b=>b.onclick=()=>{const f=b.dataset.fr;m.fr=m.fr.includes(f)?m.fr.filter(x=>x!==f):[...m.fr,f];if(m.fr.length)m.fd=m.fd.filter(x=>m.fr.includes(x));drawCfg();pv()});
+  $$('[data-fd]').forEach(b=>b.onclick=()=>{const f=b.dataset.fd;m.fd=m.fd.includes(f)?m.fd.filter(x=>x!==f):[...m.fd,f];b.classList.toggle('on');pv()});
+  const ve=(a,key)=>$$(`[${a}]`).forEach(e=>e[e.tagName==='SELECT'?'onchange':'oninput']=()=>{const n=e.getAttribute(a);m.v[n]={...(m.v[n]||{l:'',t:'text',d:''}),[key]:e.value};pv()});
+  ve('data-vl','l');ve('data-vt','t');ve('data-vd','d')};
+ const pv=()=>{const m=k.meta,fr=m.fd.length?m.fd:(m.fr.length?m.fr:all).slice(0,2),L=kitExpand(k,{pids:['104233','98812'],fr,r:''},true).cmds;
+  $('#kpv').textContent=L.slice(0,14).join('\n')+(L.length>14?`\n… и ещё ${L.length-14}`:'')||'Команд пока нет'};
  $$('[data-k]').forEach(b=>b.onclick=()=>{kSel=b.dataset.k;vKits()});$('#knew').onclick=()=>{kSel='new';vKits();$('#kn').focus()};
+ $('#kn').oninput=e=>k.name=e.target.value;$('#kd').oninput=e=>k.meta.d=e.target.value;$('#kdr').oninput=e=>{k.meta.r=e.target.value;pv()};
+ $('#kc').oninput=e=>{k.lines=e.target.value;if(JSON.stringify(kitVars(k))!==sig)drawCfg();pv()};
+ $$('[data-ins]').forEach(b=>b.onclick=()=>{const ta=$('#kc'),p=ta.selectionStart;let v=b.dataset.ins;if(v==='+'){const u=kitVars(k).own;let i=1;while(u.includes('поле'+i))i++;v=`{поле${i}}`}
+  ta.setRangeText(v,p,ta.selectionEnd,'end');ta.focus();ta.dispatchEvent(new Event('input'))});
+ $('#kfc').onchange=e=>{const n=e.target.value;if(!n)return;const ta=$('#kc'),cur=ta.value.replace(/\s+$/,'');k.meta.v=fcmdVars(n,k.meta.v);ta.value=(cur?cur+'\n':'')+FCMDS[n].t;e.target.value='';ta.dispatchEvent(new Event('input'));drawCfg();pv();ta.focus()};
  $('#ksave').onclick=async()=>{const n=$('#kn').value.trim(),l=$('#kc').value.trim();if(!n||!l)return toast('Заполните название и команды','er');if(l.split('\n').some(s=>s.trim()&&!s.trim().startsWith('/')))return toast('Каждая строка должна начинаться с «/»','er');
-  const r=await run(()=>api.saveKit({id:k.id,name:n,lines:l,server_id:+$('#ks').value}),'Набор сохранён');if(r){S.kits=await api.kits();kSel=r.id;vKits()}};
- if($('#kdel'))$('#kdel').onclick=async()=>{if(!(await ask(`Удалить набор «${k.name}»?`,'Он пропадёт у всех админов сервера.','Удалить')))return;if(await run(()=>api.delKit(k.id),'Набор удалён')!==undefined){S.kits=await api.kits();kSel=null;vKits()}}}
+  const kk={...k,lines:l};const r=await run(()=>api.saveKit({id:k.id,name:n,lines:l,meta:kitMetaClean(kk,k.meta),server_id:+$('#ks').value}),'Набор сохранён');if(r){S.kits=await api.kits();kSel=r.id;vKits()}};
+ if($('#kdel'))$('#kdel').onclick=async()=>{if(!(await ask(`Удалить набор «${k.name}»?`,'Он пропадёт у всех админов сервера.','Удалить')))return;if(await run(()=>api.delKit(k.id),'Набор удалён')!==undefined){S.kits=await api.kits();kSel=null;vKits()}};
+ drawCfg();pv()}
 
 /* ======== Объявления ======== */
 const ICO='<svg class="i" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM16 8a5 5 0 010 8M19 5a9 9 0 010 14"/></svg>';
