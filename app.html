@@ -1698,7 +1698,9 @@ function parseAmnesty(text){const t=String(text||'').replace(/\r/g,'');if(!/Ва
    if(!v){let j=i+1;while(j<lines.length&&!lines[j])j++;if(j<lines.length&&!/^-\s|:\s*$/.test(lines[j]))v=lines[j]}return v}return''};
  // номер — любые цифры после «№», как бы ни был назван заголовок («№6500 // Пацифист», «Амнистия №1681»)
  const form=t.search(/Ваш\s+(?:игровой\s+)?(?:статический\s+)?ID|ID\s+нарушител/i),cand=[];
- for(const m of t.matchAll(/(?:№|N[o°º]\.?|#)\s*(\d{2,7})(?!\d)/g)){if(!cand.some(c=>c.n===m[1]))cand.push({n:m[1],at:m.index})}
+ // «#344551» у даты поста — номер темы на форуме, а не амнистии: номера с «#» берутся, только если нет ни одного с «№»
+ for(const m of t.matchAll(/(?:№|N[o°º]\.?|#)\s*(\d{2,7})(?!\d)/g)){const h=m[0][0]==='#',c=cand.find(x=>x.n===m[1]);if(c){if(!h)c.h=false}else cand.push({n:m[1],at:m.index,h})}
+ if(cand.some(c=>!c.h))for(let i=cand.length-1;i>=0;i--)if(cand[i].h)cand.splice(i,1);
  if(!cand.length){const m=t.match(/Амнисти[яи]\s+(\d{2,7})(?!\d)/i);if(m)cand.push({n:m[1],at:m.index})}
  const before=cand.filter(c=>c.at<form),pick=before.length?before[before.length-1]:cand[0],num=pick?pick.n:'';
  const title=pick?(t.slice(0,pick.at).split('\n').pop()+t.slice(pick.at).split('\n')[0]):'';
@@ -1710,19 +1712,30 @@ function parseAmnesty(text){const t=String(text||'').replace(/\r/g,'');if(!/Ва
   link:(t.match(/https?:\/\/\S+/)||[''])[0],solved:/РЕШЕНО/.test(t),t:Date.now()}}
 function amnLoad(a,src){AMN.cur=a;AMN.pun=a.pun||"unban";const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);
  const tag=`Амнистия №${a.num||'?'} · статик ${a.pid||'?'}`;
- note(tag,prev?`Уже обработана ${new Date(prev.t).toLocaleDateString('ru')}: ${prev.res}`:a.nums&&a.nums.length>1?`Нашлось несколько номеров — проверьте, что выбран №${a.num}`:!a.num?'Номер не найден — впишите его вручную':'Открыта в пульте амнистий',prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok');
+ // в островке — карточка, которая раскрывает вкладку «Амнистии» (amnCard), а не простое уведомление
+ if(MINI.on)amnCard(a);else note(tag,prev?`Уже обработана ${new Date(prev.t).toLocaleDateString('ru')}: ${prev.res}`:a.nums&&a.nums.length>1?`Нашлось несколько номеров — проверьте, что выбран №${a.num}`:!a.num?'Номер не найден — впишите его вручную':'Открыта в пульте амнистий',prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok');
  if(MINI.on)renderMini();else if(view==='imp'&&itab==='amn')tAmn();syncToolsNative()}
 async function amnFromClip(quiet){let t='';try{t=BK.clipText?await BK.clipText():await navigator.clipboard.readText()}catch(e){}
  const a=parseAmnesty(t);if(a){amnLoad(a,'paste');return true}if(!quiet)toast('В буфере нет поста амнистии — выделите пост на форуме и нажмите Ctrl+C','er');return false}
 const amnAlt=a=>!a?'':a.nums&&a.nums.length>1?`<div class="amalt">${ic('bolt')}<span>Нашлось несколько номеров:</span>${a.nums.slice(0,6).map(n=>`<button class="${n===a.num?'on':''}" data-an="${n}">№${n}</button>`).join('')}<span>или впишите свой</span></div>`:!a.num?`<div class="amalt">${ic('bolt')}<span>Номер амнистии не найден — впишите его вручную</span></div>`:'';
 function amnAltWire(root,redraw){root.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{AMN.cur.num=b.dataset.an;redraw()})}
 const amnFill=tpl=>tpl.replaceAll('{должность}',S.cfg.amnRole||'Главный Администратор').replaceAll('{сервер}',S.cfg.amnServer||srvNm()||'');
+// Логи наказаний игрока — дашборд Grafana «Нарушения» (RMRP Logs) сразу на статике, за 30 дней;
+// сервер в логах — настройка «Сервер в логах» (amnLogSrv, по умолчанию prod5)
+const AMN_LOGS='https://grafana.api-rmka.dev/d/8ac9874b-8a9e-4b69-b089-724f5c35caeb/narushenija';
+function amnLogs(pid){pid=digits(pid);if(!pid)return toast('Укажите статик','er');
+ const u=`${AMN_LOGS}?orgId=1&from=now-30d&to=now&timezone=Europe%2FMoscow&var-SERVER_ID=${encodeURIComponent(S.cfg.amnLogSrv||'prod5')}&var-USER_ID=${pid}&var-TYPE=%24__all`;
+ if(BK.openUrl)BK.openUrl(u);else window.open(u,'_blank');if(MINI.on&&MINI.st==='open')BK.win('island:pill')}
+// Заголовок темы после ответа: «Амнистия №6573» ляжет в буфер сам, как только ответ вставят (clipnext в kit.go)
+const amnTitle=()=>AMN.cur&&AMN.cur.num?`Амнистия №${AMN.cur.num}`:'';
+addEventListener('hs-kit',e=>{const d=e.detail;if(d.k==='clipnext')note('Заголовок темы — в буфере',`«${d.text}» — вставьте его при правке темы (Ctrl+V)`,'ok')});
 const amnCmd=()=>{const a=AMN.cur;return a&&a.pid&&a.num?`/${AMN.pun} ${a.pid} Амнистия №${a.num}`:''};
 function bbPreview(b){let h=esc(b);h=h.replace(/\[B\]/gi,'<b>').replace(/\[\/B\]/gi,'</b>').replace(/\[CENTER\]/gi,'<div style="text-align:center">').replace(/\[\/CENTER\]/gi,'</div>')
  .replace(/\[COLOR=(rgb\(\s*\d+,\s*\d+,\s*\d+\s*\)|#[0-9a-f]{3,6})\]/gi,'<span style="color:$1">').replace(/\[\/COLOR\]/gi,'</span>').replace(/\[SIZE=\d+px\]/gi,'<span>').replace(/\[\/SIZE\]/gi,'</span>');return h.replace(/\n/g,'<br>')}
 function amnHist(res){const a=AMN.cur;if(!a)return;S.amnHist=(S.amnHist||[]).filter(h=>h.num!==a.num||!a.num);S.amnHist.unshift({num:a.num,pid:a.pid,nick:a.nick,res,t:Date.now()});S.amnHist.length=Math.min(S.amnHist.length,60);save()}
 async function amnCopy(id){const tp=AMN_TPL.find(x=>x[0]===id);if(!tp)return toast('Этого шаблона больше нет — владелец обновил набор','er');const txt=amnFill(tp[3]);let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
- if(!ok&&BK.clipSet){ok=await BK.clipSet(txt)}amnHist(tp[1]);toast(ok?`Ответ «${tp[1]}» скопирован — вставьте его на форуме (Ctrl+V)`:'Не удалось скопировать ответ',ok?'ok':'er');if(MINI.on)renderMini();else tAmn()}
+ if(!ok&&BK.clipSet){ok=await BK.clipSet(txt)}amnHist(tp[1]);const tt=ok&&BK.kit?amnTitle():'';if(tt)BK.kit('clipnext:'+tt);
+ toast(ok?`Ответ «${tp[1]}» скопирован — вставьте его на форуме (Ctrl+V)${tt?`, следом в буфере будет «${tt}»`:''}`:'Не удалось скопировать ответ',ok?'ok':'er');if(MINI.on)renderMini();else tAmn()}
 function amnQueue(now){const c=amnCmd();if(!c)return toast('Укажите номер амнистии и статик','er');const v=validateCmd(c);if(!v.ok)return toast('Команда не прошла проверку: '+v.why,'er');
  if(S.queue.some(q=>q.c===v.c))return toast('Эта команда уже в очереди','er');if(now)return start([v.c]);enqueue([v.c],'· амнистия')}
 function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h.num===a.num);
@@ -1736,12 +1749,13 @@ function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h
   <dl class="amd">${[['Пункт',a.reason],['Дата наказания',a.date],['Описание',a.desc]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}${a.link?`<dt>Доказательства</dt><dd><button class="alink" id="alink">${esc(a.link)}</button></dd>`:''}</dl></section>
  <section class="card"><h3>Снять наказание</h3><div class="seg" id="apun">${AMN_PUN.map(([k,n])=>`<button class="${AMN.pun===k?'on':''}" data-p="${k}">${n}</button>`).join('')}</div>
   <div class="pv" style="margin-top:12px"><code id="acmd">${esc(amnCmd()||'Укажите номер амнистии и статик')}</code></div>
-  <div class="row" style="margin-top:12px"><button class="btn" id="aq">В очередь</button><button class="btn" id="anow">Выдать сейчас</button><span class="sp"></span><button class="btn pri" id="aok">Одобрить и в очередь</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="aq">В очередь</button><button class="btn" id="anow">Выдать сейчас</button><button class="btn" id="alogs" title="Наказания игрока в логах (Grafana)">${ic('search')}Логи</button><span class="sp"></span><button class="btn pri" id="aok">Одобрить и в очередь</button></div>
   <p class="hint">«Одобрить и в очередь» добавит команду и скопирует ответ «Одобрено» — останется вставить его на форуме.</p></section>`
  :`<section class="card"><div class="qe" style="padding:34px 10px">${ic('gavel')}<br>Здесь появится амнистия: номер, статик, пункт правил.<br>Скопируйте пост на форуме и нажмите «Вставить из буфера».</div></section>`}
  <section class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Ответ на форум</h3><span class="sp"></span><span class="hint" style="margin:0">нажмите — текст в BBCode скопируется</span></div>
   <div class="amt">${AMN_TPL.map(([id,n,k])=>`<button class="amb ${k}" data-tp="${id}">${esc(n)}</button>`).join('')}</div>
-  <div class="grid" style="margin-top:14px"><div><label class="l" for="arole">Должность</label><input id="arole" value="${esc(S.cfg.amnRole||'Главный Администратор')}"></div><div><label class="l" for="asrv">Сервер</label><input id="asrv" value="${esc(S.cfg.amnServer||srvNm()||'')}" placeholder="Кутузовский"></div></div>
+  <div class="grid" style="margin-top:14px"><div><label class="l" for="arole">Должность</label><input id="arole" value="${esc(S.cfg.amnRole||'Главный Администратор')}"></div><div><label class="l" for="asrv">Сервер</label><input id="asrv" value="${esc(S.cfg.amnServer||srvNm()||'')}" placeholder="Кутузовский"></div>
+  <div><label class="l" for="alsrv">Сервер в логах</label><input id="alsrv" value="${esc(S.cfg.amnLogSrv||'prod5')}" placeholder="prod5"></div></div>
   <details class="amp"><summary>Как выглядит ответ</summary><div class="bbp" id="abbp">${bbPreview(amnFill(amnTplOk()[3]))}</div></details></section>
  ${hist.length?`<section class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Обработанные</h3><span class="sp"></span><button class="btn sm gh" id="ahc">Очистить</button></div><div class="amhl">${hist.slice(0,15).map(h=>`<div><b>№${esc(h.num||'—')}</b><span>${esc(h.nick||'')} · ${esc(h.pid||'')}</span><span class="bd">${esc(h.res)}</span><small>${new Date(h.t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}</div></section>`:''}`;
  $('#apaste').onclick=()=>amnFromClip(false);
@@ -1749,9 +1763,9 @@ function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h
  if(a){amnAltWire($('#ibody'),tAmn);$('#anum').oninput=e=>{a.num=digits(e.target.value);upd()};$('#apid').oninput=e=>{a.pid=digits(e.target.value);upd()};
   if($('#aoff'))$('#aoff').onclick=()=>{a.pid=a.offId;tAmn()};if($('#alink'))$('#alink').onclick=()=>BK.openUrl?BK.openUrl(a.link):window.open(a.link,'_blank');
   $$('#apun [data-p]').forEach(b=>b.onclick=()=>{AMN.pun=b.dataset.p;$$('#apun button').forEach(x=>x.classList.toggle('on',x===b));upd()});
-  $('#aq').onclick=()=>amnQueue(false);$('#anow').onclick=()=>amnQueue(true);$('#aok').onclick=async()=>{const n=S.queue.length;amnQueue(false);if(S.queue.length>n)await amnCopy(amnTplOk()[0])}}
+  $('#aq').onclick=()=>amnQueue(false);$('#alogs').onclick=()=>amnLogs(a.pid);$('#anow').onclick=()=>amnQueue(true);$('#aok').onclick=async()=>{const n=S.queue.length;amnQueue(false);if(S.queue.length>n)await amnCopy(amnTplOk()[0])}}
  $$('[data-tp]').forEach(b=>{b.onclick=()=>amnCopy(b.dataset.tp);b.onmouseenter=()=>{const tp=AMN_TPL.find(x=>x[0]===b.dataset.tp);if(tp)$('#abbp').innerHTML=bbPreview(amnFill(tp[3]))}});
- $('#arole').onchange=e=>{S.cfg.amnRole=e.target.value.trim();save()};$('#asrv').onchange=e=>{S.cfg.amnServer=e.target.value.trim();save()};
+ $('#arole').onchange=e=>{S.cfg.amnRole=e.target.value.trim();save()};$('#asrv').onchange=e=>{S.cfg.amnServer=e.target.value.trim();save()};$('#alsrv').onchange=e=>{S.cfg.amnLogSrv=e.target.value.trim()||'prod5';save()};
  if($('#ahc'))$('#ahc').onclick=()=>{S.amnHist=[];save();tAmn()}}
 document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.closest('input,textarea'))return;const a=parseAmnesty(e.clipboardData.getData('text'));if(a){e.preventDefault();amnLoad(a,'paste')}else toast('Это не похоже на пост амнистии','er')});
 
@@ -1774,6 +1788,7 @@ addEventListener('hs-island',e=>{if('cur' in e.detail){document.documentElement.
  if(st==='open'){BK.kit&&BK.kit('media:poll');volGet()}
  if(st==='pill'&&CARD){CARD=null;clearTimeout(cardT)}
  if(st==='pill'&&RUN){runKey='';islRun();return} // выдача — раньше накопившихся подсказок
+ if(st==='pill'&&!CARDS.length)setTimeout(updIsl,800); // не показанная ещё карточка о новой версии
  if(st==='pill'&&CARDS.length){cardNext();return}
  if(was==='off')islBirth();
  renderMini();miniClipCheck();vizSync()});
@@ -1873,14 +1888,14 @@ function runCard(){const R=RUN;if(!R)return null;const done=R.ok+R.er,tot=R.list
   acts:[[ic(R.paused?'play':'pause'),()=>togglePause(),'',R.paused?'Продолжить':'Пауза'],[ic('x'),()=>BK.cancel(),'','Остановить']]}}
 // Выдача важнее подсказок: «+N в очередь», скриншоты и тосты не задерживают её карточку. Временные карточки
 // из очереди убираются, показанная сейчас заменяется сразу. Карточки, которые ждут ответа (ttl 0: таймер,
-// напоминание) и срочные (амнистия), остаются — выдача покажется следом за ними.
+// напоминание), срочные (амнистия) и важные (stay: новая версия) остаются — выдача покажется раньше или следом за ними.
 function islRun(){if(!MINI.on||!RUN)return;const d=runCard(),k=JSON.stringify([d.title,d.sub,d.sub2,d.count,d.icon,d.tone]);
  if(CARD&&CARD.k==='run'){if(k===runKey)return;runKey=k;Object.assign(CARD,d);if(MINI.st==='card')drawCard();return}
  if(MINI.st==='open')return;
- for(let i=CARDS.length-1;i>=0;i--)if(CARDS[i].k==='run'||CARDS[i].ttl&&!CARDS[i].urgent)CARDS.splice(i,1);
+ for(let i=CARDS.length-1;i>=0;i--)if(CARDS[i].k==='run'||CARDS[i].ttl&&!CARDS[i].urgent&&!CARDS[i].stay)CARDS.splice(i,1);
  runKey=k;
  if(!CARD){cardShow(d);return}
- if(CARD.ttl&&!CARD.urgent){clearTimeout(cardT);CARD=d;if(MINI.st==='card')renderMini();return}
+ if(CARD.ttl&&!CARD.urgent){clearTimeout(cardT);if(CARD.stay)CARDS.unshift(CARD);CARD=d;if(MINI.st==='card')renderMini();return}
  CARDS.unshift(d)}
 function cardShow(c){c={w:440,h:72,ttl:5000,...c};
  if(!MINI.on){note(c.title,c.sub||'',c.tone==='er'?'er':'ok');return}
@@ -1898,13 +1913,16 @@ function cardDone(){clearTimeout(cardT);if(CARDS.length&&MINI.st==='card'){CARD=
 const cardBody=c=>`${c.img?`<img class="icthumb" src="${c.img}" alt="">`:`<span class="icic ${c.tone||''}">${ic(c.icon||'bolt')}</span>`}<div class="ict"><b>${esc(c.title)}${c.count?`<em class="iccnt">${esc(c.count)}</em>`:''}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}${c.sub2?`<small class="dim">${esc(c.sub2)}</small>`:''}${c.prog!=null?`<span class="icprog"><i style="width:${(c.prog*100).toFixed(1)}%"></i></span>`:''}</div>
  <div class="ica">${(c.acts||[]).map(([l,fn,cls,tip],i)=>`<button class="${l.startsWith('<svg')?'icb':'ict-b'} ${cls||''}" data-ca="${i}" ${tip?`title="${esc(tip)}" aria-label="${esc(tip)}"`:''}>${l}</button>`).join('')}</div>`;
 function wireCard(root,c,done){root.querySelectorAll('[data-ca]').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=c.acts[+b.dataset.ca][1];if(!c.keep)done();f&&f()})}
-function drawCard(){const w=$('#lc'),c=CARD;w.innerHTML=`<div class="icv">${cardBody(c)}</div>`;w.style.setProperty('--cw',c.w+'px');w.style.setProperty('--ch',c.h+'px');wireCard(w,c,cardDone);
+function drawCard(){const w=$('#lc'),c=CARD;c.shown&&c.shown();w.innerHTML=`<div class="icv">${cardBody(c)}</div>`;w.style.setProperty('--cw',c.w+'px');w.style.setProperty('--ch',c.h+'px');wireCard(w,c,cardDone);
  clearTimeout(cardT);if(c.ttl)cardT=setTimeout(cardDone,c.ttl);
- // у карточки с вкладкой (c.open) наведение раскрывает панель, как у плашки; у остальных — только держит карточку
- w.onmouseenter=()=>{clearTimeout(cardT);clearTimeout(cardHovT);if(c.open)cardHovT=setTimeout(()=>{if(CARD===c&&MINI.st==='card')cardOpen(c.open)},150)};
+ // наведение раскрывает панель, как у плашки: у карточки с вкладкой (c.open) — на ней, у простых уведомлений без кнопок —
+ // на текущей вкладке. Карточки с кнопками (скриншот, таймер, выдача) наведение только держит, чтобы по ним можно было нажать.
+ const hov=c.open||(c.k!=='run'&&!(c.acts&&c.acts.length)?MINI.tab:'');
+ w.onclick=()=>{if(hov&&CARD===c&&MINI.st==='card')cardOpen(hov)};
+ w.onmouseenter=()=>{clearTimeout(cardT);clearTimeout(cardHovT);if(hov)cardHovT=setTimeout(()=>{if(CARD===c&&MINI.st==='card')cardOpen(hov)},c.open?150:300)};
  w.onmouseleave=()=>{clearTimeout(cardHovT);if(c.ttl){clearTimeout(cardT);cardT=setTimeout(cardDone,1500)}}}
 // панель раскрыта — событие показывается в её углу
-function inCard(c){const box=$('#icin');if(!box)return;const el=document.createElement('div');el.className='icin';el.innerHTML=cardBody(c);box.appendChild(el);
+function inCard(c){const box=$('#icin');if(!box)return;c.shown&&c.shown();const el=document.createElement('div');el.className='icin';el.innerHTML=cardBody(c);box.appendChild(el);
  const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),260)};wireCard(el,c,close);if(c.ttl)setTimeout(close,c.ttl+1500)}
 
 /* ---------- события приложения ---------- */
@@ -2228,8 +2246,14 @@ document.addEventListener('focusout',e=>{const to=e.relatedTarget;if(!MINI.on||!
 async function miniClipCheck(text){if(!MINI.on||!(S.cfg.tools||[]).includes('amn'))return;let t=text;
  if(t==null){if(!BK.clipText)return;try{t=await BK.clipText()}catch(e){}}
  if(!t||t===MINI.lastClip)return;MINI.lastClip=t;const a=parseAmnesty(t);if(a&&(!AMN.cur||a.num!==AMN.cur.num||a.pid!==AMN.cur.pid)){AMN.cur=a;AMN.pun=a.pun||'unban';
-  if(MINI.st==='open'){MINI.tab='amn';renderMini()}else{const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);cardShow({icon:'gavel',tone:prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok',title:`Амнистия №${a.num||'?'} · ${a.pid||'?'}`,sub:prev?`Уже обработана: ${prev.res}`:a.nums&&a.nums.length>1?'Нашлось несколько номеров — откройте и выберите нужный':!a.num?'Номер не найден — откройте и впишите его':[a.nick,a.reason].filter(Boolean).join(' · ')||'Наведите на островок, чтобы ответить',ttl:6000,open:'amn',urgent:true,keep:true,
-   acts:[['Открыть',()=>cardOpen('amn')]]})}}}
+  amnCard(a)}}
+// Карточка найденной амнистии — одна на пост (k:'amn'): копирование того же поста ещё раз (буфер + «Буфер → очередь»,
+// повторный Ctrl+C) не выкатывает её снова. Наведение или клик раскрывают панель на вкладке «Амнистии».
+function amnCard(a){if(MINI.st==='open'){MINI.tab='amn';renderMini();return}
+ const key=a.num+'|'+a.pid;if(AMN.cardK===key&&Date.now()-AMN.cardAt<20000)return;AMN.cardK=key;AMN.cardAt=Date.now();
+ const prev=(S.amnHist||[]).find(h=>h.num&&h.num===a.num);
+ cardShow({k:'amn',icon:'gavel',tone:prev||!a.num||a.nums&&a.nums.length>1?'warn':'ok',title:`Амнистия №${a.num||'?'} · ${a.pid||'?'}`,sub:prev?`Уже обработана: ${prev.res}`:a.nums&&a.nums.length>1?'Нашлось несколько номеров — откройте и выберите нужный':!a.num?'Номер не найден — откройте и впишите его':[a.nick,a.reason].filter(Boolean).join(' · ')||'Наведите на островок, чтобы ответить',ttl:4500,open:'amn',urgent:true,keep:true,
+  acts:[['Открыть',()=>cardOpen('amn')]]})}
 document.addEventListener('keydown',e=>{if(MINI.on&&e.key==='Escape'&&!document.querySelector('.ov.on,.fpop')){e.preventDefault();e.stopPropagation();if(MINI.st==='card')cardDone();else BK.win('island:pill')}},true);
 // островок вместо окна при запуске: решается, когда вход завершён (enter → островок)
 // или когда нужен человек — вход, заявка, обновление (gshow → окно)
@@ -2252,12 +2276,12 @@ function mAmn(){const a=AMN.cur,b=$('#mbody'),prev=a&&a.num&&(S.amnHist||[]).fin
   ${prev?`<div class="amw">${ic('bolt')}Уже обработана: <b>${esc(prev.res)}</b></div>`:a.offId&&a.offId!==a.pid?`<div class="amw">${ic('bolt')}ID нарушителя другой: ${esc(a.offId)} <button class="lnk" id="moff">взять</button></div>`:''}
   <div class="seg mseg" id="mpun">${AMN_PUN.map(([k])=>`<button class="${AMN.pun===k?'on':''}" data-p="${k}">${{unban:'Разбан',unmute:'Размут',unwarn:'Варн',unpacifist:'Пацифист'}[k]}</button>`).join('')}</div>
   <code class="mcmd" id="mcmd">${esc(amnCmd()||'Укажите номер и статик')}</code>
-  <div class="mfoot"><button class="btn sm" id="mq">В очередь</button><button class="btn sm" id="mnow">Выдать сейчас</button></div></div>
+  <div class="mfoot"><button class="btn sm" id="mq">В очередь</button><button class="btn sm" id="mnow">Выдать сейчас</button><button class="btn sm" id="mlogs" title="Наказания игрока в логах (Grafana)">Логи</button></div></div>
  <div class="itiles">${AMN_TPL.map(([id,n,k,,sh])=>`<button class="itile dec ${k}" data-md="${id}" title="${esc(n)}"><i></i><span><b>${esc(sh||n)}</b><small>${k==='ok'&&auto?'ответ + в очередь':'ответ в буфер'}</small></span></button>`).join('')}
   <button class="itile ${auto?'on':''}" id="mauto">${ic('check')}<span><b>Авто-очередь</b><small>${auto?'при одобрении':'выключена'}</small></span></button></div>`;
  const upd=()=>{$('#mcmd').textContent=amnCmd()||'Укажите номер и статик'};
  amnAltWire($('#mbody'),mAmn);$('#mnum').oninput=e=>{a.num=digits(e.target.value);upd()};$('#mpid').oninput=e=>{a.pid=digits(e.target.value);upd()};
- if($('#moff'))$('#moff').onclick=()=>{a.pid=a.offId;mAmn()};$('#mnext').onclick=()=>{AMN.cur=null;mAmn()};
+ if($('#moff'))$('#moff').onclick=()=>{a.pid=a.offId;mAmn()};$('#mlogs').onclick=()=>amnLogs(a.pid);$('#mnext').onclick=()=>{AMN.cur=null;mAmn()};
  $$('#mpun [data-p]').forEach(x=>x.onclick=()=>{AMN.pun=x.dataset.p;$$('#mpun button').forEach(y=>y.classList.toggle('on',y===x));upd()});
  $('#mauto').onclick=()=>{S.cfg.amnAuto=!auto;save();mAmn()};
  $$('[data-md]').forEach(x=>x.onclick=async()=>{const tp=AMN_TPL.find(t=>t[0]===x.dataset.md);if(!tp)return;if(tp[2]==='ok'&&auto){const n=S.queue.length;amnQueue(false);if(S.queue.length===n&&!S.queue.some(q=>q.c===amnCmd()))return}await amnCopy(tp[0])});
@@ -2511,11 +2535,17 @@ async function updCheck(manual){if(!BK.updCheck)return;let r;try{r=await BK.updC
  if(!manual&&cmpV(want,APP_VERSION)>0&&(r.err||cmpV(r.latest,want)<0)&&UPD.retry<20){UPD.retry++;UPD.rt=setTimeout(()=>updCheck(false),30000)}else UPD.retry=0;
  if(view==='set'&&stab==='about')vSet()}
 function updBanner(manual){if(!UPD.info)return;const v=UPD.info.latest;
- // сообщаем один раз на версию: в островке — карточкой, в свёрнутом окне — уведомлением Windows
- if(UPD.said!==v){UPD.said=v;note(`Вышла новая версия HunShade ${v}`,'Откройте HunShade и нажмите «Обновить»','warn')}
+ // в островке — карточкой, пока её действительно не покажут (updIsl); без островка — один раз уведомлением Windows
+ if(window.__islOn)updIsl();else if(UPD.said!==v){UPD.said=v;note(`Вышла новая версия HunShade ${v}`,'Откройте HunShade и нажмите «Обновить»','warn')}
  if($('#updb')||(!manual&&UPD.later===v))return;const d=document.createElement('div');d.id='updb';d.className='updb';
  d.innerHTML=`${ic('bolt')}<span>Доступна новая версия HunShade <b>${esc(UPD.info.latest)}</b></span><button class="btn sm pri" id="updbGo">Обновить</button><button class="btn sm gh" id="updbX">Позже</button>`;
  const m=$('.mcol');m&&m.prepend(d);$('#updbGo').onclick=()=>updStart();$('#updbX').onclick=()=>{UPD.later=v;d.remove()}}
+// Карточка о новой версии в островке. Показанной считается, только когда её нарисовали (shown): если островок
+// ещё не включился, шла выдача или карточку сбросило, она появится при следующей плашке (hs-island) или проверке.
+function updIsl(){const i=UPD.info;if(!window.__islOn||!i||i.err||cmpV(i.latest,APP_VERSION)<=0)return;const v=i.latest;
+ if(UPD.isl===v||UPD.later===v||Date.now()-(UPD.islAt||0)<15000)return;UPD.islAt=Date.now();
+ cardShow({k:'upd',stay:true,icon:'bolt',tone:'warn',title:`Вышла новая версия HunShade ${v}`,sub:'Обновление ставится в один клик',ttl:9000,w:520,h:72,shown:()=>{UPD.isl=v},
+  acts:[['Обновить',()=>{BK.win('mini:expand');updStart()},'pri'],['Позже',()=>{UPD.later=v;const b=$('#updb');b&&b.remove()}]]})}
 // SHA-256 установщика владелец указывает в панели вместе с версией; без неё или для другой версии файл не ставится (update.go)
 const updSha=v=>CCFG&&CCFG.latest_version===v&&/^[0-9a-f]{64}$/i.test(String(CCFG.latest_sha256||'').trim())?String(CCFG.latest_sha256).trim():'';
 function updStart(){const i=UPD.info;if(!i||!i.url)return toast('Нет файла обновления','er');if(RUN)return toast('Дождитесь окончания выдачи','er');
@@ -2939,7 +2969,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.17.2';
+const APP_VERSION='1.17.3';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
