@@ -3095,13 +3095,13 @@ function qkAdd(go){const t=(MINI.qk||'').trim();if(!t)return $('#mqin')&&$('#mqi
  if(!ME&&CL&&!CL.demo)return note('Войдите в HunShade','Без входа команды не добавляются','er');
  const r=captureParse(t,S.cfg.defR);
  if(r.bad.length||!r.ok.length){qkHint();snd('er');const el=$('#mqst');if(el){el.classList.toggle('shk',false);void el.offsetWidth;el.classList.add('shk')}return}
- const have=new Set(S.queue.map(q=>q.c)),add=r.ok.filter(c=>!have.has(c)),dup=r.ok.length-add.length;
+ const have=new Set(S.queue.map(q=>q.c)),add=r.ok.slice(),dup=add.filter(c=>have.has(c)).length; // одинаковые — отдельные заявки, добавляем все
  const items=add.map(c=>({id:uid(),c}));S.queue.push(...items);save();
  CAP.unshift({id:uid(),t:Date.now(),src:'paste',added:items.map(q=>({qid:q.id,c:q.c})),bad:[],dup,skipped:r.skipped});if(CAP.length>40)CAP.length=40;
  MINI.qk='';rq();
  if(go&&S.queue.length){snd('go');BK.win('island:pill');BK.win('island:return');startQueue();return}
  renderMini();setTimeout(()=>{const inp=$('#mqin');if(inp)inp.focus()});
- if(add.length){snd('ok');note(`+${add.length} в очередь`,dup?`уже в очереди: ${dup}`:'Быстрая выдача',dup?'warn':'ok')}else note('Уже в очереди','Такие команды уже добавлены','warn')}
+ snd('ok');note(`+${add.length} в очередь`,dup?`такие же уже в очереди: ${dup}`:'Быстрая выдача',dup?'warn':'ok')}
 
 /* ================= Оформление ================= */
 // Стандартный вид — «Графит», мятный акцент, плавающие пятна. Любые настройки — поверх, сброс одной кнопкой.
@@ -3443,15 +3443,15 @@ function capNote(t,sub,k,n){if(!window.__islOn)return note(t,sub,k);
 function addCaptured(src,text){
  const am=parseAmnesty(text);if(am){amnLoad(am,src);return}
  if(!ME&&CL&&!CL.demo){note('Войдите в HunShade','Без входа команды не добавляются','er');return}
- const r=captureParse(text,S.cfg.defR),have=new Set(S.queue.map(q=>q.c)),add=[];let dup=0;
- r.ok.forEach(c=>{if(have.has(c))dup++;else{have.add(c);add.push(c)}});
+ // Одинаковые команды — это отдельные заявки (например, два обмена баллов фракции на одну сумму): добавляем все,
+ // о совпадениях с очередью только предупреждаем — лишнее убирается кнопкой «Убрать из очереди» в истории.
+ const r=captureParse(text,S.cfg.defR),have=new Set(S.queue.map(q=>q.c)),add=r.ok.slice(),dup=add.filter(c=>have.has(c)).length;
  if(!add.length&&!r.bad.length&&!dup){if(src==='snip')note('Команд не найдено','В выделенной области нет заявок или команд HunShade','warn');return}
  const items=add.map(c=>({id:uid(),c}));S.queue.push(...items);save();rq();
  CAP.unshift({id:uid(),t:Date.now(),src,added:items.map(q=>({qid:q.id,c:q.c})),bad:r.bad,dup,skipped:r.skipped});if(CAP.length>40)CAP.length=40;
- const extra=[r.bad.length?`не принято строк: ${r.bad.length}`:'',dup?`уже в очереди: ${dup}`:''].filter(Boolean).join(', ');
- if(add.length)capNote(`+${add.length} в очередь`,`${SRCN[src]}${extra?' · '+extra:' · всё распознано'}`,r.bad.length?'warn':'ok',add.length);
+ const extra=[r.bad.length?`не принято строк: ${r.bad.length}`:'',dup?`такие же уже в очереди: ${dup}`:''].filter(Boolean).join(', ');
+ if(add.length)capNote(`+${add.length} в очередь`,`${SRCN[src]}${extra?' · '+extra:' · всё распознано'}`,r.bad.length||dup?'warn':'ok',add.length);
  else if(r.bad.length)capNote('Команды не добавлены',`${SRCN[src]}: ${r.bad[0].why}`,'er');
- else capNote('Уже в очереди',`${SRCN[src]}: такие команды уже добавлены`,'warn');
  if(add.length)snd('ok');if(view==='imp')drawCap()}
 addEventListener('hs-capture',e=>{const d=e.detail;if(d.fail)return note('Не удалось распознать текст',d.fail,'er');addCaptured(d.src,d.text||'')});
 addEventListener('hs-tools',e=>{TOOLS.clip=!!e.detail.clip;syncToolsNative();islClipSync();if(view==='imp')vImp()});
@@ -3510,7 +3510,7 @@ function drawCap(limit){const w=$('#icap');if(!w)return;if($('#icapn'))$('#icapn
   return`<div class="cap"><div class="ch"><span class="bd ${c.bad.length?(c.added.length?'demo':'err'):''}">${SRCN[c.src]}</span><span class="hint" style="margin:0">${new Date(c.t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="sp"></span>${live.length?`<button class="btn sm gh" data-undo="${c.id}">Убрать из очереди (${live.length})</button>`:''}</div>
   ${c.added.map(a=>`<div class="cl ok">${ic('check')}<code>${esc(a.c)}</code><small>${esc(human(a.c))}${S.queue.some(q=>q.id===a.qid)?'':' — уже не в очереди'}</small></div>`).join('')}
   ${c.bad.map(b=>`<div class="cl no">${ic('x')}<span><span class="src">${esc(b.line)}</span><small>${esc(b.why)}</small></span><span></span></div>`).join('')}
-  ${c.dup||c.skipped?`<div class="hint" style="margin:6px 0 0">${[c.dup?`уже были в очереди: ${c.dup}`:'',c.skipped?`пропущено строк без заявок: ${c.skipped}`:''].filter(Boolean).join(' · ')}</div>`:''}</div>`}).join('')
+  ${c.dup||c.skipped?`<div class="hint" style="margin:6px 0 0">${[c.dup?`такие же уже были в очереди: ${c.dup}`:'',c.skipped?`пропущено строк без заявок: ${c.skipped}`:''].filter(Boolean).join(' · ')}</div>`:''}</div>`}).join('')
   :`<div class="qe" style="padding:22px 10px">${ic('box')}<br>Здесь появится всё, что HunShade добавит из буфера обмена и выделенных областей.</div>`;
  $$('[data-undo]').forEach(b=>b.onclick=()=>{const c=CAP.find(x=>x.id===b.dataset.undo),ids=new Set(c.added.map(a=>a.qid)),old=S.queue.slice();S.queue=S.queue.filter(q=>!ids.has(q.id));save();rq();drawCap(limit);toast('Команды убраны из очереди','',()=>{S.queue=old;save();rq();drawCap(limit)})})}
 
@@ -3801,7 +3801,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.18.0';
+const APP_VERSION='1.18.1';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
