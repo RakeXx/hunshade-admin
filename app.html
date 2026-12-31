@@ -605,6 +605,7 @@ html.mini #toast{left:50%;right:auto;bottom:auto;top:350px;transform:translateX(
 .qi{position:relative;grid-template-columns:auto minmax(0,1fr)!important}
 #ql .qi .a{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--s2);box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s}#ql .qi:hover .a,#ql .qi:focus-within .a{opacity:1;pointer-events:auto}
 .qi.err .qx .q1 b{color:#ffb7ab}
+.qx .q1 b:has(.qn){display:flex;min-width:0}.qx .q1 .qn{min-width:0;overflow:hidden;text-overflow:ellipsis}.qx .q1 .qp{flex:none;white-space:pre}
 .ib.qtog{width:30px;height:30px;transition:transform .25s}
 .app.noq{grid-template-columns:minmax(0,1fr)!important}.app.noq main>*,.app.qmini main>*{max-width:1040px;margin-inline:auto}.app.noq>.q{display:none}
 .app.qmini{grid-template-columns:minmax(0,1fr) 78px!important}
@@ -723,6 +724,7 @@ body.has-ann main{padding-top:82px}.ann b{color:var(--wa);white-space:nowrap}.an
 .hd{display:flex;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;margin-bottom:18px}
 .hd h1{font-size:30px;line-height:1.1;font-weight:700}
 .hd p{color:var(--mu);margin-top:4px;max-width:640px}
+.hda{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto} /* кнопки шапки переносятся вместе, а не по одной */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .tab{all:unset;cursor:pointer;padding:7px 14px;border-radius:20px;border:1px solid var(--ln);background:var(--gl);color:var(--mu);font-weight:500;font-size:13.5px;transition:.15s}
 .tab:hover{color:var(--tx);border-color:var(--ln2)}
@@ -2075,7 +2077,11 @@ if(!DB){DB={v:2,active:'',profiles:[]};let old=null;try{old=JSON.parse(localStor
 const fix=S=>{const b=blank();if(S.cfg&&!S.cfg.islV2){S.cfg.islAuto=true;S.cfg.islV2=1}if(S.cfg&&Array.isArray(S.cfg.tools)&&!S.cfg.amnV){if(!S.cfg.tools.includes('amn'))S.cfg.tools.push('amn');S.cfg.amnV=1}if(S.cfg)S.cfg.look={...LOOK_DEF,...(S.cfg.look||{})};if(S.cfg&&!S.cfg.islV3){S.cfg.look.islTone='theme';S.cfg.islV3=1}if(S.cfg&&typeof S.cfg.phrases==='string'&&!S.cfg.phV2){if(!/не найден/i.test(S.cfg.phrases.replace(/Игрок не найден/i,'')))S.cfg.phrases='не найден\n'+S.cfg.phrases;S.cfg.phV2=true}S.cfg={...b.cfg,...S.cfg,hk:{...b.cfg.hk,...(S.cfg||{}).hk}};S.lists={...b.lists,...S.lists};S.fav={...b.fav,...S.fav};['queue','presets','kits','log'].forEach(k=>S[k]=S[k]||[]);S.cfg.rec={...REC_DEF,...(S.cfg.rec||{})};if(!S.cfg.gapV2){if(S.cfg.gap===900)S.cfg.gap=1000;S.cfg.gapV2=1}delete S.cfg.rate;if(!(S.cfg.rec.rlen>=60))S.cfg.rec.rlen=REC_DEF.rlen;return S};
 DB.profiles.forEach(p=>fix(p.S));
 let P=DB.profiles.find(p=>p.id===DB.active)||DB.profiles[0],S=P.S;
-const save=()=>{try{localStorage.setItem('hunshade2',JSON.stringify(DB))}catch(e){};BK.save&&BK.save(DB);BK.setHotkeys&&BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk})};
+// localStorage пишется сразу (страховка, если окно закроют до записи state.json приложением);
+// горячие клавиши уходят в приложение, только когда они изменились, а не при каждом сохранении
+let hkSent='';
+const save=()=>{try{localStorage.setItem('hunshade2',JSON.stringify(DB))}catch(e){};BK.save&&BK.save(DB);
+ const hk=JSON.stringify([S.cfg.hkOn,S.cfg.hk]);if(hk!==hkSent&&BK.setHotkeys){hkSent=hk;BK.setHotkeys({hkOn:S.cfg.hkOn,hk:S.cfg.hk})}};
 // Общий справочник ведёт владелец на сайте: переименования, синонимы, скрытые и новые записи
 let CATC=[];try{CATC=JSON.parse(localStorage.getItem('hunshade-cat')||'[]')}catch(e){}
 const BASE_NAMES={...NAMES};
@@ -2265,16 +2271,28 @@ function ask(title,text,yes='Да'){return new Promise(res=>{$('#ch').textConten
 const est=n=>{const c=S.cfg;if(!n)return'—';let s=(c.start+n*(c.type+c.gap+(c.verify?c.vDelay:0))+(c.oneChat?c.open:n*c.open))/1000;s=Math.ceil(s);return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'};
 let dragId=null;
 let RQ_SEEN=null;
+// «Отменить» после удаления: команда встаёт за ту, что стояла перед ней (очередь могла измениться — выдача, добавление)
+function qRestore(q,prevId){if(S.queue.some(x=>x.id===q.id))return;const p=prevId?S.queue.findIndex(x=>x.id===prevId):-1;
+ S.queue.splice(p+1,0,q);save();rq()} // той уже нет (выдана, убрана) — в начало
+const qPrev=i=>i>0&&S.queue[i-1]?S.queue[i-1].id:null;
 function rq(){if(MINI.on)setTimeout(()=>{if(MINI.st==='pill')drawPill();else if(MINI.st==='open'&&['home','queue'].includes(MINI.tab))drawBody()});const L=$('#ql'),errs=S.queue.filter(q=>q.err),seen=RQ_SEEN;RQ_SEEN=new Set(S.queue.map(q=>q.id));
- L.innerHTML=S.queue.length?S.queue.map(q=>`<li class="qi ${q.err?'err':''} ${seen&&!seen.has(q.id)?'nw':''}" draggable="true" data-id="${q.id}"><span class="h" title="Перетащите">${ic('grip')}</span><span class="qx"><span class="q1"><i>${KIND(q.c)}</i><b>${esc(human(q.c)||q.c.split(' ')[0])}</b></span><code title="${esc(q.c)}">${esc(q.c)}</code>${q.err?`<em>Ошибка: ${esc(q.err)}${q.tries>1?` · попыток ${q.tries}`:''} — исправьте и повторите</em>`:''}</span><span class="a"><button title="Изменить" data-a="edit">${ic('edit')}</button><button title="Дублировать" data-a="dup">${ic('dup')}</button><button class="d" title="Убрать" data-a="del">${ic('del')}</button></span></li>`).join('')
-  :`<li class="qe">${ic('box')}<br>Очередь пуста.<br>Соберите команду слева или нажмите <span class="kbd">Ctrl K</span>.</li>`;
+ const I=[ic('grip'),ic('edit'),ic('dup'),ic('del')];
+ // заголовок: название тянется и обрезается многоточием, а «× количество → ID игрока» в конце виден всегда
+ const ttl=q=>{const h=human(q.c)||q.c.split(' ')[0],m=h.match(/^(.+?)((?: × \S+)? (?:→|у) \S+)$/);return m?`<b><span class="qn">${esc(m[1])}</span><span class="qp">${esc(m[2])}</span></b>`:`<b>${esc(h)}</b>`};
+ const item=q=>`<li class="qi ${q.err?'err':''} ${seen&&!seen.has(q.id)?'nw':''}" draggable="true" data-id="${q.id}"><span class="h" title="Перетащите">${I[0]}</span><span class="qx"><span class="q1"><i>${KIND(q.c)}</i>${ttl(q)}</span><code title="${esc(q.c)}">${esc(q.c)}</code>${q.err?`<em>Ошибка: ${esc(q.err)}${q.tries>1?` · попыток ${q.tries}`:''} — исправьте и повторите</em>`:''}</span><span class="a"><button title="Изменить" data-a="edit">${I[1]}</button><button title="Дублировать" data-a="dup">${I[2]}</button><button class="d" title="Убрать" data-a="del">${I[3]}</button></span></li>`;
+ // строки, которые не изменились, остаются теми же элементами: добавить/убрать одну команду — разобрать одну строку, а не всю очередь
+ if(!S.queue.length)L.innerHTML=`<li class="qe">${ic('box')}<br>Очередь пуста.<br>Соберите команду слева или нажмите <span class="kbd">Ctrl K</span>.</li>`;
+ else{const old=new Map();for(const li of L.children)if(li.dataset.id)old.set(li.dataset.id,li);const tmp=document.createElement('ul');
+  const want=S.queue.map(q=>{const h=item(q);let li=old.get(q.id);if(!li||li._h!==h){tmp.innerHTML=h;li=tmp.firstElementChild;li._h=h}return li});
+  want.forEach((li,i)=>{if(L.children[i]!==li)L.insertBefore(li,L.children[i]||null)}); // переставляем только то, что сдвинулось
+  while(L.children.length>want.length)L.lastElementChild.remove()}
  $('#qc').textContent=S.queue.length;$('#qt').textContent=est(S.queue.length);
  $('#qcr').textContent=S.queue.reduce((a,q)=>a+credOf(q.c),0).toLocaleString('ru');
  $('#qrun').disabled=!S.queue.length;
  $('#qerr').classList.toggle('hide',!errs.length);$('#qerrt').textContent=`Не выдано: ${errs.length}. Исправьте значения или повторите.`;
  const hk=S.cfg.hk;$('#qkeys').innerHTML=`<span>Стоп: <span class="kbd">${esc(S.cfg.panic.toUpperCase())}</span></span>`+(S.cfg.hkOn?`<span>Запуск из игры: <span class="kbd">${esc(hk.run.toUpperCase())}</span></span>`:'<span>Горячие клавиши выкл.</span>')}
 $('#ql').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const li=b.closest('.qi'),i=S.queue.findIndex(q=>q.id===li.dataset.id),q=S.queue[i];
- if(b.dataset.a==='del'){S.queue.splice(i,1);save();rq();toast('Команда убрана','',()=>{S.queue.splice(i,0,q);save();rq()})}
+ if(b.dataset.a==='del'){const pv=qPrev(i);S.queue.splice(i,1);save();rq();toast('Команда убрана','',()=>qRestore(q,pv))}
  if(b.dataset.a==='dup'){S.queue.splice(i+1,0,{id:uid(),c:q.c});save();rq()}
  if(b.dataset.a==='edit')editQ(q.id)});
 $('#ql').addEventListener('dblclick',e=>{const li=e.target.closest('.qi');if(li&&!e.target.closest('button'))editQ(li.dataset.id)});
@@ -2285,15 +2303,18 @@ function editQ(id){const q=S.queue.find(x=>x.id===id);if(!q)return;const ov=$('#
  const close=()=>{ov.classList.remove('on');document.removeEventListener('keydown',kd,true);prev&&prev.focus&&prev.focus()};
  const saveQ=()=>{const v=ta.value.replace(/\s+/g,' ').trim(),r=check();if(!v.startsWith('/'))return ta.focus();
   if(!r.ok&&!force){force=true;$('#eqs').textContent='Сохранить всё равно';return}const nv=r.ok?r.c:v;if(nv!==q.c){q.c=nv;q.err=null}save();rq();close();toast('Команда сохранена','ok')};
- const delQ=()=>{const i=S.queue.indexOf(q);S.queue.splice(i,1);save();rq();close();toast('Команда убрана','',()=>{S.queue.splice(i,0,q);save();rq()})};
+ const delQ=()=>{const i=S.queue.indexOf(q);if(i<0)return close();const pv=qPrev(i);S.queue.splice(i,1);save();rq();close();toast('Команда убрана','',()=>qRestore(q,pv))};
  const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&(e.ctrlKey||!e.shiftKey)&&document.activeElement===ta){e.preventDefault();saveQ()}};
  document.addEventListener('keydown',kd,true);ta.oninput=check;$('#eqs').onclick=saveQ;$('#eqd').onclick=delQ;$('#eqn').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};check()}
 $('#ql').addEventListener('dragstart',e=>{const li=e.target.closest('.qi');if(!li)return;dragId=li.dataset.id;li.classList.add('dg');e.dataTransfer.effectAllowed='move'});
 $('#ql').addEventListener('dragend',()=>{dragId=null;$$('.qi').forEach(x=>x.classList.remove('dg','ov'))});
 $('#ql').addEventListener('dragover',e=>{const li=e.target.closest('.qi');if(!li||!dragId)return;e.preventDefault();$$('.qi.ov').forEach(x=>x.classList.remove('ov'));li.classList.add('ov')});
-$('#ql').addEventListener('drop',e=>{const li=e.target.closest('.qi');if(!li||!dragId)return;e.preventDefault();const from=S.queue.findIndex(q=>q.id===dragId),it=S.queue.splice(from,1)[0];S.queue.splice(S.queue.findIndex(q=>q.id===li.dataset.id),0,it);save();rq()});
+// бросили на команду выше — встаёт перед ней, ниже — после неё (так можно перетащить и в самый конец); на себя — ничего
+$('#ql').addEventListener('drop',e=>{const li=e.target.closest('.qi');if(!li||!dragId)return;e.preventDefault();if(li.dataset.id===dragId)return;
+ const from=S.queue.findIndex(q=>q.id===dragId),to=S.queue.findIndex(q=>q.id===li.dataset.id);if(from<0||to<0)return;
+ const it=S.queue.splice(from,1)[0];S.queue.splice(to,0,it);save();rq()});
 $('#qmin').onclick=()=>{S.cfg.qMini=!S.cfg.qMini;save();layoutQ()};
-$('#qclr').onclick=()=>{if(!S.queue.length)return;const old=S.queue;S.queue=[];save();rq();toast(`Очередь очищена (${old.length})`,'',()=>{S.queue=old;save();rq()})};
+$('#qclr').onclick=()=>{if(!S.queue.length)return;const old=S.queue;S.queue=[];save();rq();toast(`Очередь очищена (${old.length})`,'',()=>{const now=new Set(S.queue.map(q=>q.id));S.queue=[...old.filter(q=>!now.has(q.id)),...S.queue];save();rq()})}; // добавленное после очистки не теряется
 function enqueue(list,src){S.queue.push(...list.map(c=>({id:uid(),c})));save();rq();toast(`В очередь: ${list.length} ${src||''}`.trim(),'ok')}
 const retryFailed=(hk)=>{const L=S.queue.filter(q=>q.err);if(!L.length)return toast('Ошибочных команд нет');start(L.map(q=>({c:q.c,qid:q.id})),{hotkey:hk})};
 $('#qretry').onclick=()=>retryFailed();
@@ -2418,6 +2439,35 @@ const AMN_TPL_DEF=[
 
 [/CENTER]`]];
 const AMN_TPL_SHORT={ok1:'Одобрено · 1-е',never:'Не подлежит',exp:'Срок истёк'};
+/* Новогодние варианты «Одобрено»: с 25 декабря по 15 января подменяют встроенный текст в момент копирования и предпросмотра,
+   потом обычный возвращается сам. Свой текст владельца из панели не трогают. {праздник} — поздравление с годом по дате. */
+const AMN_TPL_HOL={
+ ok1:`[CENTER][B][SIZE=18px][COLOR=rgb(124, 200, 255)]❄ {праздник} ❄[/COLOR]
+
+Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]В связи с тем, что данное наказание является первым серьёзным, по вашей амнистии принято[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] положительное решение.[/SIZE][/COLOR]
+
+[SIZE=18px]Пусть эта ошибка останется в старом году, а новый начнётся с чистого листа. В дальнейшем прошу вас быть более бдительным и соблюдать правила проекта.[/SIZE]
+
+[COLOR=rgb(124, 200, 255)][SIZE=18px]Хороших праздников и приятной игры![/SIZE][/COLOR][/B][/CENTER]`,
+ ok:`[CENTER][B][SIZE=18px][COLOR=rgb(124, 200, 255)]❄ {праздник} ❄[/COLOR]
+
+Вас приветствует [COLOR=rgb(243, 121, 52)]{должность} сервера {сервер}.[/COLOR]
+Рассмотрев представленную амнистию, выношу следующее решение:[/SIZE]
+
+[COLOR=rgb(255, 255, 255)][SIZE=18px]По вашей амнистии принято[/SIZE][/COLOR][COLOR=rgb(251, 160, 38)][SIZE=18px] положительное решение.[/SIZE][/COLOR]
+
+[SIZE=18px]Пусть все нарушения останутся в старом году. В новом прошу вас быть более бдительным и соблюдать правила проекта.[/SIZE]
+
+[COLOR=rgb(124, 200, 255)][SIZE=18px]Хороших праздников и приятной игры![/SIZE][/COLOR][/B][/CENTER]`};
+// Поздравление на дату или '' вне праздников
+function amnHolGreet(d){const m=d.getMonth(),n=d.getDate(),y=d.getFullYear();
+ return m===11&&n>=25?`С наступающим Новым ${y+1} годом!`:m===0&&n<=15?`С Новым ${y} годом!`:''}
+// Текст шаблона на сегодня: новогодний, если идут праздники и текст встроенный
+function amnTplText([id,,,t],d=new Date()){const g=amnHolGreet(d),h=Object.hasOwn(AMN_TPL_HOL,id)&&AMN_TPL_HOL[id],def=AMN_TPL_DEF.find(x=>x[0]===id);
+ return g&&h&&def[3]===t?h.replaceAll('{праздник}',g):t}
 const AMN_KINDS={ok:'Одобрено',no:'Отказ',wa:'Другое'};
 // Проверяет набор из базы: [] из [id,n,k,t,s] или null (тогда остаются встроенные)
 function amnTplNorm(v){if(!Array.isArray(v))return null;const seen=new Set(),out=[];
@@ -2468,7 +2518,7 @@ async function amnFromClip(quiet){let t='';try{t=BK.clipText?await BK.clipText()
  const a=parseAmnesty(t);if(a){amnLoad(a,'paste');return true}if(!quiet)toast('В буфере нет поста амнистии — выделите пост на форуме и нажмите Ctrl+C','er');return false}
 const amnAlt=a=>!a?'':a.nums&&a.nums.length>1?`<div class="amalt">${ic('bolt')}<span>Нашлось несколько номеров:</span>${a.nums.slice(0,6).map(n=>`<button class="${n===a.num?'on':''}" data-an="${n}">№${n}</button>`).join('')}<span>или впишите свой</span></div>`:!a.num?`<div class="amalt">${ic('bolt')}<span>Номер амнистии не найден — впишите его вручную</span></div>`:'';
 function amnAltWire(root,redraw){root.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{AMN.cur.num=b.dataset.an;redraw()})}
-const amnFill=tpl=>tpl.replaceAll('{должность}',S.cfg.amnRole||'Главный Администратор').replaceAll('{сервер}',S.cfg.amnServer||srvNm()||'');
+const amnFill=tp=>amnTplText(tp).replaceAll('{должность}',S.cfg.amnRole||'Главный Администратор').replaceAll('{сервер}',S.cfg.amnServer||srvNm()||'');
 // Логи наказаний игрока — дашборд Grafana «Нарушения» (RMRP Logs) сразу на статике, за 30 дней;
 // сервер в логах — настройка «Сервер в логах» (amnLogSrv, по умолчанию prod5)
 const AMN_LOGS='https://grafana.api-rmka.dev/d/8ac9874b-8a9e-4b69-b089-724f5c35caeb/narushenija';
@@ -2476,22 +2526,25 @@ const AMN_LOGS='https://grafana.api-rmka.dev/d/8ac9874b-8a9e-4b69-b089-724f5c35c
 // для Chrome, Edge, Яндекса, Opera, Brave, Vivaldi и Firefox). show — показать вкладку (кнопка «Логи»); без show вкладка
 // меняется в фоне, не отвлекая (новая амнистия). Расширения нет — кнопка открывает ссылку, как раньше, а фоном ничего не делаем.
 const amnLogsUrl=pid=>`${AMN_LOGS}?orgId=1&from=now-30d&to=now&timezone=Europe%2FMoscow&var-SERVER_ID=${encodeURIComponent(S.cfg.amnLogSrv||'prod5')}&var-USER_ID=${digits(pid)}&var-TYPE=%24__all`;
-const EXT={alive:false,browser:'',inst:null};
+// old — в браузере прежняя версия расширения (1.0.0 сама не обновляется): просим один раз нажать «Обновить»
+const EXT={alive:false,browser:'',inst:null,old:false,told:false};
 async function amnLogs(pid,show=true){pid=digits(pid);if(!pid){if(show)toast('Укажите статик','er');return}
  const u=amnLogsUrl(pid);
- if(BK.ext){const r=await BK.ext('send:'+JSON.stringify({k:'logs',url:u,match:'/d/8ac9874b',show})).catch(()=>null);EXT.alive=!!(r&&r.alive);
+ if(BK.ext){const r=await BK.ext('send:'+JSON.stringify({k:'logs',url:u,match:'/d/8ac9874b',show})).catch(()=>null);EXT.alive=!!(r&&r.alive);EXT.old=!!(r&&r.old);
+  if(show&&EXT.old&&!EXT.told){EXT.told=true;toast('Обновите расширение HunShade в браузере — кнопка внизу пульта амнистий','er')}
   if(EXT.alive){if(show&&MINI.on&&MINI.st==='open')BK.win('island:pill');return}}
  if(!show)return;
  if(BK.openUrl)BK.openUrl(u);else window.open(u,'_blank');if(MINI.on&&MINI.st==='open')BK.win('island:pill')}
 // новая амнистия — вкладка логов сама переходит на этого игрока (настройка amnLogsAuto, по умолчанию включена)
 function amnAutoLogs(a){if(S.cfg.amnLogsAuto===false||!a||!a.pid||!BK.ext||amnAutoLogs.k===a.pid)return;amnAutoLogs.k=a.pid;amnLogs(a.pid,false)}
-addEventListener('hs-kit',e=>{const d=e.detail;if(d.k!=='ext')return;EXT.alive=!!d.alive;if(d.browser)EXT.browser=d.browser;if(view==='imp'&&itab==='amn')tAmn()});
+addEventListener('hs-kit',e=>{const d=e.detail;if(d.k!=='ext')return;EXT.alive=!!d.alive;EXT.old=!!d.old;if(d.browser)EXT.browser=d.browser;if(view==='imp'&&itab==='amn')tAmn()});
 // Блок «Логи в одной вкладке» в пульте: состояние расширения и подключение браузера в пару кликов
 const BRN={Edge:'Microsoft Edge',Yandex:'Яндекс Браузер',Chrome:'Google Chrome',Opera:'Opera',Brave:'Brave',Vivaldi:'Vivaldi',Firefox:'Firefox'};
 function extHTML(){if(!BK.ext)return'';const I=EXT.inst;
  return`<section class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Логи в одной вкладке браузера</h3><span class="sp"></span><span class="bd ${EXT.alive?'ok':''}" id="extst">${EXT.alive?`подключено${EXT.browser?' · '+esc(BRN[EXT.browser]||EXT.browser):''}`:'не подключено'}</span></div>
   <p class="hint" style="margin:0 0 10px">Кнопка «Логи» и каждая новая амнистия переключают одну и ту же вкладку с логами на нужного игрока — новые вкладки не копятся. Для этого в браузер ставится расширение HunShade: Chrome, Edge, Яндекс Браузер, Opera, Brave, Vivaldi или Firefox.</p>
   <label class="rsw"><span><b>Сразу показывать логи нового игрока</b><small>Скопировали амнистию — вкладка логов в фоне переходит на этого игрока, не отвлекая от игры и форума</small></span><input type="checkbox" id="alauto" ${S.cfg.amnLogsAuto===false?'':'checked'} aria-label="Сразу показывать логи нового игрока"></label>
+  ${EXT.alive&&EXT.old?`<div class="amw">${ic('bolt')}В браузере старая версия расширения — она открывает лишние вкладки. На странице расширений нажмите «Обновить» (круглая стрелка) на карточке HunShade. Дальше расширение обновляется само. <button class="lnk" id="extUpd">Открыть страницу расширений</button></div>`:''}
   ${EXT.alive?'':`<div class="row" style="margin-top:10px"><button class="btn ${I?'':'pri'}" id="extInst">Подключить браузер</button></div>`}
   ${!EXT.alive&&I?(I.err?`<div class="amw">${ic('bolt')}${esc(I.err)}</div>`:`<ol class="steps" style="margin-top:10px">
    <li>Откройте страницу расширений браузера: ${I.browsers.length?I.browsers.map((b,i)=>`<button class="btn sm ${b.def?'pri':''}" data-xb="${i}">${esc(b.name)}</button>`).join(' '):'в браузере — меню → Расширения'}</li>
@@ -2500,11 +2553,12 @@ function extHTML(){if(!BK.ext)return'';const I=EXT.inst;
    <li>Готово — здесь появится «подключено». Папка расширения: <code>${esc(I.dir)}</code> <button class="btn sm gh" id="extDir">Показать</button> <button class="btn sm gh" id="extCopy">Копировать путь</button></li></ol>
    <p class="hint">Если страница расширений не открылась по кнопке — наберите её адрес в браузере: ${[...new Set(I.browsers.map(b=>b.page))].map(p=>`<code>${esc(p)}</code>`).join(', ')||'<code>chrome://extensions</code>'}.</p>`):''}</section>`}
 function extWire(){if(!BK.ext)return;$('#alauto').onchange=e=>{S.cfg.amnLogsAuto=e.target.checked;save()};
+ if($('#extUpd'))$('#extUpd').onclick=async()=>{const r=await BK.ext('page').catch(()=>null);if(!r||!r.ok)toast('Откройте страницу расширений в браузере вручную: меню → Расширения','er')};
  if($('#extInst'))$('#extInst').onclick=async()=>{EXT.inst=await BK.ext('install').catch(()=>({err:'Не удалось подготовить расширение'}));EXT.inst.browsers=EXT.inst.browsers||[];tAmn();if(!EXT.inst.err)toast('Путь к папке расширения скопирован — следуйте шагам ниже','ok')};
  $$('[data-xb]').forEach(b=>b.onclick=()=>{const x=EXT.inst.browsers[+b.dataset.xb];BK.ext('page:'+x.exe)});
  if($('#extDir'))$('#extDir').onclick=()=>BK.ext('folder');
  if($('#extCopy'))$('#extCopy').onclick=async()=>{const ok=BK.clipSet&&await BK.clipSet(EXT.inst.dir);toast(ok?'Путь скопирован':'Не удалось скопировать',ok?'ok':'er')};
- BK.ext('status').then(r=>{if(!r||!!r.alive===EXT.alive)return;EXT.alive=!!r.alive;EXT.browser=r.browser||'';if(view==='imp'&&itab==='amn')tAmn()}).catch(()=>{})}
+ BK.ext('status').then(r=>{if(!r||!!r.alive===EXT.alive&&!!r.old===EXT.old)return;EXT.alive=!!r.alive;EXT.old=!!r.old;EXT.browser=r.browser||'';if(view==='imp'&&itab==='amn')tAmn()}).catch(()=>{})}
 // Заголовок темы после ответа: «Амнистия №6573» ляжет в буфер сам, как только ответ вставят (clipnext в kit.go)
 const amnTitle=()=>AMN.cur&&AMN.cur.num?`Амнистия №${AMN.cur.num}`:'';
 addEventListener('hs-kit',e=>{const d=e.detail;if(d.k==='clipnext')note('Заголовок темы — в буфере',`«${d.text}» — вставьте его при правке темы (Ctrl+V)`,'ok')});
@@ -2512,7 +2566,7 @@ const amnCmd=()=>{const a=AMN.cur;return a&&a.pid&&a.num?`/${AMN.pun} ${a.pid} �
 function bbPreview(b){let h=esc(b);h=h.replace(/\[B\]/gi,'<b>').replace(/\[\/B\]/gi,'</b>').replace(/\[CENTER\]/gi,'<div style="text-align:center">').replace(/\[\/CENTER\]/gi,'</div>')
  .replace(/\[COLOR=(rgb\(\s*\d+,\s*\d+,\s*\d+\s*\)|#[0-9a-f]{3,6})\]/gi,'<span style="color:$1">').replace(/\[\/COLOR\]/gi,'</span>').replace(/\[SIZE=\d+px\]/gi,'<span>').replace(/\[\/SIZE\]/gi,'</span>');return h.replace(/\n/g,'<br>')}
 function amnHist(res){const a=AMN.cur;if(!a)return;S.amnHist=(S.amnHist||[]).filter(h=>h.num!==a.num||!a.num);S.amnHist.unshift({num:a.num,pid:a.pid,nick:a.nick,res,t:Date.now()});S.amnHist.length=Math.min(S.amnHist.length,60);save()}
-async function amnCopy(id){const tp=AMN_TPL.find(x=>x[0]===id);if(!tp)return toast('Этого шаблона больше нет — владелец обновил набор','er');const txt=amnFill(tp[3]);let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+async function amnCopy(id){const tp=AMN_TPL.find(x=>x[0]===id);if(!tp)return toast('Этого шаблона больше нет — владелец обновил набор','er');const txt=amnFill(tp);let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
  if(!ok&&BK.clipSet){ok=await BK.clipSet(txt)}amnHist(tp[1]);const tt=ok&&BK.kit?amnTitle():'';if(tt)BK.kit('clipnext:'+tt);
  toast(ok?`Ответ «${tp[1]}» скопирован — вставьте его на форуме (Ctrl+V)${tt?`, следом в буфере будет «${tt}»`:''}`:'Не удалось скопировать ответ',ok?'ok':'er');if(MINI.on)renderMini();else tAmn()}
 function amnQueue(now){const c=amnCmd();if(!c)return toast('Укажите номер амнистии и статик','er');const v=validateCmd(c);if(!v.ok)return toast('Команда не прошла проверку: '+v.why,'er');
@@ -2535,7 +2589,7 @@ function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h
   <div class="amt">${AMN_TPL.map(([id,n,k])=>`<button class="amb ${k}" data-tp="${id}">${esc(n)}</button>`).join('')}</div>
   <div class="grid" style="margin-top:14px"><div><label class="l" for="arole">Должность</label><input id="arole" value="${esc(S.cfg.amnRole||'Главный Администратор')}"></div><div><label class="l" for="asrv">Сервер</label><input id="asrv" value="${esc(S.cfg.amnServer||srvNm()||'')}" placeholder="Кутузовский"></div>
   <div><label class="l" for="alsrv">Сервер в логах</label><input id="alsrv" value="${esc(S.cfg.amnLogSrv||'prod5')}" placeholder="prod5"></div></div>
-  <details class="amp"><summary>Как выглядит ответ</summary><div class="bbp" id="abbp">${bbPreview(amnFill(amnTplOk()[3]))}</div></details></section>
+  <details class="amp"><summary>Как выглядит ответ</summary><div class="bbp" id="abbp">${bbPreview(amnFill(amnTplOk()))}</div></details></section>
  ${extHTML()}
  ${hist.length?`<section class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Обработанные</h3><span class="sp"></span><button class="btn sm gh" id="ahc">Очистить</button></div><div class="amhl">${hist.slice(0,15).map(h=>`<div><b>№${esc(h.num||'—')}</b><span>${esc(h.nick||'')} · ${esc(h.pid||'')}</span><span class="bd">${esc(h.res)}</span><small>${new Date(h.t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}</div></section>`:''}`;
  $('#apaste').onclick=()=>amnFromClip(false);
@@ -2544,7 +2598,7 @@ function tAmn(){const a=AMN.cur,hist=S.amnHist||[],prev=a&&a.num&&hist.find(h=>h
   if($('#aoff'))$('#aoff').onclick=()=>{a.pid=a.offId;tAmn()};if($('#alink'))$('#alink').onclick=()=>BK.openUrl?BK.openUrl(a.link):window.open(a.link,'_blank');
   $$('#apun [data-p]').forEach(b=>b.onclick=()=>{AMN.pun=b.dataset.p;$$('#apun button').forEach(x=>x.classList.toggle('on',x===b));upd()});
   $('#aq').onclick=()=>amnQueue(false);$('#alogs').onclick=()=>amnLogs(a.pid);$('#anow').onclick=()=>amnQueue(true);$('#aok').onclick=async()=>{const n=S.queue.length;amnQueue(false);if(S.queue.length>n)await amnCopy(amnTplOk()[0])}}
- $$('[data-tp]').forEach(b=>{b.onclick=()=>amnCopy(b.dataset.tp);b.onmouseenter=()=>{const tp=AMN_TPL.find(x=>x[0]===b.dataset.tp);if(tp)$('#abbp').innerHTML=bbPreview(amnFill(tp[3]))}});
+ $$('[data-tp]').forEach(b=>{b.onclick=()=>amnCopy(b.dataset.tp);b.onmouseenter=()=>{const tp=AMN_TPL.find(x=>x[0]===b.dataset.tp);if(tp)$('#abbp').innerHTML=bbPreview(amnFill(tp))}});
  $('#arole').onchange=e=>{S.cfg.amnRole=e.target.value.trim();save()};$('#asrv').onchange=e=>{S.cfg.amnServer=e.target.value.trim();save()};$('#alsrv').onchange=e=>{S.cfg.amnLogSrv=e.target.value.trim()||'prod5';save()};
  if($('#ahc'))$('#ahc').onclick=()=>{S.amnHist=[];save();tAmn()};extWire()}
 document.addEventListener('paste',e=>{if(view!=='imp'||itab!=='amn'||e.target.closest('input,textarea'))return;const a=parseAmnesty(e.clipboardData.getData('text'));if(a){e.preventDefault();amnLoad(a,'paste')}else toast('Это не похоже на пост амнистии','er')});
@@ -2633,16 +2687,20 @@ function drawBody(){const T=miniTabs(),t=T.find(x=>x.id===MINI.tab)||T[0];const 
 
 /* ---------- плашка ---------- */
 // часы в плашке: «21:07», с секундами или скрыты
-const islClk=()=>{const c=(S.cfg.look||{}).islClock;return c==='off'?'':`<b class="iclk">${c==='hms'?new Date().toLocaleTimeString('ru'):clock()}</b>`};
+const islClk=()=>{const c=(S.cfg.look||{}).islClock;return c==='off'?'':`<b class="iclk lv">${c==='hms'?new Date().toLocaleTimeString('ru'):clock()}</b>`};
 function pillHTML(){const I=ISL(),T=I.timer,m=MED.d,L=S.cfg.look||{},amnNew=AMN.cur&&!(S.amnHist||[]).some(h=>h.num&&h.num===AMN.cur.num),volShow=MED.vol&&MED.vol.v>=0&&Date.now()-MED.volAt<1800;
  const lead=m&&MED.cover?`<img class="pcov ${m.playing?'on':''}" src="${MED.cover}" alt="">`:m?`<span class="pcov ph">${ic('music')}</span>`:'<span class="mlg">H</span>';
- const chips=[REC.rec?`<span class="ichip recc" title="Идёт запись экрана"><i class="rdot"></i>${mmss(Date.now()-REC.since)}</span>`:REC.replay?`<span class="ichip rpl" title="Мгновенный повтор: ${esc(recKey('clip'))} — сохранить последние ${esc(rlenTxt(RECC().rlen))}">${ic('replay')}</span>`:'',
+ const chips=[REC.rec?`<span class="ichip recc" title="Идёт запись экрана"><i class="rdot"></i><span class="lv">${mmss(Date.now()-REC.since)}</span></span>`:REC.replay?`<span class="ichip rpl" title="Мгновенный повтор: ${esc(recKey('clip'))} — сохранить последние ${esc(rlenTxt(RECC().rlen))}">${ic('replay')}</span>`:'',
   volShow&&L.islChVol!==false?`<span class="ichip">${ic(MED.vol.mute?'mute':'vol')}${MED.vol.mute?'выкл':MED.vol.v}</span>`:'',
-  T&&T.end>Date.now()&&L.islChTmr!==false?`<span class="ichip tmr" title="${esc(T.label||'Таймер')}">${ic('hour')}${mmss(T.end-Date.now())}</span>`:'',
+  T&&T.end>Date.now()&&L.islChTmr!==false?`<span class="ichip tmr" title="${esc(T.label||'Таймер')}">${ic('hour')}<span class="lv">${mmss(T.end-Date.now())}</span></span>`:'',
   amnNew&&L.islChAmn!==false?`<span class="ichip amn">${ic('gavel')}№${esc(AMN.cur.num||'?')}</span>`:'',S.queue.length&&L.islChQ!==false?`<span class="ichip">${ic('box')}${S.queue.length}</span>`:''].join('');
- const tail=RUN?'<span class="iwave run"><i></i><i></i><i></i><i></i></span>':m&&m.playing&&m.end>0&&L.islTrack!==false?`<span class="itime" title="Сколько трек уже играет">${mmss(medPos())}</span>`:m&&m.playing?'<span class="iwave eq"><i></i><i></i><i></i><i></i></span>':TOOLS.clip?'<span class="dot ok" title="Команды из буфера включены"></span>':'<span class="pdots"><i></i><i></i><i></i></span>';
+ const tail=RUN?'<span class="iwave run"><i></i><i></i><i></i><i></i></span>':m&&m.playing&&m.end>0&&L.islTrack!==false?`<span class="itime lv" title="Сколько трек уже играет">${mmss(medPos())}</span>`:m&&m.playing?'<span class="iwave eq"><i></i><i></i><i></i><i></i></span>':TOOLS.clip?'<span class="dot ok" title="Команды из буфера включены"></span>':'<span class="pdots"><i></i><i></i><i></i></span>';
  return`<span class="isl-l">${lead}</span><span class="isl-c">${islClk()}${chips}</span><span class="isl-r">${tail}</span>`}
-function drawPill(){const w=$('#lp');if(!w)return;const h=pillHTML();if(w.dataset.h!==h){w.innerHTML=h;w.dataset.h=h}
+// Время (часы, трек, таймер, запись) меняется каждую секунду: обновляем только текст этих мест (.lv), а плашку пересоздаём,
+// лишь когда изменилось что-то ещё — иначе обложка «винил» каждую секунду начинала вращение заново.
+const PILL_LV=/(<[^>]*\blv\b[^>]*>)([^<]*)</g;
+function drawPill(){const w=$('#lp');if(!w)return;const h=pillHTML(),k=h.replace(PILL_LV,'$1<');
+ if(w._k!==k){w.innerHTML=h;w._k=k}else{const v=[...h.matchAll(PILL_LV)].map(m=>m[2]);w.querySelectorAll('.lv').forEach((el,i)=>{if(v[i]!=null&&el.textContent!==v[i])el.textContent=v[i]})}
  const need=Math.ceil(w.querySelector('.isl-c').scrollWidth+2*Math.max(w.querySelector('.isl-l').offsetWidth,w.querySelector('.isl-r').offsetWidth)+44),pw=Math.max(+(S.cfg.look||{}).islMinW||220,Math.min(440,need));
  if(Math.abs(pw-MINI.pw)>2){MINI.pw=pw;if(MINI.st==='pill')setShape()}}
 setInterval(()=>{if(MINI.on&&MINI.st==='pill')drawPill()},1000);
@@ -3610,7 +3668,9 @@ function vKits(){const AK=allKits();if(!AK.find(k=>k.id===kitSel))kitSel=AK[0]?.
  $('#kadd').onclick=()=>{const L=get();if(L)enqueue(L,`· набор «${k.name}»`)};$('#know').onclick=()=>{const L=get();if(L)start(L)};
  drawCfg();drawIss()}
 /* ================= Журнал ================= */
-const fmt=ts=>{const d=new Date(ts),t=new Date();return(d.toDateString()===t.toDateString()?'Сегодня ':d.toLocaleDateString('ru',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})};
+// форматы создаются один раз: toLocale…String с параметрами каждый раз строит новый Intl-формат (журнал — сотни строк)
+const FMT_D=new Intl.DateTimeFormat('ru',{day:'2-digit',month:'2-digit'}),FMT_T=new Intl.DateTimeFormat('ru',{hour:'2-digit',minute:'2-digit'});
+const fmt=ts=>{const d=new Date(ts);return(d.toDateString()===new Date().toDateString()?'Сегодня ':FMT_D.format(d)+' ')+FMT_T.format(d)};
 const KINDS=['Кейс','Донат','Предмет','Изъятие','Фракция','Ник','Пол','Амнистия','Команда'];
 const STN={ok:'Выдано',demo:'Демо',err:'Ошибка'};
 // Окно «Изъять»: сколько и за что; команда изъятия уходит в очередь, как при повторе выдачи.
@@ -3630,27 +3690,37 @@ function csv(L){return['Время;Команда;Описание;Тип;Игр
 const CLD={ok:'В общем журнале',wait:'Отправляется',fail:'Не отправлено — отправится, когда появится связь',skip:'Только на этом ПК: из браузерной версии выдачи в общий журнал не попадают'};
 function logRows(){if(!cloudOn)return S.log;const ids=new Set(CJ.map(r=>r.client_id));return[...CJ.map(cloudRow),...S.log.filter(e=>!ids.has(e.id)&&['wait','fail','skip'].includes(e.cloud))].sort((x,y)=>y.ts-x.ts)}
 const cloudRow=r=>({id:'c'+r.id,cid:r.client_id,ts:Date.parse(r.created_at),c:r.cmd,st:r.status==='err'?'err':'ok',why:r.error,a:TEAM[r.user_id]||'—',mine:!!ME&&r.user_id===ME.id,voided:r.voided,cloud:'ok'});
-function vLog(){const R=logRows().filter(x=>!x.voided),today=new Date().toDateString(),T0=R.filter(x=>new Date(x.ts).toDateString()===today),LF=revLeft(R);
+function vLog(){const R=logRows().filter(x=>!x.voided),d0=new Date().setHours(0,0,0,0),d1=d0+864e5,T0=R.filter(x=>x.ts>=d0&&x.ts<d1),LF=revLeft(R);
  // выдачи: без самих изъятий и без изъятого целиком; у доната считаем то, что осталось после изъятия
  const G=T0.filter(x=>x.st!=='err'&&!isRev(x.c)&&LF[x.id]!==0),cr=x=>credOf(x.c)?(LF[x.id]??credOf(x.c)):0;
  const unsent=S.log.filter(x=>x.cloud==='fail').length;
  const st=[['Выдано сегодня',G.length,''],['Кредитов сегодня',G.reduce((a,x)=>a+cr(x),0).toLocaleString('ru'),''],['Ошибок сегодня',T0.filter(x=>x.st==='err').length,'e'],['Игроков сегодня',new Set(G.map(x=>pidOf(x.c)).filter(Boolean)).size,'']];
- $('#view').innerHTML=`<div class="hd"><div><h1>Журнал выдач</h1><p>${cloudOn?`Общий журнал сервера «${esc(srvNm())}»: выдачи всех админов в реальном времени.`:'Журнал этого компьютера. Общий журнал появится после входа в аккаунт.'}</p></div><span class="sp"></span>${unsent?`<button class="btn dng" id="lresync">Отправить неотправленные (${unsent})</button>`:''}<button class="btn" id="lcopy">Копировать CSV</button><button class="btn" id="ldl">Сохранить CSV</button>${cloudOn?'':'<button class="btn gh" id="lclr">Очистить</button>'}</div>
+ $('#view').innerHTML=`<div class="hd"><div><h1>Журнал выдач</h1><p>${cloudOn?`Общий журнал сервера «${esc(srvNm())}»: выдачи всех админов в реальном времени.`:'Журнал этого компьютера. Общий журнал появится после входа в аккаунт.'}</p></div><span class="sp"></span><div class="hda">${unsent?`<button class="btn dng" id="lresync">Отправить неотправленные (${unsent})</button>`:''}<button class="btn" id="lcopy">Копировать CSV</button><button class="btn" id="ldl">Сохранить CSV</button>${cloudOn?'':'<button class="btn gh" id="lclr">Очистить</button>'}</div></div>
  <div class="stats">${st.map(([x,y,c])=>`<div class="stat ${c}"><small>${x}</small><b>${y}</b></div>`).join('')}</div>
  <section class="card"><div class="row" style="margin-bottom:12px"><input id="lq" placeholder="Поиск: ID игрока, предмет, причина, ник админа…" style="flex:2 1 240px" value="${esc(lf.q)}"><select id="lk" style="flex:1 1 140px"><option value="">Все типы</option>${KINDS.map(k=>`<option ${lf.k===k?'selected':''}>${k}</option>`).join('')}</select><select id="ls" style="flex:1 1 130px"><option value="">Все статусы</option><option value="ok" ${lf.s==='ok'?'selected':''}>Выдано</option><option value="err" ${lf.s==='err'?'selected':''}>Ошибки</option></select>${cloudOn?`<label class="sw" style="flex:0 0 auto"><input type="checkbox" id="lmine" ${lf.mine?'checked':''}>Только мои</label>`:''}</div>
  <div class="scroll"><table><thead><tr><th>Время</th>${cloudOn?'<th>Админ</th>':''}<th>Команда</th><th>Статус</th><th title="Общий журнал">Сервер</th><th></th></tr></thead><tbody id="lt"></tbody></table></div>
  ${S.sample&&!cloudOn?'<p class="sample">Первые записи — пример для демонстрации. Очистите журнал перед работой.</p>':''}</section>`;
- const fl=()=>logRows().filter(x=>(!lf.k||KIND(x.c)===lf.k)&&(!lf.s||(lf.s==='ok'?x.st!=='err':x.st===lf.s))&&(!lf.mine||x.mine||!x.cid)&&(!lf.q||low(x.c+' '+human(x.c)+' '+(x.why||'')+' '+(x.a||'')).includes(low(lf.q))));
+ const fl=R=>{const q=low(lf.q);return R.filter(x=>(!lf.k||KIND(x.c)===lf.k)&&(!lf.s||(lf.s==='ok'?x.st!=='err':x.st===lf.s))&&(!lf.mine||x.mine||!x.cid)&&(!q||low(x.c+' '+human(x.c)+' '+(x.why||'')+' '+(x.a||'')).includes(q)))};
  // пометка у выдачи, по которой прошло изъятие, и кнопка «Изъять», пока есть что изымать
  const rvTag=(x,LF)=>{const l=LF[x.id],full=revAmt(x.c);return isRev(x.c)||l==null||l>=full?'':l===0?' · изъято':` · изъято ${(full-l).toLocaleString('ru')} из ${full.toLocaleString('ru')}`};
- const rvBtn=(x,LF)=>LF[x.id]>0?`<button class="btn sm gh" data-rv="${x.id}" title="Изъять — добавить в очередь команду изъятия">${ic('take')}</button>`:'';
- drawLog=()=>{if(view!=='log'||!$('#lt'))return;const L=fl(),LF=revLeft(logRows());$('#lt').innerHTML=L.length?L.slice(0,400).map(x=>`<tr style="${x.voided?'opacity:.45':LF[x.id]===0?'opacity:.6':''}"><td style="white-space:nowrap;color:var(--mu)">${fmt(x.ts)}</td>${cloudOn?`<td style="white-space:nowrap">${esc(x.cid?x.a:(S.cfg.admin||'вы'))}</td>`:''}<td class="c">${x.voided?'<s>':''}${esc(x.c)}${x.voided?'</s>':''}<small>${esc(x.st==='err'?'Ответ сервера: '+x.why:human(x.c))}${x.voided?' · помечена ошибочной':''}${rvTag(x,LF)}</small></td><td><span class="bd ${x.st}">${STN[x.st]}</span></td><td><span class="sy ${x.cloud==='skip'?'':x.cloud||''}" title="${CLD[x.cloud]||'Не синхронизируется'}"></span></td><td style="white-space:nowrap"><button class="btn sm gh" data-re="${x.id}" title="Повторить — добавить в очередь">${ic('re')}</button>${rvBtn(x,LF)}</td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:28px">Записей нет</td></tr>`;
-  $$('[data-re]').forEach(b=>b.onclick=()=>{const x=logRows().find(y=>y.id===b.dataset.re);if(x)enqueue([x.c],'· повтор')});
-  $$('[data-rv]').forEach(b=>b.onclick=()=>{const R=logRows(),x=R.find(y=>y.id===b.dataset.rv),l=x&&revLeft(R)[x.id];if(l>0)revAsk(x,l)})};
- $('#lq').oninput=e=>{lf.q=e.target.value;drawLog()};$('#lk').onchange=e=>{lf.k=e.target.value;drawLog()};$('#ls').onchange=e=>{lf.s=e.target.value;drawLog()};if($('#lmine'))$('#lmine').onchange=e=>{lf.mine=e.target.checked;drawLog()};
+ const icRe=ic('re'),icTake=ic('take');
+ const row=(x,LF)=>`<tr style="${x.voided?'opacity:.45':LF[x.id]===0?'opacity:.6':''}"><td style="white-space:nowrap;color:var(--mu)">${fmt(x.ts)}</td>${cloudOn?`<td style="white-space:nowrap">${esc(x.cid?x.a:(S.cfg.admin||'вы'))}</td>`:''}<td class="c">${x.voided?'<s>':''}${esc(x.c)}${x.voided?'</s>':''}<small>${esc(x.st==='err'?'Ответ сервера: '+x.why:human(x.c))}${x.voided?' · помечена ошибочной':''}${rvTag(x,LF)}</small></td><td><span class="bd ${x.st}">${STN[x.st]}</span></td><td><span class="sy ${x.cloud==='skip'?'':x.cloud||''}" title="${CLD[x.cloud]||'Не синхронизируется'}"></span></td><td style="white-space:nowrap"><button class="btn sm gh" data-re="${x.id}" title="Повторить — добавить в очередь">${icRe}</button>${LF[x.id]>0?`<button class="btn sm gh" data-rv="${x.id}" title="Изъять — добавить в очередь команду изъятия">${icTake}</button>`:''}</td></tr>`;
+ // Первые строки — сразу, остальные (до 400) — частями в следующих кадрах: журнал открывается и ищет без задержки.
+ // Новый вызов drawLog отменяет недорисованное.
+ let tok=0;
+ drawLog=()=>{if(view!=='log'||!$('#lt'))return;const my=++tok,R=logRows(),LF=revLeft(R),L=fl(R).slice(0,400),tb=$('#lt');
+  if(!L.length){tb.innerHTML=`<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:28px">Записей нет</td></tr>`;return}
+  tb.innerHTML=L.slice(0,40).map(x=>row(x,LF)).join('');
+  const more=i=>{if(my!==tok||view!=='log'||!tb.isConnected||i>=L.length)return;tb.insertAdjacentHTML('beforeend',L.slice(i,i+120).map(x=>row(x,LF)).join(''));requestAnimationFrame(()=>more(i+120))};
+  if(L.length>40)requestAnimationFrame(()=>more(40))};
+ // кнопки строк — один обработчик на таблицу, а не по обработчику на каждую кнопку
+ $('#lt').onclick=e=>{const b=e.target.closest('button[data-re],button[data-rv]');if(!b)return;const R=logRows();
+  if(b.dataset.re){const x=R.find(y=>y.id===b.dataset.re);if(x)enqueue([x.c],'· повтор')}
+  else{const x=R.find(y=>y.id===b.dataset.rv),l=x&&revLeft(R)[x.id];if(l>0)revAsk(x,l)}};
+ let qT=0;$('#lq').oninput=e=>{lf.q=e.target.value;clearTimeout(qT);qT=setTimeout(drawLog,120)};$('#lk').onchange=e=>{lf.k=e.target.value;drawLog()};$('#ls').onchange=e=>{lf.s=e.target.value;drawLog()};if($('#lmine'))$('#lmine').onchange=e=>{lf.mine=e.target.checked;drawLog()};
  if($('#lresync'))$('#lresync').onclick=()=>{flushOut();toast('Отправляем…')};
- $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText(csv(fl()));toast('CSV скопирован — вставьте в Excel или Google Таблицы','ok')}catch(e){toast('Буфер обмена недоступен','er')}};
- $('#ldl').onclick=()=>saveFile(`hunshade-zhurnal-${new Date().toLocaleDateString('ru').replace(/\./g,'-')}.csv`,'﻿'+csv(fl()));
+ $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText(csv(fl(logRows())));toast('CSV скопирован — вставьте в Excel или Google Таблицы','ok')}catch(e){toast('Буфер обмена недоступен','er')}};
+ $('#ldl').onclick=()=>saveFile(`hunshade-zhurnal-${new Date().toLocaleDateString('ru').replace(/\./g,'-')}.csv`,'﻿'+csv(fl(logRows())));
  if($('#lclr'))$('#lclr').onclick=()=>{const old=S.log,sm=S.sample;S.log=[];S.sample=false;save();nlog();vLog();toast('Журнал очищен','',()=>{S.log=old;S.sample=sm;save();nlog();vLog()})};drawLog()}
 
 /* ================= Настройки ================= */
@@ -3801,7 +3871,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.18.1';
+const APP_VERSION='1.18.2';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
