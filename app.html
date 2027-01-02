@@ -2439,7 +2439,7 @@ const AMN_TPL_DEF=[
 
 [/CENTER]`]];
 const AMN_TPL_SHORT={ok1:'Одобрено · 1-е',never:'Не подлежит',exp:'Срок истёк'};
-/* Новогодние варианты «Одобрено»: с 25 декабря по 15 января подменяют встроенный текст в момент копирования и предпросмотра,
+/* Новогодние варианты «Одобрено»: с 25 декабря по 1 января подменяют встроенный текст в момент копирования и предпросмотра,
    потом обычный возвращается сам. Свой текст владельца из панели не трогают. {праздник} — поздравление с годом по дате. */
 const AMN_TPL_HOL={
  ok1:`[CENTER][B][SIZE=18px][COLOR=rgb(124, 200, 255)]❄ {праздник} ❄[/COLOR]
@@ -2464,7 +2464,7 @@ const AMN_TPL_HOL={
 [COLOR=rgb(124, 200, 255)][SIZE=18px]Хороших праздников и приятной игры![/SIZE][/COLOR][/B][/CENTER]`};
 // Поздравление на дату или '' вне праздников
 function amnHolGreet(d){const m=d.getMonth(),n=d.getDate(),y=d.getFullYear();
- return m===11&&n>=25?`С наступающим Новым ${y+1} годом!`:m===0&&n<=15?`С Новым ${y} годом!`:''}
+ return m===11&&n>=25?`С наступающим Новым ${y+1} годом!`:m===0&&n===1?`С Новым ${y} годом!`:''}
 // Текст шаблона на сегодня: новогодний, если идут праздники и текст встроенный
 function amnTplText([id,,,t],d=new Date()){const g=amnHolGreet(d),h=Object.hasOwn(AMN_TPL_HOL,id)&&AMN_TPL_HOL[id],def=AMN_TPL_DEF.find(x=>x[0]===id);
  return g&&h&&def[3]===t?h.replaceAll('{праздник}',g):t}
@@ -3871,7 +3871,7 @@ $('#pin').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();PI=Math.min(P
 $('#ovp').onclick=e=>{if(e.target.id==='ovp')palClose()};
 
 /* ================= сервер HunShade (Supabase) ================= */
-const APP_VERSION='1.18.2';
+const APP_VERSION='1.18.3';
 const CLOUD={url:'https://wbqcnkhpvzltiockdckp.supabase.co',key:'sb_publishable_lbApIxVR88Blicajw8-rQw_2Otocgip',box:'hunter.shade.2026@gmail.com'};
 const ROLE_RU={owner:'Владелец',senior:'Старший',admin:'Админ'};
 const CDEMO=window.HS_DEMO===true||location.hash==='#demo'||!window.supabase;
